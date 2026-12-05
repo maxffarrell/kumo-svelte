@@ -25,6 +25,48 @@ const motion = (el) => {
   return [style.transitionProperty, style.transitionDuration, style.transitionTimingFunction];
 };
 
+async function verifyMeter(page, implementation, reducedMotion) {
+  const scope = page.locator('[data-case="meter"]');
+  const primary = scope.getByRole('meter', { name: 'Storage', exact: true });
+  const custom = scope.getByRole('meter', { name: 'Requests', exact: true });
+  const quiet = scope.getByRole('meter', { name: 'Quiet', exact: true });
+  const indicator = primary.locator('.parity-meter-indicator');
+  await expect(primary).toHaveAttribute('aria-valuemin', '10');
+  await expect(primary).toHaveAttribute('aria-valuemax', '110');
+  await expect(primary).toHaveAttribute('aria-valuenow', '30');
+  await expect(primary).toHaveAttribute('aria-valuetext', '20%');
+  await expect(primary.getByText('20%', { exact: true })).toBeVisible();
+  await expect(custom).toHaveAttribute('aria-valuetext', '750 / 1,000');
+  await expect(custom.getByText('750 / 1,000', { exact: true })).toBeVisible();
+  await expect(quiet).toHaveAttribute('aria-valuenow', '100');
+  await expect(quiet.getByText('100%', { exact: true })).toHaveCount(0);
+  const reference = await primary.getAttribute('aria-labelledby');
+  assert.ok(reference);
+  assert.equal(await primary.evaluate((el) => el.ownerDocument.getElementById(el.getAttribute('aria-labelledby'))?.textContent.trim()), 'Storage');
+  if (process.env.KUMO_PARITY_SCREENSHOTS) {
+    await scope.screenshot({ path: `${process.env.KUMO_PARITY_SCREENSHOTS}/meter-${implementation}-${reducedMotion}.png`, animations: 'disabled' });
+  }
+  const measurement = async () => indicator.evaluate((el) => {
+    const bounds = el.getBoundingClientRect();
+    return bounds.width / el.parentElement.getBoundingClientRect().width;
+  });
+  assert.ok(Math.abs(await measurement() - 0.2) < 0.01);
+  await indicator.evaluate((el) => {
+    for (const name of ['transitionrun', 'transitionend']) {
+      el.addEventListener(name, (event) => {
+        if (event.propertyName === 'width') el.setAttribute('data-' + name, 'true');
+      });
+    }
+  });
+  await scope.getByRole('button', { name: 'Update storage' }).click();
+  await expect(primary).toHaveAttribute('aria-valuenow', '90');
+  await expect(primary).toHaveAttribute('aria-valuetext', '80%');
+  await expect(indicator).toHaveAttribute('data-transitionrun', 'true');
+  await expect(indicator).toHaveAttribute('data-transitionend', 'true');
+  assert.ok(Math.abs(await measurement() - 0.8) < 0.01);
+  return await indicator.evaluate(motion);
+}
+
 async function verifyCheckbox(page, implementation, reducedMotion) {
   const scope = page.locator('[data-case="checkbox"]');
   const form = scope.locator('form');
@@ -85,6 +127,7 @@ try {
       page.on('pageerror', (error) => pageErrors.push(error.message));
       await page.goto(url);
       if (implementation === "svelte") await expect(page.locator("main[data-ready=true]")).toBeVisible();
+      result[`meter-${reducedMotion}`] = await verifyMeter(page, implementation, reducedMotion);
       await verifyCheckbox(page, implementation, reducedMotion);
       const toggles = page.locator('[data-case="switch"]');
       const control = toggles.getByRole('switch', { name: 'Notifications' });
@@ -175,4 +218,4 @@ try {
 }
 
 assert.deepEqual(snapshots.svelte, snapshots.upstream);
-console.log('Switch and Tabs browser contracts match. Checkbox baseline verified with a known Enter difference.');
+console.log('Switch, Tabs, and Meter browser contracts match. Checkbox baseline verified with a known Enter difference.');

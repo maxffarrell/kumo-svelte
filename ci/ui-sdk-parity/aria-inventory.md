@@ -37,7 +37,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | link | link | `hidden` | `hidden` | No direct import | Not run |
 | loader | loader | `label` | `label` | No direct import | Not run |
 | menubar | menu-bar | `label` | `label` | No direct import | Not run |
-| meter | meter | — | `valuemax`, `valuemin`, `valuenow`, `valuetext` | No direct import | Not run |
+| meter | meter | — | — | UI SDK | Paired named ranges, clamping, custom value and running width motion |
 | pagination | pagination | `atomic`, `label`, `live` | `atomic`, `label`, `live` | No direct import | Not run |
 | popover | popover | — | `hidden` | Bits UI | Not run |
 | radio | radio | — | `labelledby` | Bits UI | Not run |

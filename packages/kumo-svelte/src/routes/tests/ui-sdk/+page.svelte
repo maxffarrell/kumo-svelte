@@ -4,6 +4,7 @@
   let ready = $state(false);
   onMount(() => { ready = true; });
   import { Checkbox } from '#lib/components/checkbox/index.js';
+  import { Meter } from '#lib/components/meter/index.js';
   import { Switch } from '#lib/components/switch/index.js';
   import { Tabs } from '#lib/components/tabs/index.js';
 
@@ -13,12 +14,19 @@
     { value: 'three', label: 'Longer settings' }
   ];
   let checked = $state(false);
+  let reading = $state(30);
   let choice = $state(false);
   let group = $state(['email']);
   let submitted = $state(false);
 </script>
 
 <main data-ready={ready} style="margin: 24px; width: 440px; font-family: sans-serif">
+  <section data-case="meter">
+    <Meter label="Storage" min={10} max={110} value={reading} indicatorClassName="parity-meter-indicator" />
+    <Meter label="Requests" value={75} customValue="750 / 1,000" />
+    <Meter label="Quiet" value={150} showValue={false} />
+    <button type="button" onclick={() => { reading = 90; }}>Update storage</button>
+  </section>
   <section data-case="checkbox">
     <form onsubmit={(event) => { event.preventDefault(); submitted = true; }} data-submitted={submitted ? 'true' : undefined}>
       <Checkbox label="Updates" bind:checked={choice} name="updates" value="yes" />

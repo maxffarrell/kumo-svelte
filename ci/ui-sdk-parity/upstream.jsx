@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Checkbox } from '@cloudflare/kumo/components/checkbox';
+import { Meter } from '@cloudflare/kumo/components/meter';
 import { Switch } from '@cloudflare/kumo/components/switch';
 import { Tabs } from '@cloudflare/kumo/components/tabs';
 import '@cloudflare/kumo/styles/standalone';
@@ -13,10 +14,17 @@ const items = [
 
 function Fixture() {
   const [checked, setChecked] = useState(false);
+  const [reading, setReading] = useState(30);
   const [choice, setChoice] = useState(false);
   const [group, setGroup] = useState(['email']);
   return (
     <main style={{ margin: 24, width: 440, fontFamily: 'sans-serif' }}>
+      <section data-case="meter">
+        <Meter label="Storage" min={10} max={110} value={reading} indicatorClassName="parity-meter-indicator" />
+        <Meter label="Requests" value={75} customValue="750 / 1,000" aria-valuetext="750 / 1,000" />
+        <Meter label="Quiet" value={150} showValue={false} />
+        <button type="button" onClick={() => setReading(90)}>Update storage</button>
+      </section>
       <section data-case="checkbox">
         <form onSubmit={(event) => { event.preventDefault(); event.currentTarget.dataset.submitted = 'true'; }}>
           <Checkbox label="Updates" checked={choice} onCheckedChange={setChoice} name="updates" value="yes" />

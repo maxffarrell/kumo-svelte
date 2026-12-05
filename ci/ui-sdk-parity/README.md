@@ -26,3 +26,11 @@ For controls with a compatible headless primitive, remove the old implementation
 ### Collapsible finding
 
 On the Mac, the beta.23 candidate exposed expanded/disabled states and a valid panel reference while open. Closing animated height, but opening an initially closed, findable panel jumped straight to its full height, unlike the pinned React Kumo. The candidate was not enabled. Keep this case in scope for the migration; a matching computed CSS duration alone did not catch it.
+
+A bare beta.23 fixture narrowed the opening issue to a **bound open value plus a findable panel**. Binding alone and find-in-page alone each still animated 0px to 48px. With both, the first frame was already 48px and no opening height transition ran. Closing and the live expanded/controls relationship still worked in the failing combination. Do not remove the binding or find-in-page to make the probe pass.
+
+### Checkbox findings
+
+The paired Chromium fixture checks enabled/disabled names and states, mixed state both standalone and in a card group, keyboard focus and Space, pointer label activation, submitted values, and the absence of a checkbox transition with either motion preference. Enter does not toggle either checkbox, but the pinned React checkbox implicitly submits its containing form and the current Svelte checkbox does not. The fixture records this baseline gap explicitly.
+
+A local UI SDK beta.23 candidate matched that Enter behavior and the common click/Space/form cases, but lost the public grouped mixed state: its group reduced an indeterminate item to `aria-checked="false"` and dropped the mixed icon. Both existing Kumo libraries exposed `aria-checked="mixed"`. The migration was not enabled. Card chrome was visually similar in the light fixture, but the labeled row’s spacing was not pixel identical and broader visual variants are unverified.

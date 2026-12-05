@@ -13,11 +13,11 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | button | button | `hidden`, `label`, `labelledby` | `busy`, `hidden`, `label`, `labelledby` | No direct import | Not run |
 | button-group | button-group | `label` | — | No direct import | Not run |
 | chart | chart | `busy`, `describedby`, `hidden`, `label` | `busy`, `describedby`, `hidden`, `label` | Bits UI | Not run |
-| checkbox | checkbox | `label`, `labelledby` | `hidden`, `label`, `labelledby` | Bits UI | Not run |
+| checkbox | checkbox | `label`, `labelledby` | `hidden`, `label`, `labelledby` | Bits UI | Paired baseline; SDK beta.23 drops grouped mixed state |
 | clipboard-text | clipboard-text | `label`, `live`, `pressed` | `hidden`, `label`, `live`, `pressed` | No direct import | Not run |
 | cloudflare-logo | cloudflare-logo | `label` | `label` | No direct import | Not run |
 | code | code, code-highlighted | — | `hidden`, `label` | No direct import | Not run |
-| collapsible | collapsible | `hidden` | — | Bits UI | Blocked on open animation in SDK beta.23; tested locally |
+| collapsible | collapsible | `hidden` | — | Bits UI | SDK beta.23 bound findable panel snaps open; isolated in Chromium |
 | combobox | combobox | `describedby`, `label`, `labelledby` | `describedby`, `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Not run |
 | command-palette | command-palette | — | `hidden`, `label` | Bits UI | Not run |
 | date-picker | date-picker | `disabled`, `hidden` | `hidden`, `label`, `pressed` | No direct import | Not run |

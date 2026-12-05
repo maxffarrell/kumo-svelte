@@ -3,6 +3,7 @@
   import { onMount } from "svelte";
   let ready = $state(false);
   onMount(() => { ready = true; });
+  import { Checkbox } from '#lib/components/checkbox/index.js';
   import { Switch } from '#lib/components/switch/index.js';
   import { Tabs } from '#lib/components/tabs/index.js';
 
@@ -12,9 +13,25 @@
     { value: 'three', label: 'Longer settings' }
   ];
   let checked = $state(false);
+  let choice = $state(false);
+  let group = $state(['email']);
+  let submitted = $state(false);
 </script>
 
 <main data-ready={ready} style="margin: 24px; width: 440px; font-family: sans-serif">
+  <section data-case="checkbox">
+    <form onsubmit={(event) => { event.preventDefault(); submitted = true; }} data-submitted={submitted ? 'true' : undefined}>
+      <Checkbox label="Updates" bind:checked={choice} name="updates" value="yes" />
+      <Checkbox label="Partial" indeterminate />
+      <Checkbox label="Unavailable option" disabled />
+      <Checkbox.Group legend="Delivery options" appearance="card" bind:value={group}>
+        <Checkbox.Item label="Email delivery" value="email" name="delivery" />
+        <Checkbox.Item label="SMS delivery" value="sms" name="delivery" />
+            <Checkbox.Item label="Mixed delivery" value="mixed" name="delivery" indeterminate />
+      </Checkbox.Group>
+      <button type="submit">Submit</button>
+    </form>
+  </section>
   <section data-case="switch">
     <Switch aria-label="Notifications" bind:checked />
     <Switch aria-label="Unavailable" disabled />

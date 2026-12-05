@@ -17,7 +17,8 @@ const packages = (source) => {
   return bits && sdk ? 'Mixed' : bits ? 'Bits UI' : sdk ? 'UI SDK' : 'No direct import';
 };
 const notes = {
-  collapsible: 'Blocked on open animation in SDK beta.23; tested locally',
+  checkbox: 'Paired baseline; SDK beta.23 drops grouped mixed state',
+  collapsible: 'SDK beta.23 bound findable panel snaps open; isolated in Chromium',
   logo: 'Svelte-only; verify local behavior'
 };
 const seen = new Set();

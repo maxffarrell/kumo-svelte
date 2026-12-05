@@ -25,6 +25,57 @@ const motion = (el) => {
   return [style.transitionProperty, style.transitionDuration, style.transitionTimingFunction];
 };
 
+async function verifyCheckbox(page, implementation, reducedMotion) {
+  const scope = page.locator('[data-case="checkbox"]');
+  const form = scope.locator('form');
+  const checkbox = (name, parent = scope) => parent.getByRole('checkbox', { name, exact: true });
+  const updates = checkbox('Updates');
+  const group = scope.getByRole('group', { name: 'Delivery options', exact: true });
+  const mixed = checkbox('Mixed delivery', group);
+  const disabled = checkbox('Unavailable option');
+  const email = checkbox('Email delivery', group);
+  const sms = checkbox('SMS delivery', group);
+  const entries = () => form.evaluate((el) => Array.from(new FormData(el).entries()));
+
+  await expect(updates).toHaveAttribute('aria-checked', 'false');
+  await expect(checkbox('Partial')).toHaveAttribute('aria-checked', 'mixed');
+  await expect(mixed).toHaveAttribute('aria-checked', 'mixed');
+  await expect(disabled).toBeDisabled();
+  await expect(disabled).toHaveAttribute('aria-checked', 'false');
+  await expect(email).toHaveAttribute('aria-checked', 'true');
+  await expect(sms).toHaveAttribute('aria-checked', 'false');
+  assert.deepEqual(await entries(), [['delivery', 'email']]);
+  await updates.evaluate((el) => {
+    el.dataset.parityTransitions = '0';
+    el.addEventListener('transitionrun', () => {
+      el.dataset.parityTransitions = String(Number(el.dataset.parityTransitions) + 1);
+    });
+  });
+
+  await scope.getByText('Updates', { exact: true }).click();
+  await expect(updates).toHaveAttribute('aria-checked', 'true');
+  assert.deepEqual(await entries(), [['updates', 'yes'], ['delivery', 'email']]);
+  await updates.press('Space');
+  await expect(updates).toBeFocused();
+  await expect(updates).toHaveAttribute('aria-checked', 'false');
+
+  // The pre-migration Svelte implementation does not implicitly submit on
+  // Enter; Kumo does. Preserve this as a known gap, not a passing parity claim.
+  await updates.press('Enter');
+  await expect(updates).toHaveAttribute('aria-checked', 'false');
+  if (implementation === 'upstream') await expect(form).toHaveAttribute('data-submitted', 'true');
+  else await expect(form).not.toHaveAttribute('data-submitted', 'true');
+
+  await scope.getByText('SMS delivery', { exact: true }).click();
+  await expect(sms).toHaveAttribute('aria-checked', 'true');
+  await email.press('Space');
+  await expect(email).toHaveAttribute('aria-checked', 'false');
+  await expect(mixed).toHaveAttribute('aria-checked', 'mixed');
+  assert.deepEqual(await entries(), [['delivery', 'sms']]);
+  assert.equal(await updates.evaluate((el) => getComputedStyle(el).transitionDuration), '0s', reducedMotion);
+  await expect(updates).toHaveAttribute('data-parity-transitions', '0');
+}
+
 try {
   for (const [implementation, url] of ports) {
     const result = snapshots[implementation] = {};
@@ -34,6 +85,7 @@ try {
       page.on('pageerror', (error) => pageErrors.push(error.message));
       await page.goto(url);
       if (implementation === "svelte") await expect(page.locator("main[data-ready=true]")).toBeVisible();
+      await verifyCheckbox(page, implementation, reducedMotion);
       const toggles = page.locator('[data-case="switch"]');
       const control = toggles.getByRole('switch', { name: 'Notifications' });
       await expect(control).toBeVisible();
@@ -123,4 +175,4 @@ try {
 }
 
 assert.deepEqual(snapshots.svelte, snapshots.upstream);
-console.log('Switch and Tabs browser contracts match upstream Kumo.');
+console.log('Switch and Tabs browser contracts match. Checkbox baseline verified with a known Enter difference.');

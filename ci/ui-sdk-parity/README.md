@@ -16,3 +16,13 @@ The reference is published **Cloudflare Kumo 2.19.1**, matching the Svelte port'
 - **Svelte-only tab contracts:** RTL follows the nearest DOM direction. Disabled tabs remain discoverable by arrow keys but do not select. On activation, the panel and tab point to one another by ID. The React Kumo 2.19.1 Tabs wrapper does not expose disabled items or content panels.
 - **Visual review:** The paired Chrome fixtures were visually reviewed. This is not pixel parity: default canvas, group spacing, and minor tab geometry differ. The Svelte fixture also contains an extra row for Svelte-only extensions.
 - **Not verified:** The [ARIA inventory](aria-inventory.md) covers explicit source attributes in every family, not all rendered accessibility states. Remaining families need interactive browser fixtures. Cross-browser, high-contrast, screen-reader announcements, and full visual parity have not been checked. UI SDK and Bits UI both remain installed; the existing public `./primitives` entry is unchanged.
+
+## Full-library completion criteria
+
+Every family in the inventory needs a runtime fixture, including intrinsically accessible HTML and components without a direct primitive import. No direct import does not mean approved or done. For every family, record visual comparisons for relevant variants and states, pointer and keyboard behavior (including focus movement/return, disabled, and form behavior where applicable), animation start/end and reduced motion, and live roles, names, and ARIA state/ID relationships. For a Svelte-only family or public extension, test against that component's own public contract and explicitly note the lack of an upstream equivalent. Do not hide discrepancies by marking a family verified after source comparison alone.
+
+For controls with a compatible headless primitive, remove the old implementation only when the observed UI SDK replacement meets that contract. Native HTML or application-specific rendering can stay native; parity verification is still required. In particular, leave any incompatible primitive in place on the draft until there is a behavior-preserving implementation. The deprecated-dependency compatibility export is separate from the component migration.
+
+### Collapsible finding
+
+On the Mac, the beta.23 candidate exposed expanded/disabled states and a valid panel reference while open. Closing animated height, but opening an initially closed, findable panel jumped straight to its full height, unlike the pinned React Kumo. The candidate was not enabled. Keep this case in scope for the migration; a matching computed CSS duration alone did not catch it.

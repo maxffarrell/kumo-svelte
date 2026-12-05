@@ -11,6 +11,15 @@ const files = ref(['ls-tree', '-r', '--name-only', upstream, upstreamRoot]).trim
 const aliases = { code: ['code', 'code-highlighted'], dropdown: ['dropdown-menu'], input: ['input', 'input-area'], menubar: ['menu-bar'], toast: ['toasty'] };
 const families = new Set(files.filter((p) => p.split('/').length > 5).map((p) => p.split('/')[4]));
 const coverage = new Set(['switch', 'tabs']);
+const packages = (source) => {
+  const bits = /from\s*['"]bits-ui['"]/.test(source);
+  const sdk = /from\s*['"]@ui-sdk\/svelte(?:\/[^'"]*)?['"]/.test(source);
+  return bits && sdk ? 'Mixed' : bits ? 'Bits UI' : sdk ? 'UI SDK' : 'No direct import';
+};
+const notes = {
+  collapsible: 'Blocked on open animation in SDK beta.23; tested locally',
+  logo: 'Svelte-only; verify local behavior'
+};
 const seen = new Set();
 const markers = (source) => [...new Set(source.match(/\baria-[a-z][a-z-]*(?=["'\s=:])/g) ?? [])].sort();
 const isSource = (p, extension) => p.endsWith(extension) && !/\.(?:test|spec)\.|\/__tests__\/|\/demos?\//.test(p);
@@ -18,9 +27,9 @@ const list = (values) => values.map((s) => '\x60'+s.replace(/^aria-/, '')+'\x60'
 
 console.log('# Component ARIA inventory\n');
 console.log(`Reference: Cloudflare Kumo 2.19.1, [${upstream.slice(0, 7)}](https://github.com/cloudflare/kumo/tree/${upstream}).\n`);
-console.log('Names below omit the `aria-` prefix. This is a source inventory, **not** an accessibility-tree comparison: native semantics and attributes produced by Base UI, UI SDK, Bits UI, and descendant components are not inferred. A blank cell does not mean that a component has no ARIA states. Runtime coverage is called out separately.\n');
-console.log('| Upstream family | Svelte family | Explicit upstream attributes | Explicit Svelte attributes | Runtime |');
-console.log('| --- | --- | --- | --- | --- |');
+console.log('Names below omit the `aria-` prefix. This is a source inventory, **not** an accessibility-tree comparison: native semantics and attributes produced by Base UI, UI SDK, Bits UI, and descendant components are not inferred. A blank cell does not mean that a component has no ARIA states. Primitive imports are direct only, not inherited through shared components. Runtime coverage is called out separately.\n');
+console.log('| Upstream family | Svelte family | Explicit upstream attributes | Explicit Svelte attributes | Direct primitive | Runtime |');
+console.log('| --- | --- | --- | --- | --- | --- |');
 for (const name of [...families].sort()) {
   const choice = aliases[name] ?? [name];
   choice.forEach((dir) => seen.add(dir));
@@ -29,8 +38,12 @@ for (const name of [...families].sort()) {
   const s = choice.flatMap((dir) => readdirSync(join(svelteRoot, dir), { recursive: true })
     .filter((p) => isSource(p, '.svelte') && !/TestHost\.svelte$/.test(p))
     .map((p) => readFileSync(join(svelteRoot, dir, p), 'utf8'))).join('\n');
-  console.log(`| ${name} | ${choice.join(', ')} | ${list(markers(u))} | ${list(markers(s))} | ${coverage.has(name) ? 'Paired fixture (partial state coverage)' : 'Not run'} |`);
+  console.log(`| ${name} | ${choice.join(', ')} | ${list(markers(u))} | ${list(markers(s))} | ${packages(s)} | ${notes[name] ?? (coverage.has(name) ? 'Paired fixture (partial state coverage)' : 'Not run')} |`);
 }
 const unpaired = readdirSync(svelteRoot, { withFileTypes: true })
   .filter((e) => e.isDirectory() && !seen.has(e.name)).map((e) => e.name);
-for (const name of unpaired) {  if (name !== 'logo') throw new Error('Unmapped Svelte family: ' + name);  console.log('| — | logo | — | ' + list(markers(readFileSync(join(svelteRoot, name, 'KumoLogo.svelte'), 'utf8'))) + ' | Svelte-only |');}
+for (const name of unpaired) {
+  if (name !== 'logo') throw new Error('Unmapped Svelte family: ' + name);
+  const source = readFileSync(join(svelteRoot, name, 'KumoLogo.svelte'), 'utf8');
+  console.log('| — | logo | — | ' + list(markers(source)) + ' | ' + packages(source) + ' | ' + notes.logo + ' |');
+}

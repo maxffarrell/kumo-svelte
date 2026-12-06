@@ -231,10 +231,12 @@
   ));
 
   const useLegacy = $derived(Boolean(
-    children || trigger || container || customAnchor || strategy || avoidCollisions !== undefined ||
+    children || typeof container === 'string' || customAnchor || strategy || avoidCollisions !== undefined ||
     collisionBoundary || typeof collisionPadding === 'object' || sticky || hideWhenDetached !== undefined || updatePositionStrategy || Object.keys(rest).length
   ));
-  const portalContainer = typeof document === 'undefined' ? undefined : document.body;
+  const portalContainer = $derived(
+    typeof container === 'string' ? undefined : container ?? (typeof document === 'undefined' ? undefined : document.body)
+  );
   let sdkOpen = $state(false);
   const submissionValues = $derived(
     Array.isArray(primitiveValue) ? (primitiveValue.length ? primitiveValue : ['']) : [primitiveValue]
@@ -343,6 +345,7 @@
 
 {#snippet sdkParts()}
   <SDKSelectTrigger
+    render={trigger ? customTriggerChild : undefined}
     data-state={sdkOpen ? "open" : "closed"}
     data-select-trigger=""
     class={triggerClass}

@@ -39,9 +39,9 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | menubar | menu-bar | `label` | `label` | No direct import | Paired native navigation, named view buttons, sequential and arrow focus, action and motion |
 | meter | meter | — | — | UI SDK | Paired named ranges, clamping, custom value and running width motion |
 | pagination | pagination | `atomic`, `label`, `live` | `atomic`, `label`, `live` | UI SDK | Paired landmarks, native disabled boundaries, live range text, step focus and page editing |
-| popover | popover | — | `expanded`, `hidden` | Mixed | Paired named dialog and relationships, delayed hover, motion, and restored focus after outside button activation |
+| popover | popover | — | `expanded`, `hidden` | Mixed | Paired named dialog, compound close and veto, delayed hover, motion, and focus restoration |
 | radio | radio | — | `labelledby` | UI SDK | Paired controls, RTL, layout and immediate reset with native submission compatibility |
-| select | select | `label`, `labelledby` | `disabled`, `hidden`, `invalid`, `label`, `labelledby` | Mixed | Paired live listbox states, virtual focus, multiple validation and immediate reset submission |
+| select | select | `label`, `labelledby` | `disabled`, `hidden`, `invalid`, `label`, `labelledby` | Mixed | Paired live listbox states, virtual focus, custom trigger and portal, multiple validation and reset submission |
 | sensitive-input | sensitive-input | `describedby`, `disabled`, `hidden`, `label`, `live` | `describedby`, `disabled`, `hidden`, `invalid`, `label`, `live` | UI SDK | Paired reveal-first mask, focus, clipboard and trusted and scripted reset; stock SDK negative |
 | sidebar | sidebar | `controls`, `expanded`, `hidden`, `label` | `controls`, `expanded`, `hidden`, `label` | No direct import | Paired desktop and mobile landmarks, focus, bound reopen and width and sheet motion |
 | slider | slider | `hidden` | `hidden`, `label`, `labelledby`, `valuetext` | Bits UI | Paired layout, cancellation and form state; stock SDK differs on thumb crossing and wire values |

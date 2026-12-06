@@ -54,6 +54,7 @@
   }: Props = $props();
 
   const triggerOwner = $props.id();
+  const usesSDK = $derived(Boolean(trigger) && Object.keys(rest).length === 0);
   let outsidePress: AbortController | undefined;
   onDestroy(() => outsidePress?.abort());
 
@@ -90,7 +91,10 @@
     open = next;
     onOpenChange?.(next);
   }
-  setPopoverContext({ get open() { return open; } });
+  setPopoverContext({
+    get open() { return open; },
+    get usesSDK() { return usesSDK; },
+  });
 </script>
 
 {#snippet triggerChild({ props }: { props: Record<string, unknown> })}
@@ -103,7 +107,7 @@
   })}
 {/snippet}
 
-{#if trigger && Object.keys(rest).length === 0}
+{#if usesSDK}
   <SDKPopover bind:open {openOnHover} {delay} closeDelay={300} presentation="popover"
     container={portalContainer} onOpenChange={handleOpenChange} {onOpenChangeComplete}>
     <SDKPopoverTrigger render={triggerChild} />

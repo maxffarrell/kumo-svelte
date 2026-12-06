@@ -1,6 +1,8 @@
 <script lang="ts">
   import { Popover as PopoverPrimitive } from 'bits-ui';
+  import { PopoverClose as SDKPopoverClose } from '@ui-sdk/svelte/popover';
   import type { Snippet } from 'svelte';
+  import { getPopoverContext } from './context';
   import { cn } from '#lib/utils/cn.js';
 
   interface Props {
@@ -12,6 +14,7 @@
   }
 
   let { children, child: renderChild, class: className, type = 'button', ...rest }: Props = $props();
+  const context = getPopoverContext();
 </script>
 
 {#snippet defaultCloseChild({ props }: { props: Record<string, unknown> })}
@@ -20,4 +23,8 @@
   </button>
 {/snippet}
 
-<PopoverPrimitive.Close {type} {...rest} child={renderChild ?? defaultCloseChild} />
+{#if context?.usesSDK}
+  <SDKPopoverClose {type} {...rest} render={renderChild ?? defaultCloseChild} />
+{:else}
+  <PopoverPrimitive.Close {type} {...rest} child={renderChild ?? defaultCloseChild} />
+{/if}

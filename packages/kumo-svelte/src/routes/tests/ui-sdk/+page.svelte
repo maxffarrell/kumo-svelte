@@ -131,6 +131,8 @@
   let lastChartPoint = $state('');
   let menuView = $state('list');
   let stockRegion = $state<string | null>('east');
+  let customRegion = $state<unknown>('east');
+  let customRegionPortal = $state<HTMLDivElement>();
   let selectedRegion = $state<unknown>('east');
   let enabledRegions = $state<unknown>([]);
   const selectRegions = {
@@ -775,6 +777,18 @@
     <button type="button" onclick={() => { outsideAction++; }}>Outside popover</button>
     <output hidden>{outsideAction}</output>
   </section>
+  <section data-case="popover-compound-parts">
+    <Popover>
+      {#snippet trigger(props)}<button {...props}>Open compound details</button>{/snippet}
+      <Popover.Title>Compound details</Popover.Title>
+      <Popover.Description>Choose how to close these details.</Popover.Description>
+      <Popover.Close onclick={(event: MouseEvent) => event.preventDefault()}>Keep details open</Popover.Close>
+      <Popover.Close>Close details</Popover.Close>
+      <Popover.Close>
+        {#snippet child({ props })}<button {...props} data-custom-close="">Close with custom content</button>{/snippet}
+      </Popover.Close>
+    </Popover>
+  </section>
   <section data-case="stock-popover">
     <SDKPopover>
       <SDKPopoverTrigger>Stock popover trigger</SDKPopoverTrigger>
@@ -808,6 +822,17 @@
   </form>
   <form data-case="select-multiple" style:width="360px">
     <Select multiple required aria-label="Enabled regions" name="regions" items={selectRegions} bind:value={enabledRegions} />
+  </form>
+  <div data-select-custom-portal bind:this={customRegionPortal}></div>
+  <form data-case="select-custom-trigger" style:width="360px">
+    <Select aria-label="Custom deployment region" name="region" items={selectRegions}
+      bind:value={customRegion} container={customRegionPortal}>
+      {#snippet trigger({ props, value })}
+        <button {...props} data-custom-region="">{value}</button>
+      {/snippet}
+    </Select>
+    <output>{String(customRegion)}</output>
+    <button type="reset">Reset controls</button>
   </form>
   <form data-case="select-stock">
     <SDKSelect bind:value={stockRegion} name="region">

@@ -9,6 +9,7 @@ try {
   ]) {
     for (const reducedMotion of ['no-preference', 'reduce']) {
       const page = await browser.newPage({ reducedMotion });
+      page.setDefaultTimeout(8000);
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(url);
@@ -86,6 +87,25 @@ try {
       assert.equal(geometry.modal, null);
       assert.equal(geometry.active, 'First popover action');
       assert.ok(geometry.labelId && geometry.descriptionId);
+      const compound = page.locator('[data-case=popover-compound-parts]');
+      const compoundTrigger = compound.getByRole('button', { name: 'Open compound details', exact: true });
+      const compoundPopup = page.getByRole('dialog', { name: 'Compound details', exact: true });
+      await compoundTrigger.click();
+      await expect(compoundPopup).toHaveAccessibleDescription('Choose how to close these details.');
+      const keep = compoundPopup.getByRole('button', { name: 'Keep details open', exact: true });
+      await keep.click();
+      await expect(compoundTrigger).toHaveAttribute('aria-expanded', 'true');
+      await expect(keep).toBeFocused();
+      await compoundPopup.getByRole('button', { name: 'Close details', exact: true }).click();
+      await expect(compoundTrigger).toBeFocused();
+      await expect(compoundTrigger).toHaveAttribute('aria-expanded', 'false');
+      await compoundTrigger.press('Enter');
+      const customClose = compoundPopup.getByRole('button', { name: 'Close with custom content', exact: true });
+      await expect(customClose).toHaveAttribute('data-custom-close', '');
+      if (svelte) await expect(customClose).toHaveAttribute('data-slot', 'popover-close');
+      await customClose.press('Space');
+      await expect(compoundPopup).toHaveCount(0);
+      await expect(compoundTrigger).toBeFocused();
       if (svelte) {
         assert.deepEqual(transitions, reducedMotion === 'reduce' ? [] : ['opacity']);
         const stock = page.locator('[data-case=stock-popover]');

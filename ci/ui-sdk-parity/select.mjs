@@ -90,6 +90,26 @@ try {
         return [immediate, [...new FormData(element)]];
       });
       assert.deepEqual(scripted, [current, current]);
+      const custom = page.locator('[data-case=select-custom-trigger]');
+      const customTrigger = custom.getByRole('combobox', { name: 'Custom deployment region', exact: true });
+      await expect(customTrigger).toHaveAttribute('data-custom-region', '');
+      if (svelte) await expect(customTrigger).toHaveAttribute('data-slot', 'select-trigger');
+      await expect(customTrigger).toContainText('East');
+      await customTrigger.press('Enter');
+      await expect(customTrigger).toHaveAttribute('aria-expanded', 'true');
+      const customListbox = page.locator('[data-select-custom-portal]').getByRole('listbox');
+      await expect(customListbox).toHaveAttribute('id', await customTrigger.getAttribute('aria-controls'));
+      await customListbox.getByRole('option', { name: 'Middle', exact: true }).click();
+      await expect(customTrigger).toContainText('Middle');
+      await expect(customTrigger).toBeFocused();
+      await expect(custom.locator('output')).toHaveText('middle');
+      const customValues = [['region', svelte ? 'kumo-select:2' : 'middle']];
+      assert.deepEqual(await custom.evaluate(el => [...new FormData(el)]), customValues);
+      await clickReset(custom, {
+        cancel: true, controls: [[customTrigger, 'false']], attribute: 'aria-expanded',
+        value: 'middle', data: customValues,
+      });
+
       const multi = page.locator('[data-case=select-multiple]');
       const multiTrigger = multi.getByRole('combobox', { name: 'Enabled regions', exact: true });
       const requiredValid = () => multi.evaluate(element => element.checkValidity());

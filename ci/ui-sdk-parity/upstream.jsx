@@ -322,12 +322,21 @@ function MenuBarFixture() {
 
 function SelectFixture() {
   const [region, setRegion] = useState('east');
+  const [customRegion, setCustomRegion] = useState('east');
+  const [customRegionPortal, setCustomRegionPortal] = useState(null);
   const [regions, setRegions] = useState([]);
   return (<>
     <form data-case="select" style={{ width: 360 }}>
       <Select aria-label="Deployment region" name="region" items={selectRegions}
         value={region} onValueChange={setRegion} />
       <output>{region}</output>
+      <button type="reset">Reset controls</button>
+    </form>
+    <div data-select-custom-portal="" ref={setCustomRegionPortal} />
+    <form data-case="select-custom-trigger" style={{ width: 360 }}>
+      <Select aria-label="Custom deployment region" name="region" items={selectRegions}
+        value={customRegion} onValueChange={setCustomRegion} container={customRegionPortal} render={<button data-custom-region="" />} />
+      <output>{customRegion}</output>
       <button type="reset">Reset controls</button>
     </form>
     <form data-case="select-multiple" style={{ width: 360 }}>
@@ -721,6 +730,18 @@ function Fixture() {
         </Popover.Root>
         <button type="button" onClick={() => setOutsideAction(count => count + 1)}>Outside popover</button>
         <output hidden>{outsideAction}</output>
+      </section>
+      <section data-case="popover-compound-parts">
+        <Popover.Root>
+          <Popover.Trigger>Open compound details</Popover.Trigger>
+          <Popover.Content>
+            <Popover.Title>Compound details</Popover.Title>
+            <Popover.Description>Choose how to close these details.</Popover.Description>
+            <Popover.Close onClick={event => event.preventBaseUIHandler()}>Keep details open</Popover.Close>
+            <Popover.Close>Close details</Popover.Close>
+            <Popover.Close render={<button data-custom-close="" />}>Close with custom content</Popover.Close>
+          </Popover.Content>
+        </Popover.Root>
       </section>
       <section data-case="sidebar" style={{ height: 180 }}>
         <Sidebar.Provider contained collapsible="icon" animationDuration={200}>

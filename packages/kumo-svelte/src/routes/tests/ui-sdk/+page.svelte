@@ -27,6 +27,10 @@
   let reading = $state(30);
   let choice = $state(false);
   let group = $state(['email']);
+  let formValues = $state(['checked-mixed']);
+  let mixedChecked = $state(false);
+  let mixedIndeterminate = $state(true);
+  let mixedChanges = $state(0);
   const radioCases = [
     { key: 'vertical', direction: 'ltr', orientation: 'vertical', appearance: 'default' },
     { key: 'segmented', direction: 'ltr', orientation: 'horizontal', appearance: 'segmented' },
@@ -92,6 +96,19 @@
             <Checkbox.Item label="Mixed delivery" value="mixed" name="delivery" indeterminate />
       </Checkbox.Group>
       <button type="submit">Submit</button>
+    </form>
+  </section>
+  <section data-case="checkbox-contract">
+    <form>
+      <Checkbox.Group legend="Required delivery" required name="group-wire" bind:value={formValues}>
+        <Checkbox.Item label="Checked mixed delivery" value="checked-mixed" name="override-wire"
+          bind:checked={mixedChecked} bind:indeterminate={mixedIndeterminate}
+          onIndeterminateChange={() => { mixedChanges++; }} />
+        <Checkbox.Item label="Second delivery" value="second" />
+        <Checkbox.Item label="Disabled delivery" value="disabled" disabled />
+      </Checkbox.Group>
+      <output>{formValues.join(',')}:{mixedChecked}:{mixedIndeterminate}:{mixedChanges}</output>
+      <button type="button" onclick={() => { formValues = ['second']; }}>Set delivery</button>
     </form>
   </section>
   {#each radioCases as item, i (item.key)}

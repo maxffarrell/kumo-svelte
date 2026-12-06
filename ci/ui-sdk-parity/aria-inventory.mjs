@@ -22,7 +22,7 @@ const notes = {
   link: 'Paired native focus, navigation, visual variants and hover transitions',
   text: 'Paired native heading, paragraph and typography',
   meter: 'Paired named ranges, clamping, custom value and running width motion',
-  checkbox: 'Paired baseline; SDK beta.23 and beta.24 drop grouped mixed state',
+  checkbox: 'Paired mixed/checked states, card layout, focus and native submission/reset',
   collapsible: 'Paired findable opening and closing motion, live controls, and programmatic focus return',
   radio: 'Paired controls, RTL, layout and immediate reset with native submission compatibility',
   logo: 'Svelte-only; browser-verified names, dimensions and decorative paths'

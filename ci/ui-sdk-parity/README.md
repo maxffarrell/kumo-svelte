@@ -32,11 +32,13 @@ A bare beta.23 fixture narrowed the opening issue to a **bound open value plus a
 
 With a collapsed findable panel, Svelte retains the `aria-controls` relationship while React adds it when opened. The suite checks the live target, keyboard and pointer activation, disabled behavior, and the `beforematch` event. In Svelte it also checks bound changes, completion callbacks, and focus returning to the trigger on external close. Chromium's Find UI and audible announcements remain unverified.
 
-### Checkbox findings
+### Checkbox
 
 The paired Chromium fixture checks enabled/disabled names and states, mixed state both standalone and in a card group, keyboard focus and Space, pointer label activation, submitted values, and the absence of a checkbox transition with either motion preference. Enter does not toggle either checkbox, but the pinned React checkbox implicitly submits its containing form and the current Svelte checkbox does not. The fixture records this baseline gap explicitly.
 
-A local UI SDK beta.23 candidate matched that Enter behavior and the common click/Space/form cases, but lost the public grouped mixed state: its group reduced an indeterminate item to `aria-checked="false"` and dropped the mixed icon. Both existing Kumo libraries exposed `aria-checked="mixed"`. The migration was not enabled. Card chrome was visually similar in the light fixture, but the labeled row’s spacing was not pixel identical and broader visual variants are unverified.
+Stock SDK groups reduce explicitly mixed members to checked or unchecked. The migrated controls use UI SDK for interaction and native form inputs. A native fieldset and the Kumo wrapper retain the group's value binding and separate mixed presentation from the submitted checked flag. Removing the wrapper's explicit `aria-checked` override reproduces the failed mixed assertion. The Svelte fixture verifies a checked-and-mixed group item, Space clearing only the mixed state, per-item required validation, group name precedence, controlled group updates, and immediate `FormData` after reset.
+
+The light fixture matches 16px control size, 4px radius, 12px indicators, and card row widths, heights, gaps, and cursors. Checked and mixed fills use different contrast tokens in the two themes. The standalone label widths differ slightly. In Svelte the decorative indicators are hidden from accessibility; the React fixture exposes the SVG without `aria-hidden`. The Enter form behavior remains different. Space activates the Svelte SDK's native button on release. Broader variants and audible announcements remain unverified.
 
 ### Radio findings
 
@@ -48,7 +50,7 @@ The default control and row geometry match in the light fixture (16px controls, 
 
 ### Matched SDK beta.24 retest
 
-With both the Svelte package and core at 0.1.0-beta.24, the paired Checkbox candidate still reports an explicitly mixed group member as unchecked; the standalone mixed case passes. An SDK Select All control that derives its mixed state is not a substitute for the ordinary explicitly mixed member. The bare, stock bound and findable Collapsible still opens directly at 48px in frame one without a height transition, while bound non-findable opens from 0px and the findable panel still animates closed. The draft retains beta.23. The Collapsible migration uses the controller wrapper described above. The Checkbox migration remains blocked by the grouped mixed-state behavior.
+With both the Svelte package and core at 0.1.0-beta.24, the paired Checkbox candidate still reports an explicitly mixed group member as unchecked; the standalone mixed case passes. An SDK Select All control that derives its mixed state is not a substitute for the ordinary explicitly mixed member. The bare, stock bound and findable Collapsible still opens directly at 48px in frame one without a height transition, while bound non-findable opens from 0px and the findable panel still animates closed. The draft retains beta.23. The Collapsible migration uses the controller wrapper described above. The Checkbox migration uses the separate checked and mixed states described above.
 
 ### Native and Svelte-only rendering
 

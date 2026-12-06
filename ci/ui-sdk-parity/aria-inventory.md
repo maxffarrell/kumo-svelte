@@ -13,7 +13,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | button | button | `hidden`, `label`, `labelledby` | `busy`, `hidden`, `label`, `labelledby` | No direct import | Not run |
 | button-group | button-group | `label` | — | No direct import | Not run |
 | chart | chart | `busy`, `describedby`, `hidden`, `label` | `busy`, `describedby`, `hidden`, `label` | Bits UI | Not run |
-| checkbox | checkbox | `label`, `labelledby` | `hidden`, `label`, `labelledby` | Bits UI | Paired baseline; SDK beta.23 and beta.24 drop grouped mixed state |
+| checkbox | checkbox | `label`, `labelledby` | `checked`, `hidden`, `label`, `labelledby`, `required` | UI SDK | Paired mixed/checked states, card layout, focus and native submission/reset |
 | clipboard-text | clipboard-text | `label`, `live`, `pressed` | `hidden`, `label`, `live`, `pressed` | No direct import | Not run |
 | cloudflare-logo | cloudflare-logo | `label` | `label` | No direct import | Paired native images, accessible link, popup navigation and layout |
 | code | code, code-highlighted | — | `hidden`, `label` | No direct import | Not run |

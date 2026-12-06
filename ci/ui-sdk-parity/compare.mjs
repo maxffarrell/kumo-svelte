@@ -86,6 +86,24 @@ async function verifyCheckbox(page, implementation, reducedMotion) {
   await expect(disabled).toHaveAttribute('aria-checked', 'false');
   await expect(email).toHaveAttribute('aria-checked', 'true');
   await expect(sms).toHaveAttribute('aria-checked', 'false');
+  for (const control of [updates, checkbox('Partial'), disabled, email, sms, mixed]) {
+    await expect(control).toHaveCSS('width', '16px');
+    await expect(control).toHaveCSS('height', '16px');
+    await expect(control).toHaveCSS('border-radius', '4px');
+  }
+  for (const control of [checkbox('Partial'), email, mixed]) {
+    const icon = control.locator('svg');
+    await expect(icon).toBeVisible();
+    await expect(icon).toHaveCSS('width', '12px');
+    if (implementation === 'svelte') await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    await expect(control).toHaveCSS('background-color', implementation === 'svelte'
+      ? 'oklch(0.085 0 0)' : 'oklch(0.12 0 0)');
+  }
+  assert.deepEqual(await group.locator('label').evaluateAll(labels => labels.map(label => {
+    const { height, width } = label.getBoundingClientRect();
+    const { gap, cursor } = getComputedStyle(label);
+    return [width, height, gap, cursor];
+  })), [[440, 46, '12px', 'pointer'], [440, 46, '12px', 'pointer'], [440, 45, '12px', 'pointer']]);
   assert.deepEqual(await entries(), [['delivery', 'email']]);
   await updates.evaluate((el) => {
     el.dataset.parityTransitions = '0';
@@ -118,6 +136,44 @@ async function verifyCheckbox(page, implementation, reducedMotion) {
   await expect(updates).toHaveAttribute('data-parity-transitions', '0');
 }
 
+async function verifySvelteCheckbox(page) {
+  const form = page.locator('[data-case="checkbox-contract"] form');
+  const group = form.getByRole('group', { name: 'Required delivery', exact: true });
+  const mixed = group.getByRole('checkbox', { name: 'Checked mixed delivery', exact: true });
+  const second = group.getByRole('checkbox', { name: 'Second delivery', exact: true });
+  const disabled = group.getByRole('checkbox', { name: 'Disabled delivery', exact: true });
+  const output = form.locator('output');
+  const data = (item) => [['group-wire', item]];
+  const reset = () => form.evaluate(el => { el.reset(); return [...new FormData(el)]; });
+
+  await expect(output).toHaveText('checked-mixed:true:true:0');
+  await expect(mixed).toHaveAttribute('aria-checked', 'mixed');
+  await expect(mixed).toHaveAttribute('aria-required', 'true');
+  await expect(mixed.locator('svg[aria-hidden=true]')).toBeVisible();
+  await expect(second).toHaveAttribute('aria-required', 'true');
+  await expect(second).toHaveAttribute('aria-checked', 'false');
+  await expect(disabled).toBeDisabled();
+  assert.deepEqual(await reset(), data('checked-mixed'));
+  assert.equal(await form.evaluate(el => el.checkValidity()), false);
+
+  await mixed.press('Space');
+  await expect(mixed).toBeFocused();
+  await expect(mixed).toHaveAttribute('aria-checked', 'true');
+  await expect(output).toHaveText('checked-mixed:true:false:1');
+  assert.deepEqual(await form.evaluate(el => [...new FormData(el)]), data('checked-mixed'));
+  await second.click();
+  await expect(second).toHaveAttribute('aria-checked', 'true');
+  assert.equal(await form.evaluate(el => el.checkValidity()), true);
+
+  await form.getByRole('button', { name: 'Set delivery', exact: true }).click();
+  await expect(output).toHaveText('second:false:false:1');
+  await expect(mixed).toHaveAttribute('aria-checked', 'false');
+  assert.deepEqual(await reset(), data('second'));
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+  assert.deepEqual(await form.evaluate(el => [...new FormData(el)]), data('second'));
+  await expect(second).toHaveAttribute('aria-checked', 'true');
+}
+
 try {
   for (const [implementation, url] of ports) {
     const result = snapshots[implementation] = {};
@@ -129,6 +185,7 @@ try {
       if (implementation === "svelte") await expect(page.locator("main[data-ready=true]")).toBeVisible();
       result[`meter-${reducedMotion}`] = await verifyMeter(page, implementation, reducedMotion);
       await verifyCheckbox(page, implementation, reducedMotion);
+      if (implementation === "svelte") await verifySvelteCheckbox(page);
       const toggles = page.locator('[data-case="switch"]');
       const control = toggles.getByRole('switch', { name: 'Notifications' });
       await expect(control).toBeVisible();
@@ -218,4 +275,4 @@ try {
 }
 
 assert.deepEqual(snapshots.svelte, snapshots.upstream);
-console.log('Switch, Tabs, and Meter browser contracts match. Checkbox baseline verified with a known Enter difference.');
+console.log('Switch, Tabs, and Meter browser contracts match. Checkbox form, visual and mixed-state checks passed with a known Enter difference.');

@@ -13,7 +13,7 @@
 </script>
 
 <script lang="ts">
-  import { Checkbox as CheckboxPrimitive } from 'bits-ui';
+  import CheckboxControl from './CheckboxControl.svelte';
   import Check from 'phosphor-svelte/lib/Check';
   import Minus from 'phosphor-svelte/lib/Minus';
   import { cn } from '#lib/utils/cn.js';
@@ -68,7 +68,7 @@
 </script>
 
 {#snippet control()}
-  <CheckboxPrimitive.Root
+  <CheckboxControl
     bind:checked
     bind:indeterminate
     {disabled}
@@ -89,12 +89,14 @@
     )}
     {...rest}
   >
-    {#if indeterminate}
-      <Minus class="h-3 w-3 text-kumo-inverse" weight="bold" aria-hidden="true" />
-    {:else if checked}
-      <Check class="h-3 w-3 text-kumo-inverse" weight="bold" aria-hidden="true" />
-    {/if}
-  </CheckboxPrimitive.Root>
+    {#snippet children({ checked, indeterminate })}
+      {#if indeterminate}
+        <Minus class="h-3 w-3 text-kumo-inverse" weight="bold" aria-hidden="true" />
+      {:else if checked}
+        <Check class="h-3 w-3 text-kumo-inverse" weight="bold" aria-hidden="true" />
+      {/if}
+    {/snippet}
+  </CheckboxControl>
 {/snippet}
 
 {#if label || children}

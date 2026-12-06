@@ -7,6 +7,8 @@
     PaginationNext as SDKPaginationNext } from '@ui-sdk/svelte/pagination';
   import { PasswordInput as SDKPassword, PasswordInputControl as SDKPasswordControl,
     PasswordInputToggle as SDKPasswordToggle } from '@ui-sdk/svelte/password-input';
+  import { Toolbar as SDKToolbar, ToolbarButton as SDKToolbarButton } from '@ui-sdk/svelte/toolbar';
+  import { Toolbar } from '#lib/components/toolbar/index.js';
   import { Dialog } from '#lib/components/dialog/index.js';
   import { Flow } from '#lib/components/flow/index.js';
   import { SensitiveInput } from '#lib/components/sensitive-input/index.js';
@@ -52,6 +54,7 @@
     { value: 'three', label: 'Longer settings' }
   ];
   const sampleCode = 'const count = 2;\nconsole.log(count);';
+  let toolbarActions = $state(0);
   let dialogOpen = $state(false);
   let dialogChanges = $state<string[]>([]);
   let dialogComplete = $state<boolean[]>([]);
@@ -362,6 +365,24 @@
       </Flow>
     </div>
     <output>{String(flowOverflow.x)}:{String(flowOverflow.y)}</output>
+  </section>
+  <section data-case="toolbar">
+    <Toolbar aria-label="Result tools">
+      <Toolbar.Button onclick={() => { toolbarActions += 1; }}>Run search</Toolbar.Button>
+      <Toolbar.Button disabled>Unavailable action</Toolbar.Button>
+      <Toolbar.Input aria-label="Search terms" value="abc" />
+      <Toolbar.Link href="#toolbar-target">Result help</Toolbar.Link>
+    </Toolbar>
+    <button type="button">After result toolbar</button>
+    <span id="toolbar-target">Result help destination</span>
+    <output>{toolbarActions}</output>
+  </section>
+  <section data-case="stock-toolbar">
+    <SDKToolbar aria-label="Stock toolbar">
+      <SDKToolbarButton>First stock tool</SDKToolbarButton>
+      <SDKToolbarButton>Second stock tool</SDKToolbarButton>
+    </SDKToolbar>
+    <button type="button">After stock toolbar</button>
   </section>
   <div id="fixture-dialog-portal"></div>
   <div data-dialog="normal">

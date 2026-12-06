@@ -53,6 +53,6 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | tag-input | tag-input | `invalid`, `label` | `describedby`, `invalid`, `label` | No direct import | Not run |
 | text | text | — | — | No direct import | Paired native heading, paragraph and typography |
 | toast | toasty | `label` | `atomic`, `label`, `live`, `relevant` | Bits UI | Not run |
-| toolbar | toolbar | `hidden`, `label`, `labelledby` | `expanded`, `hidden`, `label`, `labelledby` | No direct import | Not run |
+| toolbar | toolbar | `hidden`, `label`, `labelledby` | `expanded`, `hidden`, `label`, `labelledby` | No direct import | Paired toolbar names, actions, caret and arrow focus; stock SDK has one Tab stop |
 | tooltip | tooltip | — | — | Bits UI | Paired descriptions, motion and scoped timing; stock SDK differs across providers and on disable |
 | — | logo | — | `hidden`, `label` | No direct import | Svelte-only; browser-verified names, dimensions and decorative paths |

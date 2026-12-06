@@ -47,6 +47,7 @@ const notes = {
   'inline-copy-text': 'Paired real clipboard writes, cancelable button activation, focus and reduced motion',
   checkbox: 'Paired mixed/checked states, card layout, focus and native submission/reset',
   collapsible: 'Paired findable opening and closing motion, live controls, and programmatic focus return',
+  toolbar: 'Paired toolbar names, actions, caret and arrow focus; stock SDK has one Tab stop',
   tooltip: 'Paired descriptions, motion and scoped timing; stock SDK differs across providers and on disable',
   radio: 'Paired controls, RTL, layout and immediate reset with native submission compatibility',
   logo: 'Svelte-only; browser-verified names, dimensions and decorative paths'

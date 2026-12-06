@@ -40,6 +40,7 @@ export default defineConfig({
       '@cloudflare/kumo/components/switch',
       '@cloudflare/kumo/components/tabs',
       '@cloudflare/kumo/components/text',
+      '@cloudflare/kumo/components/toolbar',
       '@cloudflare/kumo/components/tooltip'
     ]
   }

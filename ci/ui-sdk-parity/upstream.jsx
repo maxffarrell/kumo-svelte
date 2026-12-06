@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Toolbar } from '@cloudflare/kumo/components/toolbar';
 import { Dialog } from '@cloudflare/kumo/components/dialog';
 import { Flow } from '@cloudflare/kumo/components/flow';
 import { SensitiveInput } from '@cloudflare/kumo/components/sensitive-input';
@@ -43,6 +44,23 @@ const items = [
 ];
 
 const sampleCode = 'const count = 2;\nconsole.log(count);';
+
+function ToolbarFixture() {
+  const [actions, setActions] = useState(0);
+  return (
+    <section data-case="toolbar">
+      <Toolbar aria-label="Result tools">
+        <Toolbar.Button onClick={() => setActions(value => value + 1)}>Run search</Toolbar.Button>
+        <Toolbar.Button disabled>Unavailable action</Toolbar.Button>
+        <Toolbar.Input aria-label="Search terms" defaultValue="abc" />
+        <Toolbar.Link href="#toolbar-target">Result help</Toolbar.Link>
+      </Toolbar>
+      <button type="button">After result toolbar</button>
+      <span id="toolbar-target">Result help destination</span>
+      <output>{actions}</output>
+    </section>
+  );
+}
 
 function DialogFixture({ alert = false, preventOutside = false }) {
   const [open, setOpen] = useState(false);
@@ -383,6 +401,7 @@ function Fixture() {
       <SensitiveInputFixture />
       <FlowFixture />
       <div id="fixture-dialog-portal" />
+      <ToolbarFixture />
       <DialogFixture />
       <DialogFixture preventOutside />
       <DialogFixture alert />

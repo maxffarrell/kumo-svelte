@@ -10,6 +10,8 @@
   import { LayerCard } from '#lib/components/layer-card/index.js';
   import { Loader } from '#lib/components/loader/index.js';
   import { Surface } from '#lib/components/surface/index.js';
+  import { Button, LinkButton } from '#lib/components/button/index.js';
+  import { ButtonGroup } from '#lib/components/button-group/index.js';
   import { Badge } from '#lib/components/badge/index.js';
   import { CloudflareLogo, PoweredByCloudflare } from '#lib/components/cloudflare-logo/index.js';
   import { Link } from '#lib/components/link/index.js';
@@ -36,6 +38,9 @@
   let reading = $state(30);
   let choice = $state(false);
   let group = $state(['email']);
+  let buttonActions = $state(0);
+  let buttonSubmissions = $state(0);
+  let buttonIntent = $state('');
   let tooltipDisabled = $state(false);
   let sdkTooltipDisabled = $state(false);
   let formValues = $state(['checked-mixed']);
@@ -176,6 +181,26 @@
       </SDKTooltip>
     </TooltipProvider>
     <button type="button" onclick={() => { sdkTooltipDisabled = !sdkTooltipDisabled; }}>Toggle other hint</button>
+  </section>
+  <section data-case="button">
+    <form onsubmit={event => {
+      event.preventDefault();
+      buttonSubmissions++;
+      buttonIntent = 'intent:' + new FormData(event.currentTarget, event.submitter).get('intent');
+    }}>
+      <ButtonGroup aria-label="Record actions">
+        <Button onclick={() => { buttonActions++; }}>Run action</Button>
+        <Button disabled onclick={() => { buttonActions++; }}>Unavailable action</Button>
+        <Button type="submit" name="intent" value="save">Submit record</Button>
+      </ButtonGroup>
+      <Button loading aria-label="Saving record">Saving record</Button>
+      <LinkButton href="#record-destination">Record details</LinkButton>
+      <LinkButton href="#record-destination" disabled>Unavailable details</LinkButton>
+      <Button variant="outline">Outline action</Button>
+      <Button title="Details help">Help action</Button>
+      <output>{buttonActions};{buttonSubmissions};{buttonIntent}</output>
+    </form>
+    <div id="record-destination">Record destination</div>
   </section>
   <section data-case="meter">
     <Meter label="Storage" min={10} max={110} value={reading} indicatorClassName="parity-meter-indicator" />

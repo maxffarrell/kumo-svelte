@@ -10,8 +10,8 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | badge | badge | `hidden` | `hidden` | No direct import | Paired native text, decorative dot, layout and styles |
 | banner | banner | `label` | — | No direct import | Paired native message, action navigation and warning styles |
 | breadcrumbs | breadcrumbs | `current`, `hidden`, `label` | `current`, `hidden`, `label` | No direct import | Paired landmark, current state, focus and responsive variants |
-| button | button | `hidden`, `label`, `labelledby` | `busy`, `hidden`, `label`, `labelledby` | No direct import | Not run |
-| button-group | button-group | `label` | — | No direct import | Not run |
+| button | button | `hidden`, `label`, `labelledby` | `busy`, `hidden`, `label`, `labelledby` | UI SDK | Paired action, disabled and busy states, native submission and outline motion |
+| button-group | button-group | `label` | — | No direct import | Paired named group, focus order and joined button geometry |
 | chart | chart | `busy`, `describedby`, `hidden`, `label` | `busy`, `describedby`, `hidden`, `label` | Bits UI | Not run |
 | checkbox | checkbox | `label`, `labelledby` | `checked`, `hidden`, `label`, `labelledby`, `required` | UI SDK | Paired mixed/checked states, card layout, focus and native submission/reset |
 | clipboard-text | clipboard-text | `label`, `live`, `pressed` | `hidden`, `label`, `live`, `pressed` | No direct import | Not run |

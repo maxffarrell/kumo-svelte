@@ -19,6 +19,8 @@ const packages = (source) => {
 const notes = {
   badge: 'Paired native text, decorative dot, layout and styles',
   'cloudflare-logo': 'Paired native images, accessible link, popup navigation and layout',
+  button: 'Paired action, disabled and busy states, native submission and outline motion',
+  'button-group': 'Paired named group, focus order and joined button geometry',
   banner: 'Paired native message, action navigation and warning styles',
   breadcrumbs: 'Paired landmark, current state, focus and responsive variants',
   empty: 'Paired heading, clipboard effect and feedback motion differences',

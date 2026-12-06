@@ -7,6 +7,8 @@ import { Grid, GridItem } from '@cloudflare/kumo/components/grid';
 import { LayerCard } from '@cloudflare/kumo/components/layer-card';
 import { Loader } from '@cloudflare/kumo/components/loader';
 import { Surface } from '@cloudflare/kumo/components/surface';
+import { Button, LinkButton } from '@cloudflare/kumo/components/button';
+import { ButtonGroup } from '@cloudflare/kumo/components/button-group';
 import { Badge } from '@cloudflare/kumo/components/badge';
 import { CloudflareLogo, PoweredByCloudflare } from '@cloudflare/kumo/components/cloudflare-logo';
 import { Link } from '@cloudflare/kumo/components/link';
@@ -55,6 +57,34 @@ function TooltipProvidersFixture() {
         <Tooltip delay={300} disabled={disabled} content="Other provider hint" render={<button type="button" />}>Other provider</Tooltip>
       </TooltipProvider>
       <button type="button" onClick={() => setDisabled(value => !value)}>Toggle other hint</button>
+    </section>
+  );
+}
+
+function ButtonFixture() {
+  const [actions, setActions] = useState(0);
+  const [submissions, setSubmissions] = useState(0);
+  const [intent, setIntent] = useState('');
+  return (
+    <section data-case="button">
+      <form onSubmit={event => {
+        event.preventDefault();
+        setSubmissions(count => count + 1);
+        setIntent('intent:' + new FormData(event.currentTarget, event.nativeEvent.submitter).get('intent'));
+      }}>
+        <ButtonGroup aria-label="Record actions">
+          <Button onClick={() => setActions(count => count + 1)}>Run action</Button>
+          <Button disabled onClick={() => setActions(count => count + 1)}>Unavailable action</Button>
+          <Button type="submit" name="intent" value="save">Submit record</Button>
+        </ButtonGroup>
+        <Button loading aria-label="Saving record">Saving record</Button>
+        <LinkButton href="#record-destination">Record details</LinkButton>
+        <LinkButton href="#record-destination" disabled>Unavailable details</LinkButton>
+        <Button variant="outline">Outline action</Button>
+        <Button title="Details help">Help action</Button>
+        <output>{actions};{submissions};{intent}</output>
+      </form>
+      <div id="record-destination">Record destination</div>
     </section>
   );
 }
@@ -139,6 +169,7 @@ function Fixture() {
         <button type="button">After tooltip</button>
       </section>
       <TooltipProvidersFixture />
+      <ButtonFixture />
       <section data-case="meter">
         <Meter label="Storage" min={10} max={110} value={reading} indicatorClassName="parity-meter-indicator" />
         <Meter label="Requests" value={75} customValue="750 / 1,000" aria-valuetext="750 / 1,000" />

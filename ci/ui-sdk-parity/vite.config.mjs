@@ -8,6 +8,8 @@ export default defineConfig({
       'react-dom/client',
       '@base-ui/react/direction-provider',
       '@cloudflare/kumo/components/badge',
+      '@cloudflare/kumo/components/button',
+      '@cloudflare/kumo/components/button-group',
       '@cloudflare/kumo/components/banner',
       '@cloudflare/kumo/components/breadcrumbs',
       '@cloudflare/kumo/components/empty',

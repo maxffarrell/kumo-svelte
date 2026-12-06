@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { TagInput } from '@cloudflare/kumo/components/tag-input';
 import { Toolbar } from '@cloudflare/kumo/components/toolbar';
 import { Dialog } from '@cloudflare/kumo/components/dialog';
 import { Flow } from '@cloudflare/kumo/components/flow';
@@ -401,6 +402,12 @@ function Fixture() {
       <SensitiveInputFixture />
       <FlowFixture />
       <div id="fixture-dialog-portal" />
+      <form data-case="tags" style={{ width: 360 }}>
+        <TagInput label="Regions" aria-label="Regions" description="Choose supported regions" name="region" required
+          defaultValue={['east']} maxValues={3} validateValue={value => value !== 'bad'} />
+        <button type="button">After regions</button>
+        <TagInput label="Locked regions" aria-label="Locked regions" name="locked" defaultValue={['saved']} readOnly />
+      </form>
       <ToolbarFixture />
       <DialogFixture />
       <DialogFixture preventOutside />

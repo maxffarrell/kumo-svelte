@@ -7,6 +7,8 @@
     PaginationNext as SDKPaginationNext } from '@ui-sdk/svelte/pagination';
   import { PasswordInput as SDKPassword, PasswordInputControl as SDKPasswordControl,
     PasswordInputToggle as SDKPasswordToggle } from '@ui-sdk/svelte/password-input';
+  import { TagInput } from '#lib/components/tag-input/index.js';
+  import { TokenInput as SDKTokens, TokenInputEditor as SDKTokenEditor } from '@ui-sdk/svelte/token-input';
   import { Toolbar as SDKToolbar, ToolbarButton as SDKToolbarButton } from '@ui-sdk/svelte/toolbar';
   import { Toolbar } from '#lib/components/toolbar/index.js';
   import { Dialog } from '#lib/components/dialog/index.js';
@@ -365,6 +367,17 @@
       </Flow>
     </div>
     <output>{String(flowOverflow.x)}:{String(flowOverflow.y)}</output>
+  </section>
+  <form data-case="tags" style:width="360px">
+    <TagInput label="Regions" aria-label="Regions" description="Choose supported regions" name="region" required
+      defaultValue={['east']} maxValues={3} validateValue={value => value !== 'bad'} />
+    <button type="button">After regions</button>
+    <TagInput label="Locked regions" aria-label="Locked regions" name="locked" defaultValue={['saved']} readOnly />
+  </form>
+  <section data-case="stock-tags">
+    <SDKTokens>
+      <SDKTokenEditor aria-label="Stock token editor" />
+    </SDKTokens>
   </section>
   <section data-case="toolbar">
     <Toolbar aria-label="Result tools">

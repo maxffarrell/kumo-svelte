@@ -50,7 +50,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | table | table | `label` | `label` | No direct import | Paired native table semantics, mixed selection, focus, resize handle and geometry |
 | table-of-contents | table-of-contents | `current`, `label` | `current`, `label` | No direct import | Paired native lists, named links, current state, focus and navigation |
 | tabs | tabs | `hidden`, `label`, `selected` | `hidden`, `label`, `selected` | UI SDK | Paired fixture (partial state coverage) |
-| tag-input | tag-input | `invalid`, `label` | `describedby`, `invalid`, `label` | No direct import | Not run |
+| tag-input | tag-input | `invalid`, `label` | `describedby`, `invalid`, `label` | UI SDK | Paired validation, real paste, chip actions, focus and repeated form values |
 | text | text | — | — | No direct import | Paired native heading, paragraph and typography |
 | toast | toasty | `label` | `atomic`, `label`, `live`, `relevant` | Bits UI | Not run |
 | toolbar | toolbar | `hidden`, `label`, `labelledby` | `expanded`, `hidden`, `label`, `labelledby` | No direct import | Paired toolbar names, actions, caret and arrow focus; stock SDK has one Tab stop |

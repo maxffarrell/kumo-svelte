@@ -60,7 +60,7 @@ const notes = {
   collapsible: 'Paired findable opening and closing motion, live controls, and programmatic focus return',
   'tag-input': 'Paired validation, real paste, chip actions, focus and repeated form values',
   toolbar: 'Paired toolbar names, actions, caret and arrow focus; stock SDK has one Tab stop',
-  popover: 'Paired trigger relationships, delayed hover, motion and dismissal; stock outside focus differs',
+  popover: 'Paired named dialog and relationships, delayed hover, motion, and restored focus after outside button activation',
   toast: 'Paired named notifications, Undo and Close focus, pointer hit target, deduplication and actual entrance/exit motion',
   tooltip: 'Paired descriptions, motion and scoped timing; stock SDK differs across providers and on disable',
   radio: 'Paired controls, RTL, layout and immediate reset with native submission compatibility',

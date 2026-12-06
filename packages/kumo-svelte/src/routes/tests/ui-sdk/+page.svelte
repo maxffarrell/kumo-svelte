@@ -1,6 +1,7 @@
 <script lang="ts">
   import '#lib/styles.css';
   import { onMount } from "svelte";
+  let outsideAction = $state(0);
   let ready = $state(false);
   onMount(() => { ready = true; });
   import { Pagination as SDKPagination, PaginationPrevious as SDKPaginationPrevious,
@@ -627,7 +628,8 @@
       sideOffset={12} openOnHover delay={300}>
       {#snippet trigger(props)}<button {...props}>Hover details</button>{/snippet}
     </Popover>
-    <button type="button">Outside popover</button>
+    <button type="button" onclick={() => { outsideAction++; }}>Outside popover</button>
+    <output hidden>{outsideAction}</output>
   </section>
   <section data-case="stock-popover">
     <SDKPopover>

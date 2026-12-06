@@ -36,7 +36,8 @@ try {
       const id = await trigger.getAttribute('aria-controls');
       assert.ok(id);
       await expect(dialog).toHaveAttribute('id', id);
-      await expect(dialog.getByText('Details about this result.', { exact: true })).toBeVisible();
+      await expect(dialog).toHaveAccessibleName('Result details');
+      await expect(dialog).toHaveAccessibleDescription('Details about this result.');
       await expect(dialog).toHaveCSS('opacity', '1');
 
       const geometry = await dialog.evaluate((element, anchor) => {
@@ -60,7 +61,8 @@ try {
 
       await trigger.click();
       await expect(dialog).toBeVisible();
-      await outside.click();
+      await outside.click({ delay: 160 });
+      await expect(scope.locator('output')).toHaveText('1');
       await expect(dialog).toHaveCount(0);
       await expect(implementation === 'svelte' ? trigger : outside).toBeFocused();
 
@@ -76,15 +78,15 @@ try {
       await outside.hover();
       await expect(hoverPopup).toHaveCount(0);
       const svelte = implementation === 'svelte';
+      console.log(JSON.stringify({ implementation, reducedMotion, geometry, transitions, opening }));
       assert.equal(geometry.dx, 0);
-      assert.ok(Math.abs(geometry.gap - (svelte ? 21.625 : 12.375)) <= 1);
+      assert.ok(Math.abs(geometry.gap - 12.375) <= 1);
       assert.equal(geometry.radius, svelte ? '0px' : '8px');
       assert.ok(Math.abs(geometry.width - (svelte ? 192 : 188.578125)) <= 1);
       assert.equal(geometry.modal, null);
       assert.equal(geometry.active, 'First popover action');
+      assert.ok(geometry.labelId && geometry.descriptionId);
       if (svelte) {
-        assert.equal(geometry.descriptionId, null);
-        assert.equal(geometry.labelId, null);
         assert.deepEqual(transitions, reducedMotion === 'reduce' ? [] : ['opacity']);
         const stock = page.locator('[data-case=stock-popover]');
         const stockTrigger = stock.getByRole('button', { name: 'Stock popover trigger', exact: true });
@@ -95,9 +97,8 @@ try {
         await stockOutside.click();
         await expect(stockPopup).toHaveCount(0);
         await expect(stockOutside).toBeFocused();
-      } else assert.ok(geometry.labelId && geometry.descriptionId);
+      }
       assert.deepEqual(errors, []);
-      console.log(JSON.stringify({ implementation, reducedMotion, geometry, transitions, opening }));
       await page.close();
     }
   }

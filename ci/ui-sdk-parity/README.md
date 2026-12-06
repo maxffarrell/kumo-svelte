@@ -176,9 +176,9 @@ TagInput uses the SDK Input control for its native editor and keeps Kumo's chip 
 
 ### Popover
 
-`node ci/ui-sdk-parity/popover.mjs` checks named triggers, expanded and resolved controls states, pointer and keyboard activation, focus inside and on Escape, cold hover, pointer entry into the popup, and dismissal on hover exit. The reference associates title and description with its dialog. Current Svelte displays both without those ID relationships. The sampled bottom-start popup is 192px wide on Svelte and about 189px on React. The measured gap is about 22px on Svelte and 12px on React. Svelte runs an opacity transition in normal motion and skips it in reduced motion. The sampled React dialog records no running transition.
+`node ci/ui-sdk-parity/popover.mjs` checks named triggers and dialogs, resolved controls and description IDs, pointer and keyboard activation, focus inside and on Escape, cold hover, pointer entry into the popup, and hover dismissal. The SDK shorthand associates its title and description with its dialog, matching React. Its popup is 192px wide with an approximately 12px gap, and the React sample is about 189px wide with the same gap. The Svelte opacity transition runs under normal motion. The sampled React dialog records no running transition.
 
-On outside pointer dismissal, Svelte returns focus to its trigger. React and the stock SDK leave focus on the outside action. The stock control still does this with `finalFocus="trigger"`. The shorthand SDK candidate reproduced that difference. Popover retains Bits UI while the shorthand and compound migration remains open.
+On outside dismissal, React and the stock SDK leave focus on the outside action even with the SDK's `finalFocus="trigger"`. The Svelte shorthand waits for the pointer press to finish, runs the outside action once, and restores trigger focus. A held press exercises that ordering. The compound and custom-prop paths retain Bits UI and their existing positioning and portal APIs.
 
 ### Sidebar
 

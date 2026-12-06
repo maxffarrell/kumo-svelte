@@ -546,6 +546,7 @@ function SliderFixture() {
 }
 
 function Fixture() {
+  const [outsideAction, setOutsideAction] = useState(0);
   const [checked, setChecked] = useState(false);
   const [reading, setReading] = useState(30);
   const [choice, setChoice] = useState(false);
@@ -656,7 +657,8 @@ function Fixture() {
             <Popover.Description>Move into this popup.</Popover.Description>
           </Popover.Content>
         </Popover.Root>
-        <button type="button">Outside popover</button>
+        <button type="button" onClick={() => setOutsideAction(count => count + 1)}>Outside popover</button>
+        <output hidden>{outsideAction}</output>
       </section>
       <section data-case="sidebar" style={{ height: 180 }}>
         <Sidebar.Provider contained collapsible="icon" animationDuration={200}>

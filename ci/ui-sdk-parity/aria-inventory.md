@@ -8,8 +8,8 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | --- | --- | --- | --- | --- | --- |
 | autocomplete | autocomplete | — | `hidden`, `invalid` | Bits UI | Not run |
 | badge | badge | `hidden` | `hidden` | No direct import | Paired native text, decorative dot, layout and styles |
-| banner | banner | `label` | — | No direct import | Not run |
-| breadcrumbs | breadcrumbs | `current`, `hidden`, `label` | `current`, `hidden`, `label` | No direct import | Not run |
+| banner | banner | `label` | — | No direct import | Paired native message, action navigation and warning styles |
+| breadcrumbs | breadcrumbs | `current`, `hidden`, `label` | `current`, `hidden`, `label` | No direct import | Paired landmark, current state, focus and responsive variants |
 | button | button | `hidden`, `label`, `labelledby` | `busy`, `hidden`, `label`, `labelledby` | No direct import | Not run |
 | button-group | button-group | `label` | — | No direct import | Not run |
 | chart | chart | `busy`, `describedby`, `hidden`, `label` | `busy`, `describedby`, `hidden`, `label` | Bits UI | Not run |
@@ -24,18 +24,18 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | date-range-picker | date-range-picker | `label` | `hidden`, `label` | Bits UI | Not run |
 | dialog | dialog | — | — | Bits UI | Not run |
 | dropdown | dropdown-menu | — | — | Bits UI | Not run |
-| empty | empty | `label` | `label` | No direct import | Not run |
+| empty | empty | `label` | `label` | No direct import | Paired heading, clipboard effect and feedback motion differences |
 | field | field | `label` | — | No direct import | Not run |
 | flow | flow | `hidden` | `hidden` | No direct import | Not run |
-| grid | grid | — | — | No direct import | Not run |
+| grid | grid | — | — | No direct import | Paired responsive CSS layout with no widget semantics |
 | inline-copy-text | inline-copy-text | `hidden`, `label`, `live` | `hidden`, `label`, `live` | No direct import | Not run |
 | input | input, input-area | `label`, `labelledby` | `describedby`, `hidden`, `invalid` | No direct import | Not run |
 | input-group | input-group | `hidden`, `invalid`, `label` | `describedby`, `hidden`, `invalid`, `label` | No direct import | Not run |
 | label | label | `label` | `label` | No direct import | Not run |
-| layer-card | layer-card | — | — | No direct import | Not run |
+| layer-card | layer-card | — | — | No direct import | Paired named region and layer geometry and styles |
 | layer-dialog | layer-dialog | `describedby`, `hidden`, `label` | `hidden`, `label` | Bits UI | Not run |
 | link | link | `hidden` | `hidden` | No direct import | Paired native focus, navigation, visual variants and hover transitions |
-| loader | loader | `label` | `label` | No direct import | Not run |
+| loader | loader | `label` | `label` | No direct import | Paired named status and running SVG motion in both preferences |
 | menubar | menu-bar | `label` | `label` | No direct import | Not run |
 | meter | meter | — | — | UI SDK | Paired named ranges, clamping, custom value and running width motion |
 | pagination | pagination | `atomic`, `label`, `live` | `atomic`, `label`, `live` | No direct import | Not run |
@@ -45,7 +45,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | sensitive-input | sensitive-input | `describedby`, `disabled`, `hidden`, `label`, `live` | `describedby`, `disabled`, `hidden`, `invalid`, `label`, `live` | No direct import | Not run |
 | sidebar | sidebar | `controls`, `expanded`, `hidden`, `label` | `controls`, `expanded`, `hidden`, `label` | No direct import | Not run |
 | slider | slider | `hidden` | `hidden`, `label`, `labelledby`, `valuetext` | Bits UI | Not run |
-| surface | surface | — | — | No direct import | Not run |
+| surface | surface | — | — | No direct import | Paired native compatibility wrapper and computed styles |
 | switch | switch | `busy`, `checked`, `label`, `pressed` | `busy`, `checked`, `hidden`, `label`, `pressed` | UI SDK | Paired fixture (partial state coverage) |
 | table | table | `label` | `label` | No direct import | Not run |
 | table-of-contents | table-of-contents | `current`, `label` | `current`, `label` | No direct import | Not run |

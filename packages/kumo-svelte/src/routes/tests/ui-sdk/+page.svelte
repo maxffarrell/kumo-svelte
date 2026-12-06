@@ -3,6 +3,13 @@
   import { onMount } from "svelte";
   let ready = $state(false);
   onMount(() => { ready = true; });
+  import { Banner } from '#lib/components/banner/index.js';
+  import { Breadcrumbs } from '#lib/components/breadcrumbs/index.js';
+  import { Empty } from '#lib/components/empty/index.js';
+  import { Grid, GridItem } from '#lib/components/grid/index.js';
+  import { LayerCard } from '#lib/components/layer-card/index.js';
+  import { Loader } from '#lib/components/loader/index.js';
+  import { Surface } from '#lib/components/surface/index.js';
   import { Badge } from '#lib/components/badge/index.js';
   import { CloudflareLogo, PoweredByCloudflare } from '#lib/components/cloudflare-logo/index.js';
   import { Link } from '#lib/components/link/index.js';
@@ -80,6 +87,41 @@
     </Collapsible.Root>
     <output>{disclosureOpen}:{disclosureChanges}:{disclosureComplete}</output>
     <button type="button" onclick={() => { disclosureOpen = !disclosureOpen; }}>Set disclosure</button>
+  </section>
+  <section data-case="layout">
+    <div data-layout="banner">
+      <Banner variant="alert" title="Maintenance" description="Scheduled window">
+        {#snippet action()}<Banner.Action href="#warning-destination">View window</Banner.Action>{/snippet}
+      </Banner>
+    </div>
+    <Breadcrumbs size="sm" aria-label="Workspace trail">
+      <Breadcrumbs.Link href="#layout-home">Home</Breadcrumbs.Link>
+      <Breadcrumbs.Separator />
+      <Breadcrumbs.Link href="#layout-project">Projects</Breadcrumbs.Link>
+      <Breadcrumbs.Separator />
+      <Breadcrumbs.Current>Active project</Breadcrumbs.Current>
+    </Breadcrumbs>
+    <Breadcrumbs size="sm" aria-label="Items trail" items={[
+      { label: 'Home', href: '#layout-home' },
+      { label: 'Projects', href: '#layout-project' },
+      { label: 'Active project' }
+    ]} />
+    <Grid variant="2up" gap="base" data-layout="grid">
+      <GridItem>First tile</GridItem>
+      <GridItem>Second tile</GridItem>
+    </Grid>
+    <LayerCard as="section" aria-label="Account details">
+      <LayerCard.Primary>Main details</LayerCard.Primary>
+      <LayerCard.Secondary>Secondary details</LayerCard.Secondary>
+    </LayerCard>
+    <Surface as="section" color="secondary" aria-label="Legacy details">Legacy content</Surface>
+    <div data-layout="empty">
+      <Empty size="sm" title="No regions" description="Add your first region" commandLine="region list" />
+    </div>
+    <Loader size="sm" aria-label="Loading regions" />
+    <div id="warning-destination">Maintenance window</div>
+    <div id="layout-home">Home destination</div>
+    <div id="layout-project">Project destination</div>
   </section>
   <section data-case="tooltip" style="padding: 32px 120px">
     <button type="button">Before tooltip</button>

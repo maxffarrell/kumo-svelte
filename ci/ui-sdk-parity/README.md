@@ -6,7 +6,7 @@ The reference is published **Cloudflare Kumo 2.19.1**, matching the Svelte port'
 
 1. From this repository, install the frozen pnpm lockfile, install Playwright Chromium with `pnpm exec playwright install chromium` if needed, and start `pnpm dev --host 127.0.0.1 --port 4187`.
 2. In a separate temporary directory, create a private ESM package. Install `@cloudflare/kumo@2.19.1 react@19.2.0 react-dom@19.2.0 vite@8.4.0` with `npm install --ignore-scripts`. Copy `upstream.jsx` and `vite.config.mjs` here. Create `index.html` with `<!doctype html><html lang="en"><meta charset="utf-8"><div id="root"></div><script type="module" src="/upstream.jsx"></script></html>`. Serve it with `npx --no-install vite --host 127.0.0.1 --port 4189 --strictPort`.
-3. Run `node ci/ui-sdk-parity/compare.mjs`, `node ci/ui-sdk-parity/radio.mjs`, `node ci/ui-sdk-parity/collapsible.mjs`, `node ci/ui-sdk-parity/native.mjs`, and `node ci/ui-sdk-parity/tooltip.mjs` from this repository. It fails on paired behavioral, computed-motion, or ARIA state mismatches. Set `KUMO_PARITY_SCREENSHOTS` to an existing directory to capture both fixtures; page screenshots are for review, not an asserted pixel baseline. Each local URL can be overridden with `KUMO_REACT_URL` or `KUMO_SVELTE_URL`.
+3. Run `node ci/ui-sdk-parity/compare.mjs`, `node ci/ui-sdk-parity/radio.mjs`, `node ci/ui-sdk-parity/collapsible.mjs`, `node ci/ui-sdk-parity/native.mjs`, `node ci/ui-sdk-parity/tooltip.mjs`, and `node ci/ui-sdk-parity/layout.mjs` from this repository. It fails on paired behavioral, computed-motion, or ARIA state mismatches. Set `KUMO_PARITY_SCREENSHOTS` to an existing directory to capture both fixtures; page screenshots are for review, not an asserted pixel baseline. Each local URL can be overridden with `KUMO_REACT_URL` or `KUMO_SVELTE_URL`.
 4. With the upstream 2.19.1 tag fetched, regenerate the source inventory with `node ci/ui-sdk-parity/aria-inventory.mjs > ci/ui-sdk-parity/aria-inventory.md`.
 
 ## Coverage and differences
@@ -63,6 +63,15 @@ With both the Svelte package and core at 0.1.0-beta.24, the paired Checkbox cand
 - **Kumo Logo:** This Svelte-only family exposes both the default and a custom image name. The wordmark and mark-only fixtures measure 132×24px and 36×24px respectively, add no tab stops, and hide their decorative paths from accessibility.
 
 These are light-mode samples. The scripts assert computed CSS, navigation, and browser accessibility output. They do not capture audible screen-reader output.
+
+`node ci/ui-sdk-parity/layout.mjs` covers seven additional families that keep their existing native markup and application-level behavior:
+
+- **Banner:** The warning fixture exposes two paragraphs and a named native link that navigates on click. There is no live alert role. Its 440px width, padding, gap, border radius, and background match.
+- **Breadcrumbs:** The named navigation landmark exposes the current page and hides decorative separators. Tab reaches the next ancestor and Enter navigates. React's compound trail hides the oldest ancestor at 560px. Svelte's compound trail keeps it and Svelte's `items` shorthand collapses it.
+- **Grid:** Both fixtures change from two 208px columns to one 440px column at the smaller viewport and keep a 24px gap. Grid provides CSS layout without interactive grid behavior or a tab stop.
+- **Layer Card and Surface:** Both named section regions match the measured layers, geometry, backgrounds, and clipping. Surface retains its deprecated wrapper and secondary color attribute. Neither container introduces a tab stop.
+- **Empty:** The heading, description, and Copy command name match. Enter and pointer activation copy the command and show a check icon. React runs a bounce animation in both preferences. Svelte displays the check without a running animation in either preference. The fixture matches the container geometry and restores the initial icon.
+- **Loader:** Both fixtures expose the exact named status and 16px geometry. The SVG transforms advance across real browser frames in both motion preferences.
 
 ### Tooltip baseline
 

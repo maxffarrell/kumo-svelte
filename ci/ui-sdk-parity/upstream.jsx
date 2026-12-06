@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Banner } from '@cloudflare/kumo/components/banner';
+import { Breadcrumbs } from '@cloudflare/kumo/components/breadcrumbs';
+import { Empty } from '@cloudflare/kumo/components/empty';
+import { Grid, GridItem } from '@cloudflare/kumo/components/grid';
+import { LayerCard } from '@cloudflare/kumo/components/layer-card';
+import { Loader } from '@cloudflare/kumo/components/loader';
+import { Surface } from '@cloudflare/kumo/components/surface';
 import { Badge } from '@cloudflare/kumo/components/badge';
 import { CloudflareLogo, PoweredByCloudflare } from '@cloudflare/kumo/components/cloudflare-logo';
 import { Link } from '@cloudflare/kumo/components/link';
@@ -72,6 +79,35 @@ function Fixture() {
           <Collapsible.DefaultTrigger disabled>Unavailable details</Collapsible.DefaultTrigger>
           <Collapsible.DefaultPanel hiddenUntilFound>Not available</Collapsible.DefaultPanel>
         </Collapsible.Root>
+      </section>
+      <section data-case="layout">
+        <div data-layout="banner">
+          <Banner variant="alert" title="Maintenance" description="Scheduled window"
+            action={<Banner.Action href="#warning-destination">View window</Banner.Action>} />
+        </div>
+        <Breadcrumbs size="sm" aria-label="Workspace trail">
+          <Breadcrumbs.Link href="#layout-home">Home</Breadcrumbs.Link>
+          <Breadcrumbs.Separator />
+          <Breadcrumbs.Link href="#layout-project">Projects</Breadcrumbs.Link>
+          <Breadcrumbs.Separator />
+          <Breadcrumbs.Current>Active project</Breadcrumbs.Current>
+        </Breadcrumbs>
+        <Grid variant="2up" gap="base" data-layout="grid">
+          <GridItem>First tile</GridItem>
+          <GridItem>Second tile</GridItem>
+        </Grid>
+        <LayerCard render={<section />} aria-label="Account details">
+          <LayerCard.Primary>Main details</LayerCard.Primary>
+          <LayerCard.Secondary>Secondary details</LayerCard.Secondary>
+        </LayerCard>
+        <Surface as="section" color="secondary" aria-label="Legacy details">Legacy content</Surface>
+        <div data-layout="empty">
+          <Empty size="sm" title="No regions" description="Add your first region" commandLine="region list" />
+        </div>
+        <Loader size="sm" aria-label="Loading regions" />
+        <div id="warning-destination">Maintenance window</div>
+        <div id="layout-home">Home destination</div>
+        <div id="layout-project">Project destination</div>
       </section>
       <section data-case="tooltip" style={{ padding: '32px 120px' }}>
         <button type="button">Before tooltip</button>

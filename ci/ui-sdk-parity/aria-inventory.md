@@ -13,11 +13,11 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | button | button | `hidden`, `label`, `labelledby` | `busy`, `hidden`, `label`, `labelledby` | No direct import | Not run |
 | button-group | button-group | `label` | — | No direct import | Not run |
 | chart | chart | `busy`, `describedby`, `hidden`, `label` | `busy`, `describedby`, `hidden`, `label` | Bits UI | Not run |
-| checkbox | checkbox | `label`, `labelledby` | `hidden`, `label`, `labelledby` | Bits UI | Paired baseline; SDK beta.23 drops grouped mixed state |
+| checkbox | checkbox | `label`, `labelledby` | `hidden`, `label`, `labelledby` | Bits UI | Paired baseline; SDK beta.23 and beta.24 drop grouped mixed state |
 | clipboard-text | clipboard-text | `label`, `live`, `pressed` | `hidden`, `label`, `live`, `pressed` | No direct import | Not run |
 | cloudflare-logo | cloudflare-logo | `label` | `label` | No direct import | Not run |
 | code | code, code-highlighted | — | `hidden`, `label` | No direct import | Not run |
-| collapsible | collapsible | `hidden` | — | Bits UI | SDK beta.23 bound findable panel snaps open; isolated in Chromium |
+| collapsible | collapsible | `hidden` | — | Bits UI | SDK beta.23 and beta.24 bound findable panel snap open |
 | combobox | combobox | `describedby`, `label`, `labelledby` | `describedby`, `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Not run |
 | command-palette | command-palette | — | `hidden`, `label` | Bits UI | Not run |
 | date-picker | date-picker | `disabled`, `hidden` | `hidden`, `label`, `pressed` | No direct import | Not run |
@@ -40,7 +40,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | meter | meter | — | — | UI SDK | Paired named ranges, clamping, custom value and running width motion |
 | pagination | pagination | `atomic`, `label`, `live` | `atomic`, `label`, `live` | No direct import | Not run |
 | popover | popover | — | `hidden` | Bits UI | Not run |
-| radio | radio | — | `labelledby` | Bits UI | Not run |
+| radio | radio | — | `labelledby` | Bits UI | Paired baseline; SDK beta.24 candidate loses submitted value on controlled reset |
 | select | select | `label`, `labelledby` | `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Not run |
 | sensitive-input | sensitive-input | `describedby`, `disabled`, `hidden`, `label`, `live` | `describedby`, `disabled`, `hidden`, `invalid`, `label`, `live` | No direct import | Not run |
 | sidebar | sidebar | `controls`, `expanded`, `hidden`, `label` | `controls`, `expanded`, `hidden`, `label` | No direct import | Not run |

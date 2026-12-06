@@ -18,8 +18,9 @@ const packages = (source) => {
 };
 const notes = {
   meter: 'Paired named ranges, clamping, custom value and running width motion',
-  checkbox: 'Paired baseline; SDK beta.23 drops grouped mixed state',
-  collapsible: 'SDK beta.23 bound findable panel snaps open; isolated in Chromium',
+  checkbox: 'Paired baseline; SDK beta.23 and beta.24 drop grouped mixed state',
+  collapsible: 'SDK beta.23 and beta.24 bound findable panel snap open',
+  radio: 'Paired baseline; SDK beta.24 candidate loses submitted value on controlled reset',
   logo: 'Svelte-only; verify local behavior'
 };
 const seen = new Set();

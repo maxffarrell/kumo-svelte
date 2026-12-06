@@ -4,6 +4,7 @@
   let ready = $state(false);
   onMount(() => { ready = true; });
   import { Checkbox } from '#lib/components/checkbox/index.js';
+  import { Radio } from '#lib/components/radio/index.js';
   import { Meter } from '#lib/components/meter/index.js';
   import { Switch } from '#lib/components/switch/index.js';
   import { Tabs } from '#lib/components/tabs/index.js';
@@ -17,6 +18,12 @@
   let reading = $state(30);
   let choice = $state(false);
   let group = $state(['email']);
+  const radioCases = [
+    { key: 'vertical', direction: 'ltr', orientation: 'vertical', appearance: 'default' },
+    { key: 'segmented', direction: 'ltr', orientation: 'horizontal', appearance: 'segmented' },
+    { key: 'rtl', direction: 'rtl', orientation: 'horizontal', appearance: 'segmented' }
+  ] as const;
+  let radioValues = $state<number[]>([10, 10, 10]);
   let submitted = $state(false);
 </script>
 
@@ -40,6 +47,18 @@
       <button type="submit">Submit</button>
     </form>
   </section>
+  {#each radioCases as item, i (item.key)}
+    <form data-radio={item.key} dir={item.direction}>
+      <Radio.Group legend="Page size" name="size" orientation={item.orientation}
+        appearance={item.appearance} bind:value={radioValues[i]}>
+        <Radio.Item label="Ten" value={10} />
+        <Radio.Item label="Twenty" value={20} disabled />
+        <Radio.Item label="Fifty" value={50} />
+        <Radio.Item label="Ninety" value={90} />
+      </Radio.Group>
+      <output>{typeof radioValues[i]}:{radioValues[i]}</output>
+    </form>
+  {/each}
   <section data-case="switch">
     <Switch aria-label="Notifications" bind:checked />
     <Switch aria-label="Unavailable" disabled />

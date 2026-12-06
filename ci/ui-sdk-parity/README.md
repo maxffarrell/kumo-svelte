@@ -35,3 +35,13 @@ A bare beta.23 fixture narrowed the opening issue to a **bound open value plus a
 The paired Chromium fixture checks enabled/disabled names and states, mixed state both standalone and in a card group, keyboard focus and Space, pointer label activation, submitted values, and the absence of a checkbox transition with either motion preference. Enter does not toggle either checkbox, but the pinned React checkbox implicitly submits its containing form and the current Svelte checkbox does not. The fixture records this baseline gap explicitly.
 
 A local UI SDK beta.23 candidate matched that Enter behavior and the common click/Space/form cases, but lost the public grouped mixed state: its group reduced an indeterminate item to `aria-checked="false"` and dropped the mixed icon. Both existing Kumo libraries exposed `aria-checked="mixed"`. The migration was not enabled. Card chrome was visually similar in the light fixture, but the labeled row’s spacing was not pixel identical and broader visual variants are unverified.
+
+### Radio findings
+
+Run `node ci/ui-sdk-parity/radio.mjs` against the same local fixtures. This paired baseline verifies group and item names, checked and disabled states, tab stop, pointer, Space and arrows across default and segmented groups, disabled-item skipping, wraparound, controlled numeric values and form reset, and no selection transitions in either motion mode. Three enabled items distinguish forward from backward. Under a plain RTL ancestor, Svelte reverses horizontal arrows; upstream Kumo's fixture does not. The existing Svelte wrapper submits its encoded numeric value and retains it on controlled form reset; upstream submits plain numeric strings and resets the native input even though the visual controlled selection remains. These are recorded differences, not parity claims.
+
+A local SDK beta.24 candidate retains numeric bindings, directional behavior, and initial form submission, but form reset empties the submitted value while the selected radio and bound value still read 50. Keep the Bits UI implementation until reset behavior is compatible. The candidate was not enabled.
+
+### Matched SDK beta.24 retest
+
+With both the Svelte package and core at 0.1.0-beta.24, the paired Checkbox candidate still reports an explicitly mixed group member as unchecked; the standalone mixed case passes. An SDK Select All control that derives its mixed state is not a substitute for the ordinary explicitly mixed member. The bare, stock bound and findable Collapsible still opens directly at 48px in frame one without a height transition, while bound non-findable opens from 0px and the findable panel still animates closed. The draft retains beta.23 and neither candidate is enabled.

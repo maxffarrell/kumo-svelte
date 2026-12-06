@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Checkbox } from '@cloudflare/kumo/components/checkbox';
+import { Radio } from '@cloudflare/kumo/components/radio';
 import { Meter } from '@cloudflare/kumo/components/meter';
 import { Switch } from '@cloudflare/kumo/components/switch';
 import { Tabs } from '@cloudflare/kumo/components/tabs';
@@ -11,6 +12,22 @@ const items = [
   { value: 'two', label: 'Activity' },
   { value: 'three', label: 'Longer settings' }
 ];
+
+function RadioFixture({ name, direction, orientation, appearance }) {
+  const [value, setValue] = useState(10);
+  return (
+    <form data-radio={name} dir={direction}>
+      <Radio.Group legend="Page size" name="size" orientation={orientation} appearance={appearance}
+        value={value} onValueChange={setValue}>
+        <Radio.Item label="Ten" value={10} />
+        <Radio.Item label="Twenty" value={20} disabled />
+        <Radio.Item label="Fifty" value={50} />
+        <Radio.Item label="Ninety" value={90} />
+      </Radio.Group>
+      <output>{typeof value}:{value}</output>
+    </form>
+  );
+}
 
 function Fixture() {
   const [checked, setChecked] = useState(false);
@@ -38,6 +55,9 @@ function Fixture() {
           <button type="submit">Submit</button>
         </form>
       </section>
+      <RadioFixture name="vertical" direction="ltr" orientation="vertical" appearance="default" />
+      <RadioFixture name="segmented" direction="ltr" orientation="horizontal" appearance="segmented" />
+      <RadioFixture name="rtl" direction="rtl" orientation="horizontal" appearance="segmented" />
       <section data-case="switch">
         <Switch aria-label="Notifications" checked={checked} onCheckedChange={setChecked} />
         <Switch aria-label="Unavailable" disabled />

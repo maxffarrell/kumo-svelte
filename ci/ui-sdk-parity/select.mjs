@@ -135,6 +135,26 @@ try {
       assert.equal(await requiredValid(), true);
       assert.deepEqual(await multi.evaluate(element => new FormData(element).getAll('regions')),
         svelte ? ['kumo-select:0', 'kumo-select:3'] : ['east', 'west']);
+      const virtual = page.locator('[data-case=select-virtual-anchor]');
+      const virtualTrigger = virtual.getByRole('combobox', { name: 'Virtual deployment region' });
+      if (svelte) await expect(virtualTrigger).toHaveAttribute('data-slot', 'select-trigger');
+      await anchor.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await virtualTrigger.press('Enter');
+      await expect(customListbox).toHaveAttribute('id', await virtualTrigger.getAttribute('aria-controls'));
+      const dx = async () => {
+        const [popupRect, anchorRect] = await Promise.all([customListbox.boundingBox(), anchor.boundingBox()]);
+        return Math.round(popupRect.x - anchorRect.x);
+      };
+      await expect.poll(dx).toBe(48);
+      if (svelte) {
+        await anchor.evaluate(element => { element.style.marginLeft = '62px'; });
+        await expect.poll(dx).toBe(48);
+      }
+      await customListbox.getByRole('option', { name: 'West', exact: true }).click();
+      await expect(virtualTrigger).toBeFocused();
+      await expect(virtualTrigger).toHaveText('West');
+      assert.deepEqual(await virtual.evaluate(el => [...new FormData(el)]), [['region', svelte ? 'kumo-select:3' : 'west']]);
+
       if (svelte) {
         const stock = page.locator('[data-case=select-stock]');
         const stockTrigger = stock.getByRole('combobox', { name: 'Stock deployment region', exact: true });

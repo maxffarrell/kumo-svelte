@@ -21,6 +21,23 @@ async function dragToRightEdge(page, thumb, track) {
   await page.mouse.up();
 }
 
+async function accessibleMinimums(page, selectors) {
+  const session = await page.context().newCDPSession(page);
+  try {
+    const { root } = await session.send('DOM.getDocument');
+    return await Promise.all(selectors.map(async selector => {
+      const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+      const { nodes: [node] } = await session.send('Accessibility.getPartialAXTree', {
+        nodeId, fetchRelatives: false,
+      });
+      assert.equal(node.role.value, 'slider');
+      return node.properties.find(property => property.name === 'valuemin')?.value.value;
+    }));
+  } finally {
+    await session.detach();
+  }
+}
+
 try {
   for (const [name, url] of implementations) {
     for (const reducedMotion of ['no-preference', 'reduce']) {
@@ -161,6 +178,21 @@ try {
         await expect(adaptedValue).toHaveText('70,70');
         await expect(adaptedLower).toBeFocused();
         assert.deepEqual(await data(adapted), [['price', '70'], ['price', '70']]);
+
+        const crossing = page.locator('[data-slider=pointer-adapter]');
+        const crossingLower = crossing.getByRole('slider', { name: 'Adapter minimum', exact: true });
+        const crossingUpper = crossing.getByRole('slider', { name: 'Adapter maximum', exact: true });
+        await dragToRightEdge(page, crossingLower, crossing.locator('[data-slot=slider-track]'));
+        await expect(crossing.locator('output')).toHaveText('70,100');
+        await expect(crossing.locator('[data-commit]')).toHaveText('70,100');
+        await expect(crossingUpper).toBeFocused();
+        assert.deepEqual(await data(crossing), [['price', '70'], ['price', '100']]);
+        // The native SDK range input still exposes the neighboring value as its minimum.
+        await expect(crossingUpper).toHaveAttribute('min', '70');
+        assert.deepEqual(await accessibleMinimums(page, [
+          '[data-slider=pointer-adapter] [aria-label="Adapter maximum"]',
+          '[data-slider=range] [aria-label="Maximum price"]',
+        ]), [70, 0]);
       }
       assert.deepEqual(errors, []);
       await page.close();

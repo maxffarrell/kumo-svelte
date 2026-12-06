@@ -23,7 +23,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | date-picker | date-picker | `disabled`, `hidden` | `hidden`, `label`, `pressed` | UI SDK | SDK grids and month state, plus single-date selection; paired limited ranges, multi-month geometry, motion and local-date checks |
 | date-range-picker | date-range-picker | `label` | `hidden`, `label` | Mixed | SDK Gregorian date and local DateTime grids, zoned DST fallback; paired selection, segment ARIA and form reset |
 | dialog | dialog | — | `expanded` | UI SDK | Paired modal and alert names and relationships, focus, dismissal, portal and running motion |
-| dropdown | dropdown-menu | — | — | Bits UI | Paired menu and nested focus, checkbox, links and motion; capture adapter leaves disabled opening focus and typeahead |
+| dropdown | dropdown-menu | — | — | Bits UI | Paired menu and nested focus, checkbox, links and motion; unregistered disabled rows preserve sampled opening focus and typeahead |
 | empty | empty | `label` | `label` | No direct import | Paired heading, clipboard effect and feedback motion differences |
 | field | field | `label` | — | No direct import | Paired label association, descriptions, focus and layout; Svelte Field description is not automatically associated |
 | flow | flow | `hidden` | `hidden` | No direct import | Paired native list, hidden SVG connectors, keyboard focus and wheel and pointer panning |
@@ -41,10 +41,10 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | pagination | pagination | `atomic`, `label`, `live` | `atomic`, `label`, `live` | UI SDK | Paired landmarks, native disabled boundaries, live range text, step focus and page editing |
 | popover | popover | — | `expanded`, `hidden` | Mixed | Paired named dialog, compound close and veto, delayed hover, motion, and focus restoration |
 | radio | radio | — | `labelledby` | UI SDK | Paired controls, RTL, layout and immediate reset with native submission compatibility |
-| select | select | `label`, `labelledby` | `disabled`, `hidden`, `invalid`, `label`, `labelledby` | Mixed | Paired live listbox states, virtual focus, custom trigger, element portal and anchor, validation and reset |
+| select | select | `label`, `labelledby` | `disabled`, `hidden`, `invalid`, `label`, `labelledby` | Mixed | Paired live listbox states, virtual focus, custom trigger, element portal, element and virtual anchors, validation and reset |
 | sensitive-input | sensitive-input | `describedby`, `disabled`, `hidden`, `label`, `live` | `describedby`, `disabled`, `hidden`, `invalid`, `label`, `live` | UI SDK | Paired reveal-first mask, focus, clipboard and trusted and scripted reset; stock SDK negative |
 | sidebar | sidebar | `controls`, `expanded`, `hidden`, `label` | `controls`, `expanded`, `hidden`, `label` | No direct import | Paired desktop and mobile landmarks, focus, bound reopen and width and sheet motion |
-| slider | slider | `hidden` | `hidden`, `label`, `labelledby`, `valuetext` | Bits UI | Paired layout and form state; controller adapter crosses on End, native drag crosses while SDK drag clamps |
+| slider | slider | `hidden` | `hidden`, `label`, `labelledby`, `valuetext` | Bits UI | Paired layout and form state; pointer-capture probe crosses and retains repeated fields; SDK range bounds still differ |
 | surface | surface | — | — | No direct import | Paired native compatibility wrapper and computed styles |
 | switch | switch | `busy`, `checked`, `label`, `pressed` | `busy`, `checked`, `hidden`, `label`, `pressed` | UI SDK | Paired fixture (partial state coverage) |
 | table | table | `label` | `label` | No direct import | Paired native table semantics, mixed selection, focus, resize handle and geometry |
@@ -54,5 +54,5 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | text | text | — | — | No direct import | Paired native heading, paragraph and typography |
 | toast | toasty | `label` | `atomic`, `label`, `live`, `relevant` | Bits UI | Paired named notifications, Undo and Close focus, pointer hit target, deduplication and actual entrance/exit motion |
 | toolbar | toolbar | `hidden`, `label`, `labelledby` | `expanded`, `hidden`, `label`, `labelledby` | No direct import | Paired toolbar names, actions, caret and arrow focus; stock SDK has one Tab stop |
-| tooltip | tooltip | — | — | Bits UI | Paired scoped timing and disable; controller adapter needs a separate pointer-exit timer after delayed open |
+| tooltip | tooltip | — | — | Bits UI | Paired scoped timing and disable; controller probe needs geometry-aware pointer exit after delayed open |
 | — | logo | — | `hidden`, `label` | No direct import | Svelte-only; browser-verified names, dimensions and decorative paths |

@@ -231,7 +231,7 @@
   ));
 
   const sdkAnchor = $derived(
-    typeof HTMLElement !== 'undefined' && customAnchor instanceof HTMLElement ? customAnchor : undefined
+    customAnchor && typeof customAnchor !== 'string' && !('contextElement' in customAnchor) ? customAnchor : undefined
   );
   const useLegacy = $derived(Boolean(
     children || typeof container === 'string' || (customAnchor && !sdkAnchor) || strategy || avoidCollisions !== undefined ||

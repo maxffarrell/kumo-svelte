@@ -342,6 +342,16 @@ function SelectFixture() {
       <output>{customRegion}</output>
       <button type="reset">Reset controls</button>
     </form>
+    <form data-case="select-virtual-anchor" style={{ width: 360 }}>
+      <Select aria-label="Virtual deployment region" name="region" items={selectRegions} defaultValue="east"
+        container={customRegionPortal} side="bottom" align="start" sideOffset={4} alignItemWithTrigger={false}
+        anchor={customRegionAnchor ? {
+          getBoundingClientRect: () => {
+            const bounds = customRegionAnchor.getBoundingClientRect();
+            return new DOMRect(bounds.x + 48, bounds.y, bounds.width, bounds.height);
+          }
+        } : undefined} />
+    </form>
     <form data-case="select-multiple" style={{ width: 360 }}>
       <Select multiple required aria-label="Enabled regions" name="regions" items={selectRegions}
         value={regions} onValueChange={setRegions} />

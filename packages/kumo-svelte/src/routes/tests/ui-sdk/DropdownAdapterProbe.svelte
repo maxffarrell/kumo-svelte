@@ -4,9 +4,21 @@
     MenuSub, MenuSubTrigger, MenuSubContent
   } from '@ui-sdk/svelte/menu';
 
-  let { disabledEdges = false }: { disabledEdges?: boolean } = $props();
+  let { disabledEdges = false, nativeDisabled = false, guardActivation = true }: {
+    disabledEdges?: boolean;
+    nativeDisabled?: boolean;
+    guardActivation?: boolean;
+  } = $props();
   let checked = $state(false);
   let action = $state('');
+
+  function guardDisabledActivation(event: KeyboardEvent) {
+    if (guardActivation && (event.key === 'Enter' || event.key === ' ') &&
+        event.target instanceof HTMLElement && event.target.closest('[aria-disabled=true]')) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
 
   function skipDisabled(event: KeyboardEvent) {
     const menu = event.currentTarget;
@@ -38,30 +50,38 @@
   }
 </script>
 
-<section data-case={disabledEdges ? 'dropdown-adapter-edges' : 'dropdown-adapter'}>
+{#snippet disabledItem(label: string)}
+  {#if nativeDisabled}
+    <div role="menuitem" aria-disabled="true" tabindex="-1">{label}</div>
+  {:else}
+    <MenuItem disabled>{label}</MenuItem>
+  {/if}
+{/snippet}
+
+<section data-case={nativeDisabled ? guardActivation ? 'dropdown-adapter-unregistered' : 'dropdown-adapter-unguarded' : disabledEdges ? 'dropdown-adapter-edges' : 'dropdown-adapter'}>
   <Menu>
-    <MenuTrigger>{disabledEdges ? 'Open edge adapter' : 'Open dropdown adapter'}</MenuTrigger>
-    <MenuContent onkeydowncapture={skipDisabled}>
-      {#if disabledEdges}<MenuItem disabled>Disabled first item</MenuItem>{/if}
+    <MenuTrigger>{nativeDisabled ? guardActivation ? 'Open unregistered adapter' : 'Open unguarded adapter' : disabledEdges ? 'Open edge adapter' : 'Open dropdown adapter'}</MenuTrigger>
+    <MenuContent onkeydowncapture={nativeDisabled ? guardDisabledActivation : skipDisabled}>
+      {#if disabledEdges}{@render disabledItem("Disabled first item")}{/if}
       <MenuItem onSelect={() => { action = 'edit'; }}>Adapter edit record</MenuItem>
-      <MenuItem disabled>Unavailable adapter action</MenuItem>
+      {@render disabledItem("Unavailable adapter action")}
       <MenuCheckboxItem value="bookmarks" closeOnSelect={false} bind:checked>Adapter bookmarks</MenuCheckboxItem>
       <MenuSub>
         <MenuSubTrigger>Adapter more actions</MenuSubTrigger>
-        <MenuSubContent onkeydowncapture={skipDisabled}>
+        <MenuSubContent onkeydowncapture={nativeDisabled ? guardDisabledActivation : skipDisabled}>
           <MenuItem closeOnSelect={false}>Adapter review record</MenuItem>
-          <MenuItem disabled>Unavailable nested action</MenuItem>
+          {@render disabledItem("Unavailable nested action")}
           <MenuItem onSelect={() => { action = 'archive'; }}>Adapter archive record</MenuItem>
         </MenuSubContent>
       </MenuSub>
       <MenuItem>
         {#snippet render({ props })}
-          <a {...props} href="#adapter-link-target">Adapter record guide</a>
+          <a {...props} href={nativeDisabled ? "#unregistered-link-target" : "#adapter-link-target"}>Adapter record guide</a>
         {/snippet}
       </MenuItem>
-      {#if disabledEdges}<MenuItem disabled>Disabled last item</MenuItem>{/if}
+      {#if disabledEdges}{@render disabledItem("Disabled last item")}{/if}
     </MenuContent>
   </Menu>
   <output>{action}:{String(checked)}</output>
-  <span id={disabledEdges ? undefined : 'adapter-link-target'}>Adapter guide destination</span>
+  <span id={nativeDisabled && guardActivation ? 'unregistered-link-target' : disabledEdges ? undefined : 'adapter-link-target'}>Adapter guide destination</span>
 </section>

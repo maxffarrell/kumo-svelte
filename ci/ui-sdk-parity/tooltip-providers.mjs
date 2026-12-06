@@ -63,6 +63,40 @@ async function observe(page, scope, selector, stock) {
   return { cold, within, across, pointerInHint, visibleAfterDisable, visibleAfterDisabledExit };
 }
 
+async function crossGap(page, trigger, popup) {
+  await trigger.hover();
+  await expect(popup).toBeVisible();
+  const id = await popup.getAttribute('id');
+  assert.ok(id);
+  await expect(trigger).toHaveAttribute('aria-describedby', id);
+  const from = await trigger.boundingBox();
+  const to = await popup.boundingBox();
+  const x = to.x + to.width / 2;
+  const gap = from.y - to.y - to.height;
+  assert.ok(gap >= 20, `expected separated tooltip geometry, got ${gap}px`);
+  for (const fraction of [0.15, 0.35, 0.55, 0.75, 0.95]) {
+    await page.mouse.move(x, from.y - gap * fraction);
+    await page.waitForTimeout(52);
+  }
+  await page.mouse.move(x, to.y + to.height / 2);
+  return popup.isVisible();
+}
+
+async function exitAfterFocus(page, trigger, popup) {
+  await trigger.focus();
+  await expect(trigger).toBeFocused();
+  await expect(popup).toBeVisible();
+  await trigger.hover();
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(220);
+  const remains = await popup.isVisible();
+  await trigger.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(popup).toBeHidden();
+  await trigger.blur();
+  return remains;
+}
+
 try {
   for (const [name, url, testCase, selector] of [
     ['React Kumo', react, 'tooltip-providers', '.kumo-tooltip-popup[data-open]'],
@@ -96,6 +130,22 @@ try {
     assert.equal(timings.visibleAfterDisable, true);
     assert.equal(timings.visibleAfterDisabledExit, false);
     assert.equal(timings.pointerInHint, true);
+    await page.mouse.move(0, 0);
+    const retained = page.locator('[data-case=tooltip-retained-transit]');
+    assert.equal(await crossGap(page, retained.getByRole('button', { name: 'Retained exit', exact: true }),
+      page.locator('.kumo-tooltip-popup[data-state$=open]').filter({ hasText: 'Retained exit hint' })), true);
+    // The preceding timing check ended with the adapted independent trigger disabled.
+    await page.mouse.move(0, 0);
+    await adapted.getByRole('button', { name: 'Toggle other hint' }).evaluate(el => el.click());
+    const adaptedButton = adapted.getByRole('button', { name: 'Other provider', exact: true });
+    const adaptedHint = page.getByRole('tooltip', { name: 'Other provider hint', exact: true });
+    assert.equal(await crossGap(page, adaptedButton, adaptedHint), true);
+    await page.mouse.move(0, 0);
+    await expect(adaptedHint).toBeHidden();
+    const timerButton = page.getByRole('button', { name: 'Timer exit', exact: true });
+    const timerHint = page.getByRole('tooltip', { name: 'Timer exit hint', exact: true });
+    assert.equal(await crossGap(page, timerButton, timerHint), false);
+    await page.mouse.move(0, 0);
     const controllerTrigger = page.getByRole('button', { name: 'Controller exit', exact: true });
     const controllerHint = page.getByRole('tooltip', { name: 'Controller exit hint', exact: true });
     await controllerTrigger.hover();
@@ -103,6 +153,11 @@ try {
     await page.mouse.move(0, 0);
     await page.waitForTimeout(220);
     await expect(controllerHint).toBeVisible();
+    await controllerTrigger.blur();
+    const retainedButton = retained.getByRole('button', { name: 'Retained exit', exact: true });
+    const retainedHint = page.locator('.kumo-tooltip-popup[data-state$=open]').filter({ hasText: 'Retained exit hint' });
+    assert.equal(await exitAfterFocus(page, retainedButton, retainedHint), true);
+    assert.equal(await exitAfterFocus(page, adaptedButton, adaptedHint), true);
     console.log('Scoped SDK adapter', reducedMotion, { ...timings, controllerNeedsExitHandler: true });
     await page.close();
   }

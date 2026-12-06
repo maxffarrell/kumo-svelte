@@ -264,6 +264,8 @@
   </section>
   <DropdownAdapterProbe />
   <DropdownAdapterProbe disabledEdges />
+  <DropdownAdapterProbe disabledEdges nativeDisabled />
+  <DropdownAdapterProbe disabledEdges nativeDisabled guardActivation={false} />
   <section data-case="stock-dropdown">
     <SDKMenu>
       <SDKMenuTrigger>SDK record actions</SDKMenuTrigger>
@@ -622,8 +624,14 @@
     <TooltipAdapterProbe label="Other provider" group={probeOtherProvider} disabled={probeTooltipDisabled} />
     <button type="button" onclick={() => { probeTooltipDisabled = !probeTooltipDisabled; }}>Toggle other hint</button>
   </section>
+  <section data-case="tooltip-retained-transit" style:padding="76px 12px">
+    <TooltipProvider>
+      <Tooltip delay={300} sideOffset={36} content="Retained exit hint">Retained exit</Tooltip>
+    </TooltipProvider>
+  </section>
   <section data-case="tooltip-controller-exit" style:padding="76px 12px">
-    <TooltipAdapterProbe label="Controller exit" group={{ warmUntil: 0 }} timedExit={false} />
+    <TooltipAdapterProbe label="Timer exit" group={{ warmUntil: 0 }} exit="timer" />
+    <TooltipAdapterProbe label="Controller exit" group={{ warmUntil: 0 }} exit="none" />
   </section>
   <section data-case="tooltip-providers" style="padding: 80px 40px; display: flex; gap: 14px">
     <TooltipProvider>
@@ -874,6 +882,16 @@
     <output>{String(customRegion)}</output>
     <button type="reset">Reset controls</button>
   </form>
+  <form data-case="select-virtual-anchor" style:width="360px">
+    <Select aria-label="Virtual deployment region" name="region" items={selectRegions} defaultValue="east"
+      customAnchor={customRegionAnchor ? {
+        getBoundingClientRect: () => {
+          const bounds = customRegionAnchor?.getBoundingClientRect();
+          return bounds ? new DOMRect(bounds.x + 48, bounds.y, bounds.width, bounds.height) : new DOMRect();
+        }
+      } : undefined}
+      container={customRegionPortal} />
+  </form>
   <form data-case="select-stock">
     <SDKSelect bind:value={stockRegion} name="region">
       <SDKSelectTrigger aria-label="Stock deployment region">{stockRegion}</SDKSelectTrigger>
@@ -972,6 +990,7 @@
       <output>{sdkSliderSingle}</output>
     </section>
     <SliderAdapterProbe />
+    <SliderAdapterProbe pointerCrossing />
     <form data-slider="stock">
       <SDKSlider name="price" bind:value={sdkSliderRange} step={5}>
         <SDKSliderControl style="height: 24px">

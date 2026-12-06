@@ -52,7 +52,7 @@ function TableFixture() {
         <Table.Body>
           <Table.Row>
             <Table.CheckCell label="Select East" checked={east} onCheckedChange={setEast} />
-            <Table.Cell><a href="#region-east">East</a></Table.Cell>
+            <Table.Cell id="region-east"><a href="#region-east">East</a></Table.Cell>
           </Table.Row>
           <Table.Row>
             <Table.CheckCell label="Select West" checked={west} onCheckedChange={setWest} />

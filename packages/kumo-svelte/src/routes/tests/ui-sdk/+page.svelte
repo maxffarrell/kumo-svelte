@@ -229,7 +229,7 @@
       <Table.Body>
         <Table.Row>
           <Table.CheckCell label="Select East" checked={eastSelected} onCheckedChange={checked => { eastSelected = checked; }} />
-          <Table.Cell><a href="#region-east">East</a></Table.Cell>
+          <Table.Cell id="region-east"><a href="#region-east">East</a></Table.Cell>
         </Table.Row>
         <Table.Row>
           <Table.CheckCell label="Select West" checked={westSelected} onCheckedChange={checked => { westSelected = checked; }} />

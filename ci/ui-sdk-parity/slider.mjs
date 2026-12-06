@@ -89,6 +89,26 @@ try {
       assert.deepEqual(await data(span), finalRange.map(value => ['price', value]));
       await expect(lower).toHaveAttribute('aria-valuenow', finalRange[0]);
       await expect(upper).toHaveAttribute('aria-valuenow', finalRange[1]);
+      await lower.press('End');
+      const afterEnd = name === 'svelte' ? ['70', '100'] : ['75', '75'];
+      await expect(span.locator(':scope > output')).toHaveText(afterEnd.join(','));
+      await expect(name === 'svelte' ? upper : lower).toBeFocused();
+      assert.deepEqual(await data(span), afterEnd.map(value => ['price', value]));
+
+      if (name === 'svelte') {
+        // Negative control: stock SDK constrains each thumb to its neighbour
+        // and encodes the whole range as one native form entry.
+        const stock = page.locator('[data-slider=stock]');
+        const stockLower = stock.getByRole('slider', { name: 'Minimum price', exact: true });
+        const stockUpper = stock.getByRole('slider', { name: 'Maximum price', exact: true });
+        await expect(stockLower).toHaveAttribute('max', '70');
+        await expect(stockUpper).toHaveAttribute('min', '20');
+        assert.deepEqual(await data(stock), [['price', '20/70']]);
+        await stockLower.press('End');
+        await expect(stock.locator(':scope > output')).toHaveText('70,70');
+        await expect(stockLower).toBeFocused();
+        assert.deepEqual(await data(stock), [['price', '70/70']]);
+      }
       assert.deepEqual(errors, []);
       await page.close();
     }

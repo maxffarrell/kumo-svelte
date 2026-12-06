@@ -24,6 +24,8 @@
   import { Radio } from '#lib/components/radio/index.js';
   import { Label } from '#lib/components/label/index.js';
   import { Slider } from '#lib/components/slider/index.js';
+  import { Slider as SDKSlider, SliderControl as SDKSliderControl, SliderThumb as SDKSliderThumb,
+    SliderTrack as SDKSliderTrack } from '@ui-sdk/svelte/slider';
   import { Meter } from '#lib/components/meter/index.js';
   import { Switch } from '#lib/components/switch/index.js';
   import { Tabs } from '#lib/components/tabs/index.js';
@@ -42,6 +44,7 @@
   let group = $state(['email']);
   let sliderValue = $state(40);
   let sliderRange = $state([20, 70]);
+  let sdkSliderRange = $state<number | number[]>([20, 70]);
   let buttonActions = $state(0);
   let buttonSubmissions = $state(0);
   let buttonIntent = $state('');
@@ -226,6 +229,17 @@
         format={{ style: 'currency', currency: 'USD' }} locale="en-US" size="sm" class="parity-slider" />
       <output>{sliderRange.join(',')}</output>
       <button type="reset">Reset controls</button>
+    </form>
+    <form data-slider="stock">
+      <SDKSlider name="price" bind:value={sdkSliderRange} step={5}>
+        <SDKSliderControl style="height: 24px">
+          <SDKSliderTrack style="height: 100%">
+            <SDKSliderThumb index={0} aria-label="Minimum price" style="width: 16px; height: 24px" />
+            <SDKSliderThumb index={1} aria-label="Maximum price" style="width: 16px; height: 24px" />
+          </SDKSliderTrack>
+        </SDKSliderControl>
+      </SDKSlider>
+      <output>{String(sdkSliderRange)}</output>
     </form>
   </section>
   <section data-case="meter">

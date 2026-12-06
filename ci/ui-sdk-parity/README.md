@@ -93,6 +93,8 @@ These are light-mode samples. The scripts assert computed CSS, navigation, and b
 
 A trusted button reset followed by a canceling form listener previously caused Svelte to restore both scalar and range values anyway. Its reset microtask could run before the canceling listener. The reset now waits for dispatch to finish. Both fixtures retain state, focus, and FormData after cancellation. For a permitted reset, Svelte restores its initial values and React retains its controlled values. Scripted tests observe the synchronous FormData and next-frame values separately.
 
+The stock SDK range candidate also exposes each neighbour as the opposite bound and submits one packed string, such as `20/70`. Both Kumo implementations expose the full bounds and submit repeated keys. End on the lower thumb shows a further Svelte contract: at `20,70` it crosses the other thumb, changes the range to `70,100`, and moves focus to the upper thumb. Stock UI SDK stops at `70,70` with focus on the lower thumb, matching React's crossing policy. A serialization adapter alone would leave the Svelte interaction change, so Slider remains on Bits UI.
+
 ### Tooltip baseline
 
 `node ci/ui-sdk-parity/tooltip.mjs` checks delayed hover, disabled triggers, keyboard focus and Escape, exact button names, live accessible descriptions, and opening and closing opacity. The light top placement has a 10px visual gap and a 20px arrow. Popup widths differ by less than 1px; height, background, text color, and easing match. With reduced motion, Svelte skips the transitions while React retains a 150ms transition.

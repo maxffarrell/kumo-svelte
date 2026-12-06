@@ -1,6 +1,51 @@
 import assert from 'node:assert/strict';
 import { chromium, expect } from '@playwright/test';
 
+async function nestedPortal(page, placement, { svelte, stock = false } = {}) {
+  const outerName = placement + (stock ? ' stock layer' : ' profile');
+  const launch = page.getByRole('button', { name: 'Open ' + outerName, exact: true });
+  const outer = page.getByRole('dialog', { name: outerName, exact: true });
+  const field = outer.getByRole('textbox', {
+    name: stock ? 'Stock editable value' : 'Layer editable value',
+    exact: true,
+  });
+  const opener = outer.getByRole('button', {
+    name: stock ? 'Open stock confirmation' : 'Open nested confirmation',
+    exact: true,
+  });
+  const alert = page.getByRole('alertdialog', {
+    name: stock ? 'Stock confirmation' : 'Nested confirmation',
+    exact: true,
+  });
+
+  await launch.click();
+  await field.fill('Keep this value');
+  await opener.click();
+  await expect(alert).toHaveAccessibleDescription(stock ? 'Stock confirmation description' : 'Confirm the pending change.');
+  if (svelte) await expect(alert).toBeFocused();
+  const target = stock ? '#stock-nested-target' : '#nested-target-custom';
+  assert.equal(await alert.evaluate((node, selector) => Boolean(node.closest(selector)), target), placement === 'custom');
+  const exposed = stock || (!svelte && placement === 'custom');
+  await expect(outer).toHaveCount(Number(exposed));
+
+  const contained = [];
+  for (const key of ['Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab']) {
+    await page.keyboard.press(key);
+    contained.push(await alert.evaluate(node => node.contains(document.activeElement)));
+  }
+  if (svelte) assert.deepEqual(contained, Array(6).fill(true));
+
+  await page.keyboard.press('Escape');
+  await expect(alert).toHaveCount(0);
+  await expect(outer).toBeVisible();
+  if (svelte) await expect(opener).toBeFocused();
+  await expect(field).toHaveValue('Keep this value');
+  const openerRestored = await opener.evaluate(node => node === document.activeElement);
+  await page.keyboard.press('Escape');
+  await expect(launch).toBeFocused();
+  return { placement, exposed, contained, openerRestored };
+}
+
 const browser = await chromium.launch();
 try {
   for (const [implementation, url] of [
@@ -56,7 +101,7 @@ try {
         await remove.click();
         await expect(alert).toHaveAccessibleDescription('This cannot be undone.');
         await expect(alert.getByRole('button', { name: 'Delete permanently', exact: true })).toBeVisible();
-        await expect(popup).toHaveCount(svelte ? 1 : 0);
+        await expect(popup).toHaveCount(0);
         await expect(alert).toBeFocused();
         await cancel.click();
         await expect(alert).toHaveCount(0);
@@ -110,6 +155,41 @@ try {
         await expect(long.locator('[data-condensed]')).toHaveCount(0);
         await page.keyboard.press('Escape');
         await expect(launchLong).toBeFocused();
+
+        const launchProtected = page.getByRole('button', { name: 'Open protected layer', exact: true });
+        const protectedLayer = page.getByRole('dialog', { name: 'Protected layer', exact: true });
+        await launchProtected.click();
+        await expect(protectedLayer).toHaveAccessibleDescription('Work is in progress.');
+        await expect(protectedLayer.getByRole('button', { name: 'Dismiss protected layer', exact: true })).toBeDisabled();
+        await page.keyboard.press('Escape');
+        await expect(protectedLayer).toBeFocused();
+        await page.mouse.click(viewport.width - 4, 4);
+        await expect(protectedLayer).toBeVisible();
+        await protectedLayer.getByRole('button', { name: 'Finish work', exact: true }).click();
+        await expect(protectedLayer).toHaveCount(0);
+        await expect(launchProtected).toBeFocused();
+
+        for (const placement of ['standard', 'custom']) {
+          const evidence = await nestedPortal(page, placement, { svelte });
+          console.log(JSON.stringify({ implementation, viewport, reducedMotion, ...evidence }));
+        }
+
+        if (svelte) {
+          const launchEditable = page.getByRole('button', { name: 'Open editable layer', exact: true });
+          const editable = page.locator('#layer-portal-target').getByRole('dialog', { name: 'Editable layer', exact: true });
+          await launchEditable.click();
+          await expect(editable).toHaveAccessibleDescription('Escape keeps the draft open.');
+          await page.keyboard.press('Escape');
+          await expect(editable.locator('output')).toHaveText('1');
+          await expect(editable).toBeFocused();
+          await editable.getByRole('button', { name: 'Dismiss editable layer', exact: true }).click();
+          await expect(launchEditable).toBeFocused();
+
+          for (const placement of ['standard', 'custom']) {
+            const evidence = await nestedPortal(page, placement, { svelte: true, stock: true });
+            console.log(JSON.stringify({ implementation: 'stock-sdk', viewport, reducedMotion, ...evidence }));
+          }
+        }
 
         assert.deepEqual(errors, []);
         await page.close();

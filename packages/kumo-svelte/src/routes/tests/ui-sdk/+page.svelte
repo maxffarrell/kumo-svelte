@@ -23,6 +23,12 @@
   import { DropdownMenu } from '#lib/components/dropdown-menu/index.js';
   import { Calendar as SDKCalendar } from '@ui-sdk/svelte/calendar';
   import { DateInput as SDKDateInput } from '@ui-sdk/svelte/date-input';
+  import { AlertDialog as SDKAlertDialog } from '@ui-sdk/svelte/alert-dialog';
+  import {
+    Dialog as SDKDialog, DialogBackdrop as SDKDialogBackdrop, DialogClose as SDKDialogClose,
+    DialogContent as SDKDialogContent, DialogDescription as SDKDialogDescription,
+    DialogTitle as SDKDialogTitle, DialogTrigger as SDKDialogTrigger,
+  } from '@ui-sdk/svelte/dialog';
   import { DatePicker as SDKDatePicker, DatePickerInput as SDKDatePickerInput } from '@ui-sdk/svelte/date-picker';
   import { CalendarDate } from '@internationalized/date';
   import { DatePicker, type DatePickerSelection } from '#lib/components/date-picker/index.js';
@@ -104,6 +110,10 @@
   let dropdownBookmarks = $state(false);
   let dropdownAction = $state('');
   let calendarMonth = $state<Date | undefined>(new Date(2025, 7, 1));
+  let stockLayerTarget = $state<HTMLDivElement>();
+  let stockLayerBody = $state<HTMLElement>();
+  let vetoedDismissals = $state(0);
+  let protectedLayer = $state(false);
   let calendarChanges = $state(0);
   let multipleDates = $state<DatePickerSelection>();
   let limitedRange = $state<DatePickerSelection>();
@@ -312,6 +322,26 @@
     <button type="reset">Reset stock dates</button>
   </form>
   <section data-case="layer-dialog">
+    <LayerDialog bind:open={protectedLayer} dismissDisabled>
+      <LayerDialog.Trigger>Open protected layer</LayerDialog.Trigger>
+      <LayerDialog.Content closeLabel="Dismiss protected layer">
+        <LayerDialog.Title>Protected layer</LayerDialog.Title>
+        <LayerDialog.Description>Work is in progress.</LayerDialog.Description>
+        <LayerDialog.Body>
+          <button type="button" onclick={() => { protectedLayer = false; }}>Finish work</button>
+        </LayerDialog.Body>
+      </LayerDialog.Content>
+    </LayerDialog>
+    <div id="layer-portal-target"></div>
+    <LayerDialog>
+      <LayerDialog.Trigger>Open editable layer</LayerDialog.Trigger>
+      <LayerDialog.Content closeLabel="Dismiss editable layer" container="#layer-portal-target"
+        onEscapeKeydown={(event: KeyboardEvent) => { event.preventDefault(); vetoedDismissals++; }}>
+        <LayerDialog.Title>Editable layer</LayerDialog.Title>
+        <LayerDialog.Description>Escape keeps the draft open.</LayerDialog.Description>
+        <LayerDialog.Body><output>{vetoedDismissals}</output></LayerDialog.Body>
+      </LayerDialog.Content>
+    </LayerDialog>
     <LayerDialog>
       <LayerDialog.Trigger>Open long profile</LayerDialog.Trigger>
       <LayerDialog.Content>
@@ -343,6 +373,59 @@
         </LayerDialog.Body>
       </LayerDialog.Content>
     </LayerDialog>
+  </section>
+  <section data-case="layer-nested-portals">
+    {#each ['standard', 'custom'] as placement (placement)}
+      <LayerDialog>
+        <LayerDialog.Trigger>Open {placement} profile</LayerDialog.Trigger>
+        <LayerDialog.Content>
+          <LayerDialog.Title>{placement} profile</LayerDialog.Title>
+          <LayerDialog.Description>Edit your saved profile.</LayerDialog.Description>
+          <LayerDialog.Body>
+            <input aria-label="Layer editable value" />
+            <div id={'nested-target-' + placement}></div>
+            <LayerDialog.Alert>
+              <LayerDialog.Trigger>Open nested confirmation</LayerDialog.Trigger>
+              <LayerDialog.Content container={placement === 'custom' ? '#nested-target-custom' : undefined}>
+                <LayerDialog.Title>Nested confirmation</LayerDialog.Title>
+                <LayerDialog.Description>Confirm the pending change.</LayerDialog.Description>
+                <LayerDialog.Body>Review the pending change.</LayerDialog.Body>
+                <LayerDialog.Actions dismissLabel="Cancel nested confirmation">
+                  <LayerDialog.Action>Apply change</LayerDialog.Action>
+                </LayerDialog.Actions>
+              </LayerDialog.Content>
+            </LayerDialog.Alert>
+          </LayerDialog.Body>
+        </LayerDialog.Content>
+      </LayerDialog>
+    {/each}
+  </section>
+  <section data-case="stock-layer-nested" bind:this={stockLayerBody}>
+    {#each ['standard', 'custom'] as placement (placement)}
+      <SDKDialog container={stockLayerBody}>
+        <SDKDialogTrigger>Open {placement} stock layer</SDKDialogTrigger>
+        <SDKDialogBackdrop />
+        <SDKDialogContent initialFocus="content">
+          <SDKDialogTitle>{placement} stock layer</SDKDialogTitle>
+          <SDKDialogDescription>Stock layer description</SDKDialogDescription>
+          <input aria-label="Stock editable value" />
+          {#if placement === 'custom'}
+            <div id="stock-nested-target" bind:this={stockLayerTarget}></div>
+          {/if}
+          <SDKAlertDialog container={placement === 'custom' ? stockLayerTarget : stockLayerBody}>
+            <SDKDialogTrigger>Open stock confirmation</SDKDialogTrigger>
+            <SDKDialogBackdrop />
+            <SDKDialogContent initialFocus="content">
+              <SDKDialogTitle>Stock confirmation</SDKDialogTitle>
+              <SDKDialogDescription>Stock confirmation description</SDKDialogDescription>
+              <SDKDialogClose>Cancel stock confirmation</SDKDialogClose>
+              <button type="button">Confirm stock action</button>
+            </SDKDialogContent>
+          </SDKAlertDialog>
+          <SDKDialogClose>Close stock layer</SDKDialogClose>
+        </SDKDialogContent>
+      </SDKDialog>
+    {/each}
   </section>
   <section data-case="stock-toast">
     <button type="button" onclick={() => stockToasts('SDK notification')}>Notify with SDK</button>

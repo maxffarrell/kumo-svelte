@@ -188,8 +188,20 @@ function DateFixture() {
 }
 
 function LayerFixture() {
+  const [protectedOpen, setProtectedOpen] = useState(false);
+  const [customTarget, setCustomTarget] = useState(null);
   return (
     <section data-case="layer-dialog">
+      <LayerDialog open={protectedOpen} onOpenChange={setProtectedOpen} dismissDisabled>
+        <LayerDialog.Trigger>Open protected layer</LayerDialog.Trigger>
+        <LayerDialog.Content closeLabel="Dismiss protected layer">
+          <LayerDialog.Title>Protected layer</LayerDialog.Title>
+          <LayerDialog.Description>Work is in progress.</LayerDialog.Description>
+          <LayerDialog.Body>
+            <button type="button" onClick={() => setProtectedOpen(false)}>Finish work</button>
+          </LayerDialog.Body>
+        </LayerDialog.Content>
+      </LayerDialog>
       <LayerDialog>
         <LayerDialog.Trigger>Open long profile</LayerDialog.Trigger>
         <LayerDialog.Content>
@@ -221,6 +233,30 @@ function LayerFixture() {
           </LayerDialog.Body>
         </LayerDialog.Content>
       </LayerDialog>
+      {['standard', 'custom'].map(placement => (
+        <LayerDialog key={placement}>
+          <LayerDialog.Trigger>Open {placement} profile</LayerDialog.Trigger>
+          <LayerDialog.Content>
+            <LayerDialog.Title>{placement} profile</LayerDialog.Title>
+            <LayerDialog.Description>Edit your saved profile.</LayerDialog.Description>
+            <LayerDialog.Body>
+              <input aria-label="Layer editable value" />
+              <div id={'nested-target-' + placement} ref={placement === 'custom' ? setCustomTarget : undefined} />
+              <LayerDialog.Alert>
+                <LayerDialog.Trigger>Open nested confirmation</LayerDialog.Trigger>
+                <LayerDialog.Content container={placement === 'custom' ? (customTarget ?? undefined) : undefined}>
+                  <LayerDialog.Title>Nested confirmation</LayerDialog.Title>
+                  <LayerDialog.Description>Confirm the pending change.</LayerDialog.Description>
+                  <LayerDialog.Body>Review the pending change.</LayerDialog.Body>
+                  <LayerDialog.Actions dismissLabel="Cancel nested confirmation">
+                    <LayerDialog.Action>Apply change</LayerDialog.Action>
+                  </LayerDialog.Actions>
+                </LayerDialog.Content>
+              </LayerDialog.Alert>
+            </LayerDialog.Body>
+          </LayerDialog.Content>
+        </LayerDialog>
+      ))}
     </section>
   );
 }

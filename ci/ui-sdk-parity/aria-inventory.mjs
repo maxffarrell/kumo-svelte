@@ -38,7 +38,7 @@ const notes = {
   input: 'Paired text controls, names and descriptions, focus, trusted and scripted reset and form values',
   flow: 'Paired native list, hidden SVG connectors, keyboard focus and wheel and pointer panning',
   grid: 'Paired responsive CSS layout with no widget semantics',
-  'layer-dialog': 'Paired nested alert, focus and dismissal, desktop and bottom-sheet motion, and SDK scroll condensation',
+  'layer-dialog': 'Paired nested alert names and portal targets, role suppression and focus in Svelte, dismissal veto, motion, and SDK scrolling',
   'layer-card': 'Paired named region and layer geometry and styles',
   loader: 'Paired named status and running SVG motion in both preferences',
   select: 'Paired live listbox states, virtual focus, multiple validation and immediate reset submission',

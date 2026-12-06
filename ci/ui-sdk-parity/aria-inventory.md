@@ -42,7 +42,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | popover | popover | — | `expanded`, `hidden` | Mixed | Paired named dialog and relationships, delayed hover, motion, and restored focus after outside button activation |
 | radio | radio | — | `labelledby` | UI SDK | Paired controls, RTL, layout and immediate reset with native submission compatibility |
 | select | select | `label`, `labelledby` | `disabled`, `hidden`, `invalid`, `label`, `labelledby` | Mixed | Paired live listbox states, virtual focus, multiple validation and immediate reset submission |
-| sensitive-input | sensitive-input | `describedby`, `disabled`, `hidden`, `label`, `live` | `describedby`, `disabled`, `hidden`, `invalid`, `label`, `live` | No direct import | Paired mask and reveal, focus, clipboard and FormData; stock SDK edits while masked |
+| sensitive-input | sensitive-input | `describedby`, `disabled`, `hidden`, `label`, `live` | `describedby`, `disabled`, `hidden`, `invalid`, `label`, `live` | UI SDK | Paired reveal-first mask, focus, clipboard and trusted and scripted reset; stock SDK negative |
 | sidebar | sidebar | `controls`, `expanded`, `hidden`, `label` | `controls`, `expanded`, `hidden`, `label` | No direct import | Paired desktop and mobile landmarks, focus, bound reopen and width and sheet motion |
 | slider | slider | `hidden` | `hidden`, `label`, `labelledby`, `valuetext` | Bits UI | Paired layout, cancellation and form state; stock SDK differs on thumb crossing and wire values |
 | surface | surface | — | — | No direct import | Paired native compatibility wrapper and computed styles |

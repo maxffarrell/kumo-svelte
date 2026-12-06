@@ -146,9 +146,9 @@ Text InputGroup.Input uses the SDK text control. Kumo retains its native group/l
 
 ### SensitiveInput
 
-`node ci/ui-sdk-parity/sensitive-input.mjs` uses only synthetic fixture values. It checks the masked button name and description, the readonly off-tab-order password, the revealed textbox name and focus, Escape focus return, pointer reveal, blur remasking, disabled copy behavior, real clipboard feedback, and native form values. Containers match at 320×36px with 8px corners. Both run the copy control's opacity transition under either motion preference.
+`node ci/ui-sdk-parity/sensitive-input.mjs` verifies reveal-first editing in the paired browsers. It checks the masked container’s exact name and description, the hidden read-only native input, the revealed editable field, pointer and Enter activation, Escape and blur remasking, real clipboard writes, and the preserved value in FormData. The light fixture matches the 320×36px geometry and 8px corners. Copy opacity runs in both preferences.
 
-The stock SDK password field remains focusable and editable while masked. Kumo requires a separate reveal action before the value enters the editable state. The fixture verifies that boundary explicitly. SensitiveInput retains the existing native input and reveal controls. This test does not exercise password-manager behavior or the legacy clipboard fallback.
+The stock SDK password fixture stays editable and focusable while masked. The Svelte wrapper now uses the SDK PasswordInput control while retaining Kumo’s mask, focus, and copy behavior. It keeps the HTML reset value aligned with the controlled value. The previous wrapper submitted an empty value on scripted reset even though the bound value stayed edited. The test covers a real canceled reset and a real allowed reset, with focus, name, mask, and immediate and next-frame FormData checks. It also covers scripted reset.
 
 ### Flow
 

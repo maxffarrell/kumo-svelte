@@ -58,6 +58,48 @@ try {
       await after.click();
       await expect(masked).toBeVisible();
       await expect(revealed).toHaveCount(0);
+      const resetButton = form.getByRole('button', { name: 'Reset token', exact: true });
+      const preserved = [['token', 'edited fixture']];
+      for (const cancel of [true, false]) {
+        const observation = await form.evaluateHandle((container, cancelReset) => {
+          const read = () => ({
+            values: [...new FormData(container)],
+            output: container.querySelector('output').textContent,
+            focused: document.activeElement === container.querySelector('button[type=reset]'),
+            masked: container.querySelector('#sensitive-fixture').getAttribute('aria-hidden'),
+          });
+          return { done: new Promise(resolve => container.addEventListener('reset', event => {
+            if (cancelReset) event.preventDefault();
+            setTimeout(() => {
+              const afterDispatch = read();
+              requestAnimationFrame(() => resolve({
+                trusted: event.isTrusted, canceled: event.defaultPrevented,
+                afterDispatch, next: read(),
+              }));
+            }, 0);
+          }, { once: true })) };
+        }, cancel);
+        await resetButton.click();
+        const record = await observation.evaluate(result => Promise.race([
+          result.done,
+          new Promise((_, reject) => setTimeout(() => reject(new Error('No reset event recorded')), 3000)),
+        ]));
+        assert.equal(record.trusted, true);
+        assert.equal(record.canceled, cancel);
+        assert.deepEqual(record.afterDispatch, {
+          values: preserved, output: 'edited fixture', focused: true, masked: 'true',
+        });
+        assert.deepEqual(record.next, record.afterDispatch);
+        await expect(masked).toHaveAccessibleDescription('Click or press Enter to reveal. Value hidden');
+      }
+      const scriptedReset = await form.evaluate(async container => {
+        container.reset();
+        const immediate = Array.from(new FormData(container).entries());
+        await new Promise(requestAnimationFrame);
+        return [immediate, Array.from(new FormData(container).entries())];
+      });
+      assert.deepEqual(scriptedReset, [preserved, preserved]);
+
       const geometry = await masked.evaluate(element => {
         const { width, height } = element.getBoundingClientRect();
         const style = getComputedStyle(element);

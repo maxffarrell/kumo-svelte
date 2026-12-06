@@ -350,6 +350,8 @@ function SensitiveInputFixture() {
       <SensitiveInput label="Unavailable fixture" aria-label="Unavailable fixture" name="disabled"
         defaultValue="disabled fixture" disabled />
       <button type="button">After token</button>
+      <button type="reset">Reset token</button>
+      <output>{value}</output>
     </form>
   );
 }

@@ -58,10 +58,18 @@ try {
       await expect(copy).toBeFocused();
       const copyWrapper = copy.locator('..');
       await expect(copyWrapper).toHaveCSS('opacity', '0');
-      await highlight.locator('pre').hover();
-      const fadesIn = await copyWrapper.evaluate(element =>
-        element.getAnimations().some(animation => animation.transitionProperty === 'opacity'));
-      assert.equal(fadesIn, true);
+      const copyFade = await copyWrapper.evaluateHandle(element => {
+        let started = false;
+        function track(event) {
+          if (event.propertyName !== 'opacity') return;
+          started = true;
+          element.removeEventListener('transitionrun', track);
+        }
+        element.addEventListener('transitionrun', track);
+        return { get started() { return started; } };
+      });
+      await copy.hover();
+      await expect.poll(() => copyFade.evaluate(state => state.started)).toBe(true);
       await expect(copyWrapper).toHaveCSS('opacity', '1');
       await page.keyboard.press('Enter');
       const copied = highlight.getByRole('button', { name: 'Copied!', exact: true });

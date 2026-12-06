@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Table } from '@cloudflare/kumo/components/table';
 import { ClipboardText } from '@cloudflare/kumo/components/clipboard-text';
 import { InlineCopyText } from '@cloudflare/kumo/components/inline-copy-text';
 import { Banner } from '@cloudflare/kumo/components/banner';
@@ -31,6 +32,43 @@ const items = [
   { value: 'two', label: 'Activity' },
   { value: 'three', label: 'Longer settings' }
 ];
+
+function TableFixture() {
+  const [east, setEast] = useState(true);
+  const [west, setWest] = useState(false);
+  const [resizeActions, setResizeActions] = useState(0);
+  return (
+    <section data-case="table" style={{ width: 320 }}>
+      <Table aria-label="Regions" layout="fixed">
+        <Table.Header variant="compact" sticky>
+          <Table.Row>
+            <Table.CheckHead checked={east && west} indeterminate={east !== west}
+              onCheckedChange={checked => { setEast(checked); setWest(checked); }} />
+            <Table.Head scope="col">
+              Region<Table.ResizeHandle onClick={() => setResizeActions(actions => actions + 1)} />
+            </Table.Head>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          <Table.Row>
+            <Table.CheckCell label="Select East" checked={east} onCheckedChange={setEast} />
+            <Table.Cell><a href="#region-east">East</a></Table.Cell>
+          </Table.Row>
+          <Table.Row>
+            <Table.CheckCell label="Select West" checked={west} onCheckedChange={setWest} />
+            <Table.Cell>West</Table.Cell>
+          </Table.Row>
+          <Table.Row>
+            <Table.CheckCell label="Select unavailable" disabled />
+            <Table.Cell>Unavailable</Table.Cell>
+          </Table.Row>
+        </Table.Body>
+        <Table.Footer><Table.Row><Table.Cell colSpan={2}>Total 3</Table.Cell></Table.Row></Table.Footer>
+      </Table>
+      <output>{resizeActions}</output>
+    </section>
+  );
+}
 
 function RadioFixture({ name, direction, orientation, appearance }) {
   const [value, setValue] = useState(10);
@@ -196,6 +234,7 @@ function Fixture() {
         <button type="button">After tooltip</button>
       </section>
       <TooltipProvidersFixture />
+      <TableFixture />
       <form data-case="copy" style={{ width: 320 }}>
         <div data-copy="masked">
           <ClipboardText size="base" text="Visible fixture" textToCopy="Copied fixture" masked

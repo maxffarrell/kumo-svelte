@@ -47,7 +47,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | slider | slider | `hidden` | `hidden`, `label`, `labelledby`, `valuetext` | Bits UI | Paired layout, cancellation and form state; stock SDK differs on thumb crossing and wire values |
 | surface | surface | — | — | No direct import | Paired native compatibility wrapper and computed styles |
 | switch | switch | `busy`, `checked`, `label`, `pressed` | `busy`, `checked`, `hidden`, `label`, `pressed` | UI SDK | Paired fixture (partial state coverage) |
-| table | table | `label` | `label` | No direct import | Not run |
+| table | table | `label` | `label` | No direct import | Paired native table semantics, mixed selection, focus, resize handle and geometry |
 | table-of-contents | table-of-contents | `current`, `label` | `current`, `label` | No direct import | Not run |
 | tabs | tabs | `hidden`, `label`, `selected` | `hidden`, `label`, `selected` | UI SDK | Paired fixture (partial state coverage) |
 | tag-input | tag-input | `invalid`, `label` | `describedby`, `invalid`, `label` | No direct import | Not run |

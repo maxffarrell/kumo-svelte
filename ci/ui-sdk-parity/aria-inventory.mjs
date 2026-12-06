@@ -31,6 +31,7 @@ const notes = {
   surface: 'Paired native compatibility wrapper and computed styles',
   label: 'Paired native association, accessible names, optional content and focus',
   link: 'Paired native focus, navigation, visual variants and hover transitions',
+  table: 'Paired native table semantics, mixed selection, focus, resize handle and geometry',
   text: 'Paired native heading, paragraph and typography',
   meter: 'Paired named ranges, clamping, custom value and running width motion',
   'clipboard-text': 'Paired mask state, real clipboard writes, live feedback and icon motion',

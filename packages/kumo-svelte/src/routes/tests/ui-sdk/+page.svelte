@@ -3,6 +3,7 @@
   import { onMount } from "svelte";
   let ready = $state(false);
   onMount(() => { ready = true; });
+  import { Table } from '#lib/components/table/index.js';
   import { ClipboardText } from '#lib/components/clipboard-text/index.js';
   import { InlineCopyText } from '#lib/components/inline-copy-text/index.js';
   import { Banner } from '#lib/components/banner/index.js';
@@ -37,6 +38,9 @@
     { value: 'two', label: 'Activity' },
     { value: 'three', label: 'Longer settings' }
   ];
+  let eastSelected = $state(true);
+  let westSelected = $state(false);
+  let resizeActions = $state(0);
   let disclosureOpen = $state(false);
   let disclosureChanges = $state(0);
   let disclosureComplete = $state<boolean | undefined>();
@@ -210,6 +214,35 @@
       <output>{buttonActions};{buttonSubmissions};{buttonIntent}</output>
     </form>
     <div id="record-destination">Record destination</div>
+  </section>
+  <section data-case="table" style:width="320px">
+    <Table aria-label="Regions" layout="fixed">
+      <Table.Header variant="compact" sticky>
+        <Table.Row>
+          <Table.CheckHead checked={eastSelected && westSelected} indeterminate={eastSelected !== westSelected}
+            onCheckedChange={checked => { eastSelected = checked; westSelected = checked; }} />
+          <Table.Head scope="col">
+            Region<Table.ResizeHandle onclick={() => { resizeActions += 1; }} />
+          </Table.Head>
+        </Table.Row>
+      </Table.Header>
+      <Table.Body>
+        <Table.Row>
+          <Table.CheckCell label="Select East" checked={eastSelected} onCheckedChange={checked => { eastSelected = checked; }} />
+          <Table.Cell><a href="#region-east">East</a></Table.Cell>
+        </Table.Row>
+        <Table.Row>
+          <Table.CheckCell label="Select West" checked={westSelected} onCheckedChange={checked => { westSelected = checked; }} />
+          <Table.Cell>West</Table.Cell>
+        </Table.Row>
+        <Table.Row>
+          <Table.CheckCell label="Select unavailable" disabled />
+          <Table.Cell>Unavailable</Table.Cell>
+        </Table.Row>
+      </Table.Body>
+      <Table.Footer><Table.Row><Table.Cell colspan={2}>Total 3</Table.Cell></Table.Row></Table.Footer>
+    </Table>
+    <output>{resizeActions}</output>
   </section>
   <form data-case="copy" style:width="320px">
     <div data-copy="masked">

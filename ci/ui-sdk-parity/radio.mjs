@@ -1,6 +1,7 @@
 // Paired baseline plus explicit assertions for the existing Svelte contracts.
 import assert from 'node:assert/strict';
 import { chromium, expect } from '@playwright/test';
+import { clickReset } from './reset-button.mjs';
 
 const implementations = [
   ['upstream', process.env.KUMO_REACT_URL ?? 'http://127.0.0.1:4189/'],
@@ -112,6 +113,19 @@ try {
         assert.deepEqual(immediatelyAfterReset, resetData);
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
         assert.deepEqual(await form.evaluate(el => [...new FormData(el)]), resetData);
+        await form.getByText('Ninety', { exact: true }).click();
+        await check(later[90], 90);
+        const selected90 = [[later[90], 'true'], [first, 'false']];
+        await clickReset(form, {
+          cancel: true, controls: selected90, value: 'number:90',
+          data: [['size', implementation === 'upstream' ? '90' : 'kumo-radio:number:90']],
+        });
+        await expect(later[90]).toHaveAttribute('aria-checked', 'true');
+        await clickReset(form, {
+          cancel: false, controls: selected90, value: 'number:90',
+          data: [['size', implementation === 'upstream' ? '10' : 'kumo-radio:number:90']],
+        });
+        await expect(later[90]).toHaveAttribute('aria-checked', 'true');
         assert.deepEqual(await group.getByRole('radio').evaluateAll(items =>
           items.map(el => getComputedStyle(el).animationName)), ['none', 'none', 'none', 'none']);
       }

@@ -163,6 +163,8 @@
             <Checkbox.Item label="Mixed delivery" value="mixed" name="delivery" indeterminate />
       </Checkbox.Group>
       <button type="submit">Submit</button>
+      <output>{String(choice)}:{group.join(',')}</output>
+      <button type="reset">Reset controls</button>
     </form>
   </section>
   <section data-case="checkbox-contract">
@@ -176,6 +178,7 @@
       </Checkbox.Group>
       <output>{formValues.join(',')}:{mixedChecked}:{mixedIndeterminate}:{mixedChanges}</output>
       <button type="button" onclick={() => { formValues = ['second']; }}>Set delivery</button>
+      <button type="reset">Reset controls</button>
     </form>
   </section>
   {#each radioCases as item, i (item.key)}
@@ -188,6 +191,7 @@
         <Radio.Item label="Ninety" value={90} />
       </Radio.Group>
       <output>{typeof radioValues[i]}:{radioValues[i]}</output>
+      <button type="reset">Reset controls</button>
     </form>
   {/each}
   <section data-case="switch">

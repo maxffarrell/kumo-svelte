@@ -48,6 +48,12 @@ An unwrapped SDK candidate loses native submission on reset while selection rema
 
 The default control and row geometry match in the light fixture (16px controls, 21px rows). Segmented controls are visually hidden, with 34px-high labels. The segment widths differ by about 0.5–1px. Checked default controls use different contrast tokens (`oklch(0.12 0 0)` in React, `oklch(0.085 0 0)` in Svelte), and the unselected backgrounds and disabled cursors match. Card geometry, dark mode and audible announcements remain unverified.
 
+### Trusted reset and cancellation
+
+The Radio and Checkbox tests also click a real native reset button with and without a form listener calling `preventDefault()`. An unsubmitted native input confirms whether the default ran. The harness samples controlled output, checked and mixed ARIA states, focus, and FormData in the first queued task after dispatch and at the following animation frame. The scripted assertions still sample synchronously after `form.reset()`. [Svelte #19547](https://github.com/sveltejs/svelte/pull/19547) describes why trusted and scripted reset have different event ordering.
+
+Cancellation preserves the controlled states and submitted values in both libraries. An allowed reset retains the displayed states in both libraries. Svelte keeps the controlled wire values. In the React 2.19.1 fixture, Radio submits its initial value `10` after selecting `90`, and Checkbox submits an empty delivery string while the SMS checkbox remains visually checked. The canceled Svelte-specific checked-and-mixed case also retains both flags and its submitted value.
+
 ### Matched SDK beta.24 retest
 
 With both the Svelte package and core at 0.1.0-beta.24, the paired Checkbox candidate still reports an explicitly mixed group member as unchecked; the standalone mixed case passes. An SDK Select All control that derives its mixed state is not a substitute for the ordinary explicitly mixed member. The bare, stock bound and findable Collapsible still opens directly at 48px in frame one without a height transition, while bound non-findable opens from 0px and the findable panel still animates closed. The draft retains beta.23. The Collapsible migration uses the controller wrapper described above. The Checkbox migration uses the separate checked and mixed states described above.

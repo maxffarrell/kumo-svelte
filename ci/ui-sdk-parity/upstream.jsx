@@ -38,6 +38,7 @@ function RadioFixture({ name, direction, orientation, appearance }) {
         <Radio.Item label="Ninety" value={90} />
       </Radio.Group>
       <output>{typeof value}:{value}</output>
+      <button type="reset">Reset controls</button>
     </form>
   );
 }
@@ -138,6 +139,8 @@ function Fixture() {
             <Checkbox.Item label="Mixed delivery" value="mixed" name="delivery" indeterminate />
           </Checkbox.Group>
           <button type="submit">Submit</button>
+          <output>{String(choice)}:{group.join(',')}</output>
+          <button type="reset">Reset controls</button>
         </form>
       </section>
       <RadioFixture name="vertical" direction="ltr" orientation="vertical" appearance="default" />

@@ -1,6 +1,7 @@
 // Run with the Svelte and pinned React fixtures up; see README.md beside this file.
 import assert from 'node:assert/strict';
 import { chromium, expect } from '@playwright/test';
+import { clickReset } from './reset-button.mjs';
 
 const ports = [
   ['upstream', process.env.KUMO_REACT_URL ?? 'http://127.0.0.1:4189/'],
@@ -132,6 +133,12 @@ async function verifyCheckbox(page, implementation, reducedMotion) {
   await expect(email).toHaveAttribute('aria-checked', 'false');
   await expect(mixed).toHaveAttribute('aria-checked', 'mixed');
   assert.deepEqual(await entries(), [['delivery', 'sms']]);
+  const controls = [[updates, 'false'], [sms, 'true'], [email, 'false'], [mixed, 'mixed']];
+  await clickReset(form, { cancel: true, controls, value: 'false:sms', data: [['delivery', 'sms']] });
+  await clickReset(form, { cancel: false, controls, value: 'false:sms',
+    data: [['delivery', implementation === 'upstream' ? '' : 'sms']] });
+  await expect(sms).toHaveAttribute('aria-checked', 'true');
+  await expect(mixed).toHaveAttribute('aria-checked', 'mixed');
   assert.equal(await updates.evaluate((el) => getComputedStyle(el).transitionDuration), '0s', reducedMotion);
   await expect(updates).toHaveAttribute('data-parity-transitions', '0');
 }
@@ -156,6 +163,8 @@ async function verifySvelteCheckbox(page) {
   assert.deepEqual(await reset(), data('checked-mixed'));
   assert.equal(await form.evaluate(el => el.checkValidity()), false);
 
+  await clickReset(form, { cancel: true, controls: [[mixed, 'mixed'], [second, 'false']],
+    value: 'checked-mixed:true:true:0', data: data('checked-mixed') });
   await mixed.press('Space');
   await expect(mixed).toBeFocused();
   await expect(mixed).toHaveAttribute('aria-checked', 'true');

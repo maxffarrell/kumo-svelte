@@ -37,6 +37,10 @@ try {
       await expect(lower).toHaveAttribute('aria-valuetext', name === 'svelte' ? '$20.00' : '$20.00 start range');
       await expect(upper).toHaveAttribute('aria-valuetext', name === 'svelte' ? '$70.00' : '$70.00 end range');
       await expect(volume).toHaveAttribute('aria-valuenow', '40');
+      await volume.press('PageUp');
+      await expect(single.locator(':scope > output')).toHaveText(name === 'svelte' ? '40' : '50');
+      await volume.press('PageDown');
+      await expect(single.locator(':scope > output')).toHaveText('40');
       await rail.evaluate(el => {
         el.dataset.sliderMotions = '0';
         for (const event of ['animationstart', 'transitionrun']) {
@@ -96,6 +100,19 @@ try {
       assert.deepEqual(await data(span), afterEnd.map(value => ['price', value]));
 
       if (name === 'svelte') {
+        const stockScalar = page.locator('[data-slider=stock-scalar]');
+        const stockVolume = stockScalar.getByRole('slider', { name: 'Stock volume', exact: true });
+        await stockVolume.press('PageUp');
+        await expect(stockScalar.locator('output')).toHaveText('90');
+        await stockVolume.press('Home');
+        const stockTrack = await stockScalar.locator('[data-slot=slider-track]').boundingBox();
+        const stockThumb = await stockVolume.boundingBox();
+        assert.ok(Math.abs(stockThumb.x + stockThumb.width / 2 - stockTrack.x) < 1);
+        await volume.press('Home');
+        const kumoRail = await rail.boundingBox();
+        const kumoThumb = await volume.boundingBox();
+        assert.ok(Math.abs(kumoThumb.x + kumoThumb.width / 2 - kumoRail.x - 11) < 1);
+
         // Negative control: stock SDK constrains each thumb to its neighbour
         // and encodes the whole range as one native form entry.
         const stock = page.locator('[data-slider=stock]');

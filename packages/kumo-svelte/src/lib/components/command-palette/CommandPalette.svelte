@@ -85,6 +85,11 @@
     'group flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-left text-base text-kumo-default transition-colors data-[disabled]:cursor-default data-[disabled]:opacity-50 data-[selected]:bg-kumo-overlay data-highlighted:bg-kumo-overlay',
     itemClass
   ));
+  // These props describe the existing input without overriding its editing or focus handlers.
+  const inputAttributes = new Set(['id', 'title', 'placeholder', 'aria-label', 'aria-labelledby', 'aria-describedby']);
+  const sdkInput = $derived(Object.keys(inputProps ?? {}).every(
+    (key) => inputAttributes.has(key) || (key.startsWith('data-') && key !== 'data-slot')
+  ));
   let search = $state('');
   let selectInNewTab = false;
 
@@ -204,7 +209,7 @@
       onOpenChange?.(false);
     }}
   >
-    <CommandInput aria-label={label} {placeholder} class={inputClasses} />
+    <CommandInput aria-label={label} {placeholder} {...inputProps} class={inputClasses} />
     <div class={listClasses}>
       <CommandList aria-label="Suggestions...">
         {#if !loading}
@@ -243,7 +248,7 @@
 {/snippet}
 
 {#snippet content()}
-  {#if !children && !inputProps && Object.keys(rest).length === 0}
+  {#if !children && sdkInput && Object.keys(rest).length === 0}
     {@render sdkCommand()}
   {:else}
     {@render commandRoot()}

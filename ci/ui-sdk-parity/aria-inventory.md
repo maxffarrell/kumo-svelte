@@ -19,7 +19,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | code | code, code-highlighted | — | `hidden`, `label` | No direct import | Paired code text, hidden line numbers, styling, highlight and clipboard action |
 | collapsible | collapsible | `hidden` | `expanded`, `hidden` | UI SDK | Paired findable opening and closing motion, live controls, and programmatic focus return |
 | combobox | combobox | `describedby`, `label`, `labelledby` | `describedby`, `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Paired field association, live listbox options, filter, portaled pointer selection, and committed value on Escape |
-| command-palette | command-palette | — | `expanded`, `hidden`, `label` | Mixed | Paired disabled and selected results, keyboard shortcut, pointer, dialog focus and transitions, and custom portal |
+| command-palette | command-palette | — | `describedby`, `expanded`, `hidden`, `label`, `labelledby` | Mixed | Paired selection, shortcuts, dialog focus, transitions and portal; custom SDK input attributes |
 | date-picker | date-picker | `disabled`, `hidden` | `hidden`, `label`, `pressed` | UI SDK | SDK grids and month state, plus single-date selection; paired limited ranges, multi-month geometry, motion and local-date checks |
 | date-range-picker | date-range-picker | `label` | `hidden`, `label` | Mixed | SDK date-only grids, custom week start and time fallback; paired selection and hover; keyboard, segment ARIA and form reset |
 | dialog | dialog | — | `expanded` | UI SDK | Paired modal and alert names and relationships, focus, dismissal, portal and running motion |
@@ -44,7 +44,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | select | select | `label`, `labelledby` | `disabled`, `hidden`, `invalid`, `label`, `labelledby` | Mixed | Paired live listbox states, virtual focus, custom trigger and portal, multiple validation and reset submission |
 | sensitive-input | sensitive-input | `describedby`, `disabled`, `hidden`, `label`, `live` | `describedby`, `disabled`, `hidden`, `invalid`, `label`, `live` | UI SDK | Paired reveal-first mask, focus, clipboard and trusted and scripted reset; stock SDK negative |
 | sidebar | sidebar | `controls`, `expanded`, `hidden`, `label` | `controls`, `expanded`, `hidden`, `label` | No direct import | Paired desktop and mobile landmarks, focus, bound reopen and width and sheet motion |
-| slider | slider | `hidden` | `hidden`, `label`, `labelledby`, `valuetext` | Bits UI | Paired layout, cancellation and form state; stock SDK differs on thumb crossing and wire values |
+| slider | slider | `hidden` | `hidden`, `label`, `labelledby`, `valuetext` | Bits UI | Paired layout and form state; stock SDK differs on Page Up, edge alignment, crossing and wire values |
 | surface | surface | — | — | No direct import | Paired native compatibility wrapper and computed styles |
 | switch | switch | `busy`, `checked`, `label`, `pressed` | `busy`, `checked`, `hidden`, `label`, `pressed` | UI SDK | Paired fixture (partial state coverage) |
 | table | table | `label` | `label` | No direct import | Paired native table semantics, mixed selection, focus, resize handle and geometry |

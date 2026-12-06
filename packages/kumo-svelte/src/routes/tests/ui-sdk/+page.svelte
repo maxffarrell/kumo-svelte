@@ -174,6 +174,9 @@
   let sliderValue = $state(40);
   let sliderRange = $state([20, 70]);
   let sdkSliderRange = $state<number | number[]>([20, 70]);
+  let sdkSliderSingle = $state<number | number[]>(40);
+  let decoratedCommandsOpen = $state(false);
+  let decoratedSelection = $state('');
   let buttonActions = $state(0);
   let buttonSubmissions = $state(0);
   let buttonIntent = $state('');
@@ -223,6 +226,19 @@
       placeholder="Search project commands"
       onSelect={(command, details) => { projectCommandSelection = command.label + ':' + details.newTab; }} />
     <output>{projectCommandSelection}</output>
+  </section>
+  <section data-case="palette-input-attributes">
+    <button type="button" onclick={() => { decoratedCommandsOpen = true; }}>Open decorated commands</button>
+    <span id="decorated-input-hint">Filter the project commands.</span>
+    <CommandPalette bind:open={decoratedCommandsOpen} commands={projectCommands}
+      inputProps={{
+        'aria-label': 'Find a project command',
+        'aria-describedby': 'decorated-input-hint',
+        'data-project-search': 'custom',
+        placeholder: 'Filter commands',
+      }}
+      onSelect={(command) => { decoratedSelection = command.label; }} />
+    <output>{decoratedSelection}</output>
   </section>
   <section data-case="palette-dialog">
     <div id="palette-target"></div>
@@ -921,6 +937,16 @@
       <output>{sliderRange.join(',')}</output>
       <button type="reset">Reset controls</button>
     </form>
+    <section data-slider="stock-scalar" style:width="440px">
+      <SDKSlider bind:value={sdkSliderSingle} step={5}>
+        <SDKSliderControl style="height: 26px">
+          <SDKSliderTrack style="height: 100%">
+            <SDKSliderThumb aria-label="Stock volume" style="width: 16px; height: 26px" />
+          </SDKSliderTrack>
+        </SDKSliderControl>
+      </SDKSlider>
+      <output>{sdkSliderSingle}</output>
+    </section>
     <form data-slider="stock">
       <SDKSlider name="price" bind:value={sdkSliderRange} step={5}>
         <SDKSliderControl style="height: 24px">

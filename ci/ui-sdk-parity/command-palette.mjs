@@ -81,6 +81,22 @@ try {
         await page.keyboard.press('Escape');
         await expect(customDialog).toHaveCount(0);
         await expect(launch).toBeFocused();
+
+        const decorated = page.locator('[data-case=palette-input-attributes]');
+        const decoratedLaunch = decorated.getByRole('button', { name: 'Open decorated commands', exact: true });
+        await decoratedLaunch.click();
+        const decoratedInput = page.getByRole('combobox', { name: 'Find a project command', exact: true });
+        await expect(decoratedInput).toBeFocused();
+        await expect(decoratedInput).toHaveAccessibleDescription('Filter the project commands.');
+        await expect(decoratedInput).toHaveAttribute('placeholder', 'Filter commands');
+        await expect(decoratedInput).toHaveAttribute('data-project-search', 'custom');
+        await expect(decoratedInput).toHaveAttribute('data-slot', 'command-input');
+        await decoratedInput.fill('reports');
+        await page.getByRole('option', { name: 'Open reports', exact: true }).click();
+        await expect(decorated.locator('output')).toHaveText('Open reports');
+        await decoratedInput.press('Escape');
+        await expect(decoratedInput).toHaveCount(0);
+        await expect(decoratedLaunch).toBeFocused();
       } else assert.equal(await page.evaluate(() => document.activeElement === document.body), true);
       await opener.click();
       await input.fill('no matching command');

@@ -95,10 +95,20 @@ try {
       await expect(customTrigger).toHaveAttribute('data-custom-region', '');
       if (svelte) await expect(customTrigger).toHaveAttribute('data-slot', 'select-trigger');
       await expect(customTrigger).toContainText('East');
+      const anchor = page.locator('[data-select-custom-anchor]');
+      await anchor.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await expect(anchor).toBeInViewport();
       await customTrigger.press('Enter');
       await expect(customTrigger).toHaveAttribute('aria-expanded', 'true');
       const customListbox = page.locator('[data-select-custom-portal]').getByRole('listbox');
       await expect(customListbox).toHaveAttribute('id', await customTrigger.getAttribute('aria-controls'));
+      await expect.poll(async () => {
+        const [popupRect, anchorRect] = await Promise.all([
+          customListbox.evaluate(element => element.closest('[data-side]').getBoundingClientRect().toJSON()),
+          anchor.boundingBox(),
+        ]);
+        return [Math.round(popupRect.x - anchorRect.x), Math.round(popupRect.y - anchorRect.y - anchorRect.height)];
+      }).toEqual([0, svelte ? 4 : 5]);
       await customListbox.getByRole('option', { name: 'Middle', exact: true }).click();
       await expect(customTrigger).toContainText('Middle');
       await expect(customTrigger).toBeFocused();

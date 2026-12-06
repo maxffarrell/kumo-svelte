@@ -85,6 +85,27 @@ try {
       await page.close();
     }
   }
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 900 }, reducedMotion });
+    await page.goto(svelte, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('main[data-ready=true]')).toBeVisible();
+    const adapted = page.locator('[data-case=tooltip-adapter]');
+    const timings = await observe(page, adapted, '.adapter-tooltip-probe[data-open]', false);
+    assert.ok(timings.within < 150);
+    assert.ok(timings.across >= delay - 25);
+    assert.equal(timings.visibleAfterDisable, true);
+    assert.equal(timings.visibleAfterDisabledExit, false);
+    assert.equal(timings.pointerInHint, true);
+    const controllerTrigger = page.getByRole('button', { name: 'Controller exit', exact: true });
+    const controllerHint = page.getByRole('tooltip', { name: 'Controller exit hint', exact: true });
+    await controllerTrigger.hover();
+    await expect(controllerHint).toBeVisible();
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(220);
+    await expect(controllerHint).toBeVisible();
+    console.log('Scoped SDK adapter', reducedMotion, { ...timings, controllerNeedsExitHandler: true });
+    await page.close();
+  }
 } finally {
   await browser.close();
 }

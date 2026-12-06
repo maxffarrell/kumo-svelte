@@ -1,4 +1,7 @@
 <script lang="ts">
+  import DropdownAdapterProbe from './DropdownAdapterProbe.svelte';
+  import TooltipAdapterProbe from './TooltipAdapterProbe.svelte';
+  import SliderAdapterProbe from './SliderAdapterProbe.svelte';
   import '#lib/styles.css';
   import { onMount } from "svelte";
   let outsideAction = $state(0);
@@ -30,7 +33,7 @@
     DialogTitle as SDKDialogTitle, DialogTrigger as SDKDialogTrigger,
   } from '@ui-sdk/svelte/dialog';
   import { DatePicker as SDKDatePicker, DatePickerInput as SDKDatePickerInput } from '@ui-sdk/svelte/date-picker';
-  import { CalendarDate, CalendarDateTime } from '@internationalized/date';
+  import { CalendarDate, CalendarDateTime, parseZonedDateTime } from '@internationalized/date';
   import { DatePicker, type DatePickerSelection } from '#lib/components/date-picker/index.js';
   import { DateRangePicker } from '#lib/components/date-range-picker/index.js';
   import { LayerDialog } from '#lib/components/layer-dialog/index.js';
@@ -133,6 +136,7 @@
   let stockRegion = $state<string | null>('east');
   let customRegion = $state<unknown>('east');
   let customRegionPortal = $state<HTMLDivElement>();
+  let customRegionAnchor = $state<HTMLDivElement>();
   let selectedRegion = $state<unknown>('east');
   let enabledRegions = $state<unknown>([]);
   const selectRegions = {
@@ -181,6 +185,10 @@
   let buttonSubmissions = $state(0);
   let buttonIntent = $state('');
   let tooltipDisabled = $state(false);
+  let probeTooltipDisabled = $state(false);
+  const probeFirstProvider = { warmUntil: 0 };
+  const probeOtherProvider = { warmUntil: 0 };
+
   let sdkTooltipDisabled = $state(false);
   let formValues = $state(['checked-mixed']);
   let mixedChecked = $state(false);
@@ -254,6 +262,8 @@
     </CommandPalette.Dialog>
     <output>{customPaletteBackdrop}</output>
   </section>
+  <DropdownAdapterProbe />
+  <DropdownAdapterProbe disabledEdges />
   <section data-case="stock-dropdown">
     <SDKMenu>
       <SDKMenuTrigger>SDK record actions</SDKMenuTrigger>
@@ -327,10 +337,14 @@
     <DateRangePicker placeholder={new CalendarDate(2026, 1, 1)} locale="en-GB"
       weekStartsOn={1} fixedWeeks={false} numberOfMonths={1} calendarLabel="Invoice dates" />
   </section>
-  <section data-case="date-range-with-time">
+  <form data-case="date-range-with-time">
     <DateRangePicker placeholder={new CalendarDateTime(2025, 8, 1, 9, 30)}
-      granularity="minute" hourCycle={24} numberOfMonths={1} />
-  </section>
+      granularity="minute" hourCycle={24} numberOfMonths={1} startName="from" endName="to" />
+  </form>
+  <form data-case="date-range-zoned">
+    <DateRangePicker placeholder={parseZonedDateTime('2025-11-01T09:30[America/New_York]')}
+      granularity="minute" hourCycle={24} numberOfMonths={1} startName="from" endName="to" />
+  </form>
   <section data-case="stock-calendar">
     <SDKCalendar mode="single" defaultMonth="2025-08" defaultValue="2025-08-12" />
     <button type="button">After SDK calendar</button>
@@ -602,6 +616,15 @@
       </SDKTooltip>
     </TooltipProvider>
   </section>
+  <section data-case="tooltip-adapter" style:padding="76px 12px" style:display="flex" style:gap="14px">
+    <TooltipAdapterProbe label="First provider" group={probeFirstProvider} />
+    <TooltipAdapterProbe label="Same provider" group={probeFirstProvider} />
+    <TooltipAdapterProbe label="Other provider" group={probeOtherProvider} disabled={probeTooltipDisabled} />
+    <button type="button" onclick={() => { probeTooltipDisabled = !probeTooltipDisabled; }}>Toggle other hint</button>
+  </section>
+  <section data-case="tooltip-controller-exit" style:padding="76px 12px">
+    <TooltipAdapterProbe label="Controller exit" group={{ warmUntil: 0 }} timedExit={false} />
+  </section>
   <section data-case="tooltip-providers" style="padding: 80px 40px; display: flex; gap: 14px">
     <TooltipProvider>
       <Tooltip delay={300} content="First provider hint">First provider</Tooltip>
@@ -840,9 +863,10 @@
     <Select multiple required aria-label="Enabled regions" name="regions" items={selectRegions} bind:value={enabledRegions} />
   </form>
   <div data-select-custom-portal bind:this={customRegionPortal}></div>
+  <div data-select-custom-anchor bind:this={customRegionAnchor} style="margin-left: 32px; width: 220px; height: 12px"></div>
   <form data-case="select-custom-trigger" style:width="360px">
     <Select aria-label="Custom deployment region" name="region" items={selectRegions}
-      bind:value={customRegion} container={customRegionPortal}>
+      bind:value={customRegion} container={customRegionPortal} customAnchor={customRegionAnchor}>
       {#snippet trigger({ props, value })}
         <button {...props} data-custom-region="">{value}</button>
       {/snippet}
@@ -947,6 +971,7 @@
       </SDKSlider>
       <output>{sdkSliderSingle}</output>
     </section>
+    <SliderAdapterProbe />
     <form data-slider="stock">
       <SDKSlider name="price" bind:value={sdkSliderRange} step={5}>
         <SDKSliderControl style="height: 24px">

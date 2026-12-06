@@ -230,8 +230,11 @@
     className
   ));
 
+  const sdkAnchor = $derived(
+    typeof HTMLElement !== 'undefined' && customAnchor instanceof HTMLElement ? customAnchor : undefined
+  );
   const useLegacy = $derived(Boolean(
-    children || typeof container === 'string' || customAnchor || strategy || avoidCollisions !== undefined ||
+    children || typeof container === 'string' || (customAnchor && !sdkAnchor) || strategy || avoidCollisions !== undefined ||
     collisionBoundary || typeof collisionPadding === 'object' || sticky || hideWhenDetached !== undefined || updatePositionStrategy || Object.keys(rest).length
   ));
   const portalContainer = $derived(
@@ -376,6 +379,7 @@
     {sideOffset}
     {align}
     {alignOffset}
+    anchor={sdkAnchor}
     collisionPadding={typeof collisionPadding === 'number' ? collisionPadding : undefined}
   >
     <div class={cn('min-h-0 flex-1 overflow-y-auto overscroll-none scroll-pb-2 scroll-pt-2', viewportClass)}>

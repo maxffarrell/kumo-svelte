@@ -10,6 +10,17 @@ const browser = await chromium.launch();
 const frame = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
 const data = form => form.evaluate(el => [...new FormData(el)]);
 
+async function dragToRightEdge(page, thumb, track) {
+  await track.scrollIntoViewIfNeeded();
+  const dragged = await thumb.boundingBox();
+  const bounds = await track.boundingBox();
+  const y = dragged.y + dragged.height / 2;
+  await page.mouse.move(dragged.x + dragged.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width - 2, y, { steps: 12 });
+  await page.mouse.up();
+}
+
 try {
   for (const [name, url] of implementations) {
     for (const reducedMotion of ['no-preference', 'reduce']) {
@@ -100,6 +111,13 @@ try {
       assert.deepEqual(await data(span), afterEnd.map(value => ['price', value]));
 
       if (name === 'svelte') {
+        await span.evaluate(form => form.reset());
+        await expect(span.locator(':scope > output')).toHaveText('20,70');
+        await dragToRightEdge(page, lower, rangeRail);
+        await expect(span.locator(':scope > output')).toHaveText('70,100');
+        await expect(upper).toBeFocused();
+        assert.deepEqual(await data(span), [['price', '70'], ['price', '100']]);
+
         const stockScalar = page.locator('[data-slider=stock-scalar]');
         const stockVolume = stockScalar.getByRole('slider', { name: 'Stock volume', exact: true });
         await stockVolume.press('PageUp');
@@ -125,6 +143,24 @@ try {
         await expect(stock.locator(':scope > output')).toHaveText('70,70');
         await expect(stockLower).toBeFocused();
         assert.deepEqual(await data(stock), [['price', '70/70']]);
+
+        const adapted = page.locator('[data-slider=adapter]');
+        const adaptedLower = adapted.getByRole('slider', { name: 'Adapter minimum', exact: true });
+        const adaptedUpper = adapted.getByRole('slider', { name: 'Adapter maximum', exact: true });
+        const adaptedValue = adapted.locator('output');
+        await adaptedLower.press('PageUp');
+        await expect(adaptedValue).toHaveText('20,70');
+        await adaptedLower.press('End');
+        await expect(adaptedValue).toHaveText('70,100');
+        await expect(adaptedUpper).toBeFocused();
+        assert.deepEqual(await data(adapted), [['price', '70'], ['price', '100']]);
+
+        await adapted.getByRole('button', { name: 'Restore adapter range' }).click();
+        await expect(adaptedValue).toHaveText('20,70');
+        await dragToRightEdge(page, adaptedLower, adapted.locator('[data-slot=slider-track]'));
+        await expect(adaptedValue).toHaveText('70,70');
+        await expect(adaptedLower).toBeFocused();
+        assert.deepEqual(await data(adapted), [['price', '70'], ['price', '70']]);
       }
       assert.deepEqual(errors, []);
       await page.close();

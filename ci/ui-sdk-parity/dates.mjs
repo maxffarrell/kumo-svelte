@@ -201,10 +201,33 @@ try {
         const timeTrigger = timeRange.locator('[data-segment=trigger]');
         await expect(timeTrigger.getByRole('spinbutton', { name: /^hour,/ })).toHaveCount(2);
         await timeTrigger.press('Enter');
-        await expect(timeRange.getByRole('grid')).toBeVisible();
-        await expect(timeRange.locator('[data-slot=calendar]')).toHaveCount(0);
-        await page.keyboard.press('Escape');
+        await expect(timeRange.locator('[data-slot=calendar]')).toBeVisible();
+        const timeGrid = timeRange.getByRole('grid');
+        await timeGrid.getByRole('button', { name: 'Tuesday, August 12, 2025', exact: true }).click();
+        await timeGrid.getByRole('button', { name: 'Thursday, August 14, 2025', exact: true }).click();
         await expect(timeTrigger).toHaveAttribute('aria-expanded', 'false');
+        await expect(timeTrigger).toBeFocused();
+        const hours = timeTrigger.getByRole('spinbutton', { name: 'hour,', exact: true });
+        const minutes = timeTrigger.getByRole('spinbutton', { name: 'minute,', exact: true });
+        assert.deepEqual(await hours.allTextContents(), ['09', '09']);
+        assert.deepEqual(await minutes.allTextContents(), ['30', '30']);
+        assert.deepEqual(await timeRange.evaluate(form => [...new FormData(form)]), [
+          ['from', '2025-08-12T09:30:00'], ['to', '2025-08-14T09:30:00'],
+        ]);
+
+        const zoned = page.locator('[data-case=date-range-zoned]');
+        const zonedTrigger = zoned.locator('[data-segment=trigger]');
+        await zonedTrigger.press('Enter');
+        const zonedGrid = zoned.getByRole('grid');
+        await expect(zonedGrid).toBeVisible();
+        await expect(zoned.locator('[data-slot=calendar]')).toHaveCount(0);
+        await zonedGrid.getByRole('button', { name: 'Saturday, November 1, 2025', exact: true }).click();
+        await zonedGrid.getByRole('button', { name: 'Monday, November 3, 2025', exact: true }).click();
+        await expect(zonedTrigger).toHaveAttribute('aria-expanded', 'false');
+        assert.deepEqual(await zoned.evaluate(form => [...new FormData(form)]), [
+          ['from', '2025-11-01T09:30:00-04:00[America/New_York]'],
+          ['to', '2025-11-03T09:30:00-05:00[America/New_York]'],
+        ]);
 
         const multi = page.locator('[data-case=date-picker-multiple]');
         await expect(multi.locator('[data-slot=calendar]')).toBeVisible();

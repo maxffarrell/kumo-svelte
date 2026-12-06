@@ -324,6 +324,7 @@ function SelectFixture() {
   const [region, setRegion] = useState('east');
   const [customRegion, setCustomRegion] = useState('east');
   const [customRegionPortal, setCustomRegionPortal] = useState(null);
+  const [customRegionAnchor, setCustomRegionAnchor] = useState(null);
   const [regions, setRegions] = useState([]);
   return (<>
     <form data-case="select" style={{ width: 360 }}>
@@ -333,9 +334,11 @@ function SelectFixture() {
       <button type="reset">Reset controls</button>
     </form>
     <div data-select-custom-portal="" ref={setCustomRegionPortal} />
+    <div data-select-custom-anchor="" ref={setCustomRegionAnchor} style={{ marginLeft: 32, width: 220, height: 12 }} />
     <form data-case="select-custom-trigger" style={{ width: 360 }}>
       <Select aria-label="Custom deployment region" name="region" items={selectRegions}
-        value={customRegion} onValueChange={setCustomRegion} container={customRegionPortal} render={<button data-custom-region="" />} />
+        value={customRegion} onValueChange={setCustomRegion} container={customRegionPortal} anchor={customRegionAnchor} side="bottom" align="start" sideOffset={4}
+        alignItemWithTrigger={false} render={<button data-custom-region="" />} />
       <output>{customRegion}</output>
       <button type="reset">Reset controls</button>
     </form>

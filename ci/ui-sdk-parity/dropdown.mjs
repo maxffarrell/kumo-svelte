@@ -66,6 +66,10 @@ try {
       await page.keyboard.press('ArrowDown');
       const arrowTarget = await page.evaluate(() => document.activeElement.textContent.trim());
       assert.equal(arrowTarget, svelte ? 'Show bookmarks' : 'Unavailable record action');
+      if (svelte) {
+        await page.keyboard.press('u');
+        await expect(bookmarks).toBeFocused();
+      }
       assert.equal(state.label, svelte ? null : await trigger.getAttribute('id'));
       assert.equal(state.name, null);
       assert.equal(state.radius, svelte ? '0px' : '8px');
@@ -113,6 +117,67 @@ try {
         await expect(page.getByRole('menuitem', { name: 'SDK unavailable action', exact: true })).toBeFocused();
         await sdkBookmarks.click();
         await expect(sdkBookmarks).toHaveAttribute('aria-checked', 'true');
+        await page.keyboard.press('Escape');
+
+        const adapted = page.locator('[data-case=dropdown-adapter]');
+        const adaptedTrigger = adapted.getByRole('button', { name: 'Open dropdown adapter', exact: true });
+        const adaptedEdit = page.getByRole('menuitem', { name: 'Adapter edit record', exact: true });
+        const adaptedDisabled = page.getByRole('menuitem', { name: 'Unavailable adapter action', exact: true });
+        const adaptedBookmarks = page.getByRole('menuitemcheckbox', { name: 'Adapter bookmarks', exact: true });
+        await adaptedTrigger.press('ArrowDown');
+        await expect(adaptedEdit).toBeFocused();
+        await expect(adaptedDisabled).toBeDisabled();
+        await page.keyboard.press('ArrowDown');
+        await expect(adaptedBookmarks).toBeFocused();
+        await page.keyboard.press('ArrowUp');
+        await expect(adaptedEdit).toBeFocused();
+        await page.keyboard.press('u');
+        await expect(adaptedDisabled).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(adapted.locator('output')).toHaveText(':false');
+        await adaptedBookmarks.click();
+        await expect(adaptedBookmarks).toHaveAttribute('aria-checked', 'true');
+        await expect(adapted.locator('output')).toHaveText(':true');
+        const adaptedMore = page.getByRole('menuitem', { name: 'Adapter more actions', exact: true });
+        const adaptedReview = page.getByRole('menuitem', { name: 'Adapter review record', exact: true });
+        const adaptedArchive = page.getByRole('menuitem', { name: 'Adapter archive record', exact: true });
+        await adaptedMore.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(adaptedReview).toBeFocused();
+        await page.keyboard.press('ArrowDown');
+        await expect(adaptedArchive).toBeFocused();
+        await page.keyboard.press('ArrowLeft');
+        await expect(adaptedMore).toBeFocused();
+        await adaptedEdit.hover();
+        await adaptedMore.hover();
+        await expect(adaptedArchive).toBeVisible();
+        await adaptedArchive.click();
+        await expect(adapted.locator('output')).toHaveText('archive:true');
+        await expect(adaptedTrigger).toBeFocused();
+        await adaptedTrigger.click();
+        const adaptedLink = page.getByRole('menuitem', { name: 'Adapter record guide', exact: true });
+        await expect(adaptedLink).toHaveAttribute('href', '#adapter-link-target');
+        await adaptedLink.click();
+        await expect(page).toHaveURL(/#adapter-link-target$/);
+
+        const edges = page.locator('[data-case=dropdown-adapter-edges]');
+        const edgeTrigger = edges.getByRole('button', { name: 'Open edge adapter', exact: true });
+        await edgeTrigger.press('ArrowDown');
+        const firstDisabled = page.getByRole('menuitem', { name: 'Disabled first item', exact: true });
+        await expect(firstDisabled).toBeDisabled();
+        await expect(firstDisabled).toBeFocused();
+        await page.keyboard.press('Home');
+        await expect(adaptedEdit).toBeFocused();
+        await page.keyboard.press('End');
+        await expect(adaptedLink).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(edgeTrigger).toBeFocused();
+        await edgeTrigger.press('ArrowUp');
+        const lastDisabled = page.getByRole('menuitem', { name: 'Disabled last item', exact: true });
+        await expect(lastDisabled).toBeDisabled();
+        await expect(lastDisabled).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(edgeTrigger).toBeFocused();
       }
       assert.deepEqual(errors, []);
       await page.close();

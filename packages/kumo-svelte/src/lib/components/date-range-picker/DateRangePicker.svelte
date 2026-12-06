@@ -46,7 +46,7 @@
 </script>
 
 <script lang="ts">
-  import { CalendarDate, getDayOfWeek, parseDate, type DateValue } from '@internationalized/date';
+  import { CalendarDate, CalendarDateTime, getDayOfWeek, parseDate, type DateValue } from '@internationalized/date';
   import { Calendar, CalendarGrid } from '@ui-sdk/svelte/calendar';
   import type { DateRange } from 'bits-ui';
   import type { Snippet } from 'svelte';
@@ -105,8 +105,16 @@
   }
 
   function supportsSDKGrid(month: DateValue | undefined) {
-    return month instanceof CalendarDate && month.calendar.identifier === 'gregory' &&
+    return (month instanceof CalendarDate || month instanceof CalendarDateTime) && month.calendar.identifier === 'gregory' &&
       month.era === 'AD' && month.year > 100 && month.year < 9999;
+  }
+
+  function gridDate(iso: string, month: DateValue) {
+    const day = parseDate(iso);
+    // The SDK grid owns the civil date. The segmented editor supplies the clock.
+    return month instanceof CalendarDateTime
+      ? month.set({ year: day.year, month: day.month, day: day.day })
+      : day;
   }
 
   const rootClass = $derived(cn('inline-flex flex-col gap-2', className));
@@ -175,7 +183,7 @@
         {#if useSDK}
           <CalendarGrid {offset}>
             {#snippet render({ state })}
-              {@render rangeGrid(month.value, state.weeks.map(week => week.map(cell => parseDate(cell.date))), weekdays)}
+              {@render rangeGrid(month.value, state.weeks.map(week => week.map(cell => gridDate(cell.date, month.value))), weekdays)}
             {/snippet}
           </CalendarGrid>
         {:else}

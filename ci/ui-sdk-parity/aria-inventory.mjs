@@ -25,6 +25,8 @@ const notes = {
   'button-group': 'Paired named group, focus order and joined button geometry',
   banner: 'Paired native message, action navigation and warning styles',
   breadcrumbs: 'Paired landmark, current state, focus and responsive variants',
+  'date-picker': 'Paired date names, disabled state, controlled selection and animated month changes; keyboard difference recorded',
+  'date-range-picker': 'Paired two-date selection and preview, measured hover; Svelte popup and trusted and scripted form reset',
   dialog: 'Paired modal and alert names and relationships, focus, dismissal, portal and running motion',
   empty: 'Paired heading, clipboard effect and feedback motion differences',
   field: 'Paired label association, descriptions, focus and layout; Svelte Field description is not automatically associated',

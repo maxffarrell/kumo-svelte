@@ -15,6 +15,8 @@ export default defineConfig({
       '@cloudflare/kumo/components/clipboard-text',
       '@cloudflare/kumo/components/code',
       '@cloudflare/kumo/components/dialog',
+      '@cloudflare/kumo/components/date-picker',
+      '@cloudflare/kumo/components/date-range-picker',
       '@cloudflare/kumo/components/field',
       '@cloudflare/kumo/components/flow',
       '@cloudflare/kumo/components/inline-copy-text',

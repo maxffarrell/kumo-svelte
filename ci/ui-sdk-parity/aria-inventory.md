@@ -20,8 +20,8 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | collapsible | collapsible | `hidden` | `expanded`, `hidden` | UI SDK | Paired findable opening and closing motion, live controls, and programmatic focus return |
 | combobox | combobox | `describedby`, `label`, `labelledby` | `describedby`, `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Not run |
 | command-palette | command-palette | — | `hidden`, `label` | Bits UI | Not run |
-| date-picker | date-picker | `disabled`, `hidden` | `hidden`, `label`, `pressed` | No direct import | Not run |
-| date-range-picker | date-range-picker | `label` | `hidden`, `label` | Bits UI | Not run |
+| date-picker | date-picker | `disabled`, `hidden` | `hidden`, `label`, `pressed` | No direct import | Paired date names, disabled state, controlled selection and animated month changes; keyboard difference recorded |
+| date-range-picker | date-range-picker | `label` | `hidden`, `label` | Bits UI | Paired two-date selection and preview, measured hover; Svelte popup and trusted and scripted form reset |
 | dialog | dialog | — | `expanded` | UI SDK | Paired modal and alert names and relationships, focus, dismissal, portal and running motion |
 | dropdown | dropdown-menu | — | — | Bits UI | Not run |
 | empty | empty | `label` | `label` | No direct import | Paired heading, clipboard effect and feedback motion differences |

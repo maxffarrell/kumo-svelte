@@ -16,6 +16,10 @@
   import { AriaComponent, GridComponent } from 'echarts/components';
   import { CanvasRenderer } from 'echarts/renderers';
   import { ToastRegion as SDKToastRegion, createToaster } from '@ui-sdk/svelte/toast';
+  import { Calendar as SDKCalendar } from '@ui-sdk/svelte/calendar';
+  import { CalendarDate } from '@internationalized/date';
+  import { DatePicker, type DatePickerSelection } from '#lib/components/date-picker/index.js';
+  import { DateRangePicker } from '#lib/components/date-range-picker/index.js';
   import { LayerDialog } from '#lib/components/layer-dialog/index.js';
   import { Toasty, createKumoToastManager } from '#lib/components/toasty/index.js';
   import { Chart } from '#lib/components/chart/index.js';
@@ -79,6 +83,9 @@
     { value: 'three', label: 'Longer settings' }
   ];
   const sampleCode = 'const count = 2;\nconsole.log(count);';
+  let calendarMonth = $state<Date | undefined>(new Date(2025, 7, 1));
+  let calendarDate = $state<DatePickerSelection>(new Date(2025, 7, 12));
+  let rangeDays = $state(':');
   const stockToasts = createToaster({ duration: 10000 });
   const toasts = createKumoToastManager();
   let undoCount = $state(0);
@@ -149,6 +156,21 @@
 </script>
 
 <main data-ready={ready} style="margin: 24px; width: 440px; font-family: sans-serif">
+  <section data-case="date-picker">
+    <DatePicker mode="single" bind:month={calendarMonth}
+      bind:selected={calendarDate} disabled={new Date(2025, 7, 13)} />
+    <output>{calendarDate instanceof Date ? calendarDate.getDate() : ''}</output>
+  </section>
+  <form data-case="date-range">
+    <DateRangePicker placeholder={new CalendarDate(2025, 8, 1)} startName="from" endName="to"
+      onValueChange={(next) => { rangeDays = (next.start?.day ?? '') + ':' + (next.end?.day ?? ''); }} />
+    <output>{rangeDays}</output>
+    <button type="reset">Reset date fields</button>
+  </form>
+  <section data-case="stock-calendar">
+    <SDKCalendar mode="single" defaultMonth="2025-08" defaultValue="2025-08-12" />
+    <button type="button">After SDK calendar</button>
+  </section>
   <section data-case="layer-dialog">
     <LayerDialog>
       <LayerDialog.Trigger>Open profile</LayerDialog.Trigger>

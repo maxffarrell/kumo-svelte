@@ -9,6 +9,8 @@ import { CanvasRenderer } from 'echarts/renderers';
 import { Chart } from '@cloudflare/kumo/components/chart';
 import { Toasty, createKumoToastManager } from '@cloudflare/kumo/components/toast';
 import { LayerDialog } from '@cloudflare/kumo/components/layer-dialog';
+import { DatePicker } from '@cloudflare/kumo/components/date-picker';
+import { DateRangePicker } from '@cloudflare/kumo/components/date-range-picker';
 import { Select } from '@cloudflare/kumo/components/select';
 import { Sidebar } from '@cloudflare/kumo/components/sidebar';
 import { Popover } from '@cloudflare/kumo/components/popover';
@@ -66,6 +68,24 @@ const selectRegions = {
   middle: 'Middle',
   west: 'West',
 };
+
+function DateFixture() {
+  const [month, setMonth] = useState(new Date(2025, 7, 1));
+  const [date, setDate] = useState(new Date(2025, 7, 12));
+  const [start, setStart] = useState(null);
+  const [end, setEnd] = useState(null);
+  return (<>
+    <section data-case="date-picker">
+      <DatePicker mode="single" month={month}
+        onMonthChange={setMonth} selected={date} onChange={setDate} disabled={new Date(2025, 7, 13)} />
+      <output>{date?.getDate() ?? ''}</output>
+    </section>
+    <section data-case="date-range">
+      <DateRangePicker onStartDateChange={setStart} onEndDateChange={setEnd} />
+      <output>{start?.getDate() ?? ''}:{end?.getDate() ?? ''}</output>
+    </section>
+  </>);
+}
 
 function LayerFixture() {
   return (
@@ -567,6 +587,7 @@ function Fixture() {
           </div>
         </Sidebar.Provider>
       </section>
+      <DateFixture />
       <LayerFixture />
       <ToastFixture />
       <ChartFixture />

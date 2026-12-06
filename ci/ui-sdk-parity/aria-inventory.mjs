@@ -31,7 +31,7 @@ const notes = {
   meter: 'Paired named ranges, clamping, custom value and running width motion',
   checkbox: 'Paired mixed/checked states, card layout, focus and native submission/reset',
   collapsible: 'Paired findable opening and closing motion, live controls, and programmatic focus return',
-  tooltip: 'Paired baseline; stock SDK ignores the public provider scope',
+  tooltip: 'Paired descriptions, motion and scoped timing; stock SDK differs across providers and on disable',
   radio: 'Paired controls, RTL, layout and immediate reset with native submission compatibility',
   logo: 'Svelte-only; browser-verified names, dimensions and decorative paths'
 };

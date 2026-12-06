@@ -43,6 +43,22 @@ function RadioFixture({ name, direction, orientation, appearance }) {
   );
 }
 
+function TooltipProvidersFixture() {
+  const [disabled, setDisabled] = useState(false);
+  return (
+    <section data-case="tooltip-providers" style={{ padding: '80px 40px', display: 'flex', gap: 14 }}>
+      <TooltipProvider>
+        <Tooltip delay={300} content="First provider hint" render={<button type="button" />}>First provider</Tooltip>
+        <Tooltip delay={300} content="Same provider hint" render={<button type="button" />}>Same provider</Tooltip>
+      </TooltipProvider>
+      <TooltipProvider>
+        <Tooltip delay={300} disabled={disabled} content="Other provider hint" render={<button type="button" />}>Other provider</Tooltip>
+      </TooltipProvider>
+      <button type="button" onClick={() => setDisabled(value => !value)}>Toggle other hint</button>
+    </section>
+  );
+}
+
 function Fixture() {
   const [checked, setChecked] = useState(false);
   const [reading, setReading] = useState(30);
@@ -122,6 +138,7 @@ function Fixture() {
         </TooltipProvider>
         <button type="button">After tooltip</button>
       </section>
+      <TooltipProvidersFixture />
       <section data-case="meter">
         <Meter label="Storage" min={10} max={110} value={reading} indicatorClassName="parity-meter-indicator" />
         <Meter label="Requests" value={75} customValue="750 / 1,000" aria-valuetext="750 / 1,000" />

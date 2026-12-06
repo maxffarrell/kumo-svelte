@@ -36,6 +36,8 @@
   let reading = $state(30);
   let choice = $state(false);
   let group = $state(['email']);
+  let tooltipDisabled = $state(false);
+  let sdkTooltipDisabled = $state(false);
   let formValues = $state(['checked-mixed']);
   let mixedChecked = $state(false);
   let mixedIndeterminate = $state(true);
@@ -145,6 +147,35 @@
         <SDKTooltipContent>SDK description</SDKTooltipContent>
       </SDKTooltip>
     </TooltipProvider>
+  </section>
+  <section data-case="tooltip-providers" style="padding: 80px 40px; display: flex; gap: 14px">
+    <TooltipProvider>
+      <Tooltip delay={300} content="First provider hint">First provider</Tooltip>
+      <Tooltip delay={300} content="Same provider hint">Same provider</Tooltip>
+    </TooltipProvider>
+    <TooltipProvider>
+      <Tooltip delay={300} disabled={tooltipDisabled} content="Other provider hint">Other provider</Tooltip>
+    </TooltipProvider>
+    <button type="button" onclick={() => { tooltipDisabled = !tooltipDisabled; }}>Toggle other hint</button>
+  </section>
+  <section data-case="sdk-tooltip-providers" style="padding: 80px 40px; display: flex; gap: 14px">
+    <TooltipProvider>
+      <SDKTooltip delay={300}>
+        <SDKTooltipTrigger>First provider</SDKTooltipTrigger>
+        <SDKTooltipContent class="sdk-tooltip-timing">First provider hint</SDKTooltipContent>
+      </SDKTooltip>
+      <SDKTooltip delay={300}>
+        <SDKTooltipTrigger>Same provider</SDKTooltipTrigger>
+        <SDKTooltipContent class="sdk-tooltip-timing">Same provider hint</SDKTooltipContent>
+      </SDKTooltip>
+    </TooltipProvider>
+    <TooltipProvider>
+      <SDKTooltip delay={300} disabled={sdkTooltipDisabled}>
+        <SDKTooltipTrigger>Other provider</SDKTooltipTrigger>
+        <SDKTooltipContent class="sdk-tooltip-timing">Other provider hint</SDKTooltipContent>
+      </SDKTooltip>
+    </TooltipProvider>
+    <button type="button" onclick={() => { sdkTooltipDisabled = !sdkTooltipDisabled; }}>Toggle other hint</button>
   </section>
   <section data-case="meter">
     <Meter label="Storage" min={10} max={110} value={reading} indicatorClassName="parity-meter-indicator" />

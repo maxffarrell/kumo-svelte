@@ -54,5 +54,5 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | text | text | — | — | No direct import | Paired native heading, paragraph and typography |
 | toast | toasty | `label` | `atomic`, `label`, `live`, `relevant` | Bits UI | Not run |
 | toolbar | toolbar | `hidden`, `label`, `labelledby` | `expanded`, `hidden`, `label`, `labelledby` | No direct import | Not run |
-| tooltip | tooltip | — | — | Bits UI | Paired baseline; stock SDK ignores the public provider scope |
+| tooltip | tooltip | — | — | Bits UI | Paired descriptions, motion and scoped timing; stock SDK differs across providers and on disable |
 | — | logo | — | `hidden`, `label` | No direct import | Svelte-only; browser-verified names, dimensions and decorative paths |

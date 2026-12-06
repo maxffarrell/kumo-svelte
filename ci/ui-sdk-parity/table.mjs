@@ -50,12 +50,15 @@ try {
       await expect(west).not.toBeChecked();
       await expect(west).toBeFocused();
 
-      await heading.hover();
+      await table.scrollIntoViewIfNeeded();
+      await heading.hover({ position: { x: 30, y: 12 } });
       const handle = table.getByRole('button', { name: 'Resize column', exact: true });
       await expect(handle).toBeVisible();
       await expect(handle).toHaveCSS('width', '10px');
       await expect(handle).toHaveCSS('cursor', 'col-resize');
-      await handle.click();
+      const handleRect = await handle.boundingBox();
+      assert.ok(handleRect);
+      await page.mouse.click(handleRect.x + handleRect.width / 2, handleRect.y + handleRect.height / 2);
       await expect(handle).toBeFocused();
       const resizeActions = page.locator('[data-case=table] output');
       await expect(resizeActions).toHaveText('1');

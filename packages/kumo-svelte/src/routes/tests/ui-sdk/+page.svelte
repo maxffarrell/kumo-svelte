@@ -3,6 +3,8 @@
   import { onMount } from "svelte";
   let ready = $state(false);
   onMount(() => { ready = true; });
+  import { Field } from '#lib/components/field/index.js';
+  import { Input, Textarea } from '#lib/components/input/index.js';
   import { Table } from '#lib/components/table/index.js';
   import { ClipboardText } from '#lib/components/clipboard-text/index.js';
   import { InlineCopyText } from '#lib/components/inline-copy-text/index.js';
@@ -38,6 +40,11 @@
     { value: 'two', label: 'Activity' },
     { value: 'three', label: 'Longer settings' }
   ];
+  let textTitle = $state('Initial title');
+  let textDetails = $state('Initial details');
+  let textCount = $state<number | string>(3);
+  let textValueEvents = $state(0);
+  let textInputEvents = $state(0);
   let eastSelected = $state(true);
   let westSelected = $state(false);
   let resizeActions = $state(0);
@@ -243,6 +250,25 @@
       <Table.Footer><Table.Row><Table.Cell colspan={2}>Total 3</Table.Cell></Table.Row></Table.Footer>
     </Table>
     <output>{resizeActions}</output>
+  </section>
+  <form data-case="text-controls" style:width="320px">
+    <Input id="text-title" label="Title" description="Public label" name="title"
+      bind:value={textTitle} onValueChange={() => { textValueEvents += 1; }}
+      oninput={() => { textInputEvents += 1; }} />
+    <Textarea id="text-details" label="Details" description="Visible description" rows={3} name="details"
+      bind:value={textDetails} defaultValue="Saved details"
+      onValueChange={() => { textValueEvents += 1; }} oninput={() => { textInputEvents += 1; }} />
+    <Field label="Reference" labelFor="text-reference" description="External reference" required={false}>
+      <Input id="text-reference" name="reference" value="REG-1" defaultValue="REG-1" />
+    </Field>
+    <Input aria-label="Unavailable input" disabled name="disabled" value="Never submitted" />
+    <output>{textTitle}|{textDetails}</output>
+    <button type="reset">Reset controls</button>
+  </form>
+  <section data-case="text-extensions">
+    <Input type="number" aria-label="Report count" bind:value={textCount} />
+    <output data-count>{typeof textCount}:{textCount}</output>
+    <output data-text-events>{textValueEvents}:{textInputEvents}</output>
   </section>
   <form data-case="copy" style:width="320px">
     <div data-copy="masked">

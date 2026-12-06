@@ -25,11 +25,11 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | dialog | dialog | — | — | Bits UI | Not run |
 | dropdown | dropdown-menu | — | — | Bits UI | Not run |
 | empty | empty | `label` | `label` | No direct import | Paired heading, clipboard effect and feedback motion differences |
-| field | field | `label` | — | No direct import | Not run |
+| field | field | `label` | — | No direct import | Paired label association, descriptions, focus and layout; Svelte Field description is not automatically associated |
 | flow | flow | `hidden` | `hidden` | No direct import | Not run |
 | grid | grid | — | — | No direct import | Paired responsive CSS layout with no widget semantics |
 | inline-copy-text | inline-copy-text | `hidden`, `label`, `live` | `hidden`, `label`, `live` | No direct import | Paired real clipboard writes, cancelable button activation, focus and reduced motion |
-| input | input, input-area | `label`, `labelledby` | `describedby`, `hidden`, `invalid` | No direct import | Not run |
+| input | input, input-area | `label`, `labelledby` | `describedby`, `hidden`, `invalid` | UI SDK | Paired text controls, names and descriptions, focus, trusted and scripted reset and form values |
 | input-group | input-group | `hidden`, `invalid`, `label` | `describedby`, `hidden`, `invalid`, `label` | No direct import | Not run |
 | label | label | `label` | `label` | UI SDK | Paired native association, accessible names, optional content and focus |
 | layer-card | layer-card | — | — | No direct import | Paired named region and layer geometry and styles |

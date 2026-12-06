@@ -24,6 +24,8 @@ const notes = {
   banner: 'Paired native message, action navigation and warning styles',
   breadcrumbs: 'Paired landmark, current state, focus and responsive variants',
   empty: 'Paired heading, clipboard effect and feedback motion differences',
+  field: 'Paired label association, descriptions, focus and layout; Svelte Field description is not automatically associated',
+  input: 'Paired text controls, names and descriptions, focus, trusted and scripted reset and form values',
   grid: 'Paired responsive CSS layout with no widget semantics',
   'layer-card': 'Paired named region and layer geometry and styles',
   loader: 'Paired named status and running SVG motion in both preferences',

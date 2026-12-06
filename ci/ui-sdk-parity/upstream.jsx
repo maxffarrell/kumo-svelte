@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Field } from '@cloudflare/kumo/components/field';
+import { Input, Textarea } from '@cloudflare/kumo/components/input';
 import { Table } from '@cloudflare/kumo/components/table';
 import { ClipboardText } from '@cloudflare/kumo/components/clipboard-text';
 import { InlineCopyText } from '@cloudflare/kumo/components/inline-copy-text';
@@ -32,6 +34,25 @@ const items = [
   { value: 'two', label: 'Activity' },
   { value: 'three', label: 'Longer settings' }
 ];
+
+function TextControlsFixture() {
+  const [title, setTitle] = useState('Initial title');
+  const [details, setDetails] = useState('Initial details');
+  return (
+    <form data-case="text-controls" style={{ width: 320 }}>
+      <Input id="text-title" label="Title" description="Public label" name="title"
+        value={title} onValueChange={setTitle} />
+      <Textarea id="text-details" label="Details" description="Visible description" rows={3} name="details"
+        value={details} onChange={event => setDetails(event.currentTarget.value)} />
+      <Field label="Reference" description="External reference" required={false}>
+        <Input id="text-reference" name="reference" defaultValue="REG-1" />
+      </Field>
+      <Input aria-label="Unavailable input" disabled name="disabled" defaultValue="Never submitted" />
+      <output>{title}|{details}</output>
+      <button type="reset">Reset controls</button>
+    </form>
+  );
+}
 
 function TableFixture() {
   const [east, setEast] = useState(true);
@@ -235,6 +256,7 @@ function Fixture() {
       </section>
       <TooltipProvidersFixture />
       <TableFixture />
+      <TextControlsFixture />
       <form data-case="copy" style={{ width: 320 }}>
         <div data-copy="masked">
           <ClipboardText size="base" text="Visible fixture" textToCopy="Copied fixture" masked

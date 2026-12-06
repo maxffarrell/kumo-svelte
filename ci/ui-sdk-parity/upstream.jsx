@@ -121,6 +121,7 @@ function CommandFixture() {
             <CommandPalette.Item value={item} disabled={item === 'Disabled command'}
               onClick={event => setSelection(item + ':' + (event.metaKey || event.ctrlKey))}>{item}</CommandPalette.Item>
           )}</CommandPalette.Results>
+          <CommandPalette.Empty>No results found.</CommandPalette.Empty>
         </CommandPalette.List>
       </CommandPalette.Root>
       <output>{selection}</output>

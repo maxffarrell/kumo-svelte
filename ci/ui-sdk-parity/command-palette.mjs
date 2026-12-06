@@ -48,12 +48,9 @@ try {
       await expect(page.getByRole('option', { name: 'Open settings', exact: true })).toHaveCount(0);
       const active = async () => input.evaluate(element =>
         document.getElementById(element.getAttribute('aria-activedescendant'))?.textContent.trim());
-      if (!svelte) {
-        if (await active() !== 'Open reports') await page.keyboard.press('ArrowDown');
-        await expect.poll(active).toBe('Open reports');
-      } else {
-        await expect(report).toHaveAttribute('aria-selected', 'true');
-      }
+      if (await active() !== 'Open reports') await page.keyboard.press('ArrowDown');
+      await expect.poll(active).toBe('Open reports');
+      if (svelte) await expect(report).toHaveAttribute('aria-selected', 'true');
       await page.keyboard.press('Control+Enter');
       await expect(value).toHaveText('Open reports:true');
       await expect(input).toBeFocused();
@@ -61,7 +58,7 @@ try {
       await expect.poll(() => dialog.evaluate(element => element.getAnimations().length)).toBe(0);
       const panel = await dialog.boundingBox();
       assert.equal(panel.width, 672);
-      assert.ok(Math.abs(panel.height - 94) <= 2);
+      assert.ok(Math.abs(panel.height - 94) <= 2, JSON.stringify(panel));
       const openProperties = await opening.evaluate(handle => handle.finish());
       assert.deepEqual(openProperties, svelte && reducedMotion === 'reduce' ? [] : ['opacity', 'scale']);
       const panelElement = await dialog.elementHandle();
@@ -86,6 +83,9 @@ try {
         await expect(launch).toBeFocused();
       } else assert.equal(await page.evaluate(() => document.activeElement === document.body), true);
       await opener.click();
+      await input.fill('no matching command');
+      await expect(dialog.getByText('No results found.', { exact: true })).toBeVisible();
+      await expect(dialog.getByRole('option')).toHaveCount(0);
       await input.fill('settings');
       await page.getByRole('option', { name: 'Open settings', exact: true }).click();
       await expect(value).toHaveText('Open settings:false');

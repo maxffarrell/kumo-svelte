@@ -56,16 +56,26 @@ try {
       const inactiveBackground = await list.evaluate(button => getComputedStyle(button).backgroundColor);
       assert.notEqual(activeBackground, inactiveBackground);
 
+      await expect.poll(() => nav.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0);
+      const transitions = await nav.evaluateHandle(element => {
+        const started = new Set();
+        const collect = event => {
+          if (event.propertyName === 'background-color') started.add(event.target);
+        };
+        element.addEventListener('transitionrun', collect);
+        return {
+          get count() { return started.size; },
+          stop() { element.removeEventListener('transitionrun', collect); },
+        };
+      });
       await list.click();
       await expect(value).toHaveText('list');
       await expect(list).toBeFocused();
-      const motion = await nav.locator(selector).evaluateAll(buttons => buttons.map(button => ({
-        duration: getComputedStyle(button).transitionDuration,
-        running: button.getAnimations().map(animation => animation.transitionProperty).sort(),
-      })));
-      assert.equal(motion[0].duration, svelte ? '0.15s' : '0.1s');
-      assert.equal(motion[1].duration, svelte ? '0.15s' : '0.1s');
-      assert.ok(motion.every(option => option.running.includes('background-color')));
+      await expect.poll(() => transitions.evaluate(handle => handle.count)).toBe(2);
+      await transitions.evaluate(handle => handle.stop());
+      const motion = await nav.locator(selector).evaluateAll(buttons =>
+        buttons.map(button => getComputedStyle(button).transitionDuration));
+      assert.deepEqual(motion, svelte ? ['0.15s', '0.15s'] : ['0.1s', '0.1s']);
       if (!svelte) reference.set(reducedMotion, geometry);
       else assert.deepEqual(geometry, reference.get(reducedMotion));
       await expect(fixture.getByRole('button', { pressed: true })).toHaveCount(0);

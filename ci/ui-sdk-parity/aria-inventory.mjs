@@ -19,6 +19,9 @@ const packages = (source) => {
 const notes = {
   'code': 'Paired code text, hidden line numbers, styling, highlight and clipboard action',
   'table-of-contents': 'Paired native lists, named links, current state, focus and navigation',
+  autocomplete: 'Paired field association, live listbox and option IDs, filtering, keyboard and pointer selection, and Escape',
+  combobox: 'Paired field association, live listbox options, filter, portaled pointer selection, and committed value on Escape',
+  'command-palette': 'Paired disabled and selected results, keyboard shortcut, pointer, dialog focus and transitions, and custom portal',
   badge: 'Paired native text, decorative dot, layout and styles',
   'cloudflare-logo': 'Paired native images, accessible link, popup navigation and layout',
   button: 'Paired action, disabled and busy states, native submission and outline motion',

@@ -65,8 +65,8 @@ describe('CommandPalette', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
       await user.click(trigger);
-      // Dialog content covered by VRT; Bits locks body interaction when open.
-      expect(document.body.style.pointerEvents).toBe('none');
+      const dialog = await screen.findByRole('dialog');
+      expect(dialog).toContainElement(screen.getByPlaceholderText('Search commands...'));
     });
 
     it('filters items when typing', async () => {

@@ -12,6 +12,9 @@ import { LayerDialog } from '@cloudflare/kumo/components/layer-dialog';
 import { DatePicker } from '@cloudflare/kumo/components/date-picker';
 import { DateRangePicker } from '@cloudflare/kumo/components/date-range-picker';
 import { DropdownMenu } from '@cloudflare/kumo/components/dropdown';
+import { Autocomplete } from '@cloudflare/kumo/components/autocomplete';
+import { Combobox } from '@cloudflare/kumo/components/combobox';
+import { CommandPalette } from '@cloudflare/kumo/components/command-palette';
 import { Select } from '@cloudflare/kumo/components/select';
 import { Sidebar } from '@cloudflare/kumo/components/sidebar';
 import { Popover } from '@cloudflare/kumo/components/popover';
@@ -69,6 +72,61 @@ const selectRegions = {
   middle: 'Middle',
   west: 'West',
 };
+
+const fruitOptions = ['Apple', 'Apricot', 'Banana', 'Blueberry'];
+
+function QueryFixture() {
+  const [suggestion, setSuggestion] = useState('');
+  const [choice, setChoice] = useState(null);
+  return (<>
+    <section data-case="autocomplete" style={{ width: 320 }}>
+      <Autocomplete label="Project search" description="Search terms" items={fruitOptions}
+        value={suggestion} onValueChange={setSuggestion}>
+        <Autocomplete.InputGroup placeholder="Type a project" />
+        <Autocomplete.Content>
+          <Autocomplete.List>{item => <Autocomplete.Item value={item}>{item}</Autocomplete.Item>}</Autocomplete.List>
+        </Autocomplete.Content>
+      </Autocomplete>
+      <output>{suggestion}</output>
+    </section>
+    <section data-case="combobox" style={{ width: 320 }}>
+      <Combobox label="Team selection" description="Choose a team" items={fruitOptions} value={choice} onValueChange={setChoice}>
+        <Combobox.TriggerInput placeholder="Find a team" />
+        <Combobox.Content>
+          <Combobox.List>{item => <Combobox.Item value={item}>{item}</Combobox.Item>}</Combobox.List>
+          <Combobox.Empty>No matching teams</Combobox.Empty>
+        </Combobox.Content>
+      </Combobox>
+      <output>{choice ?? ''}</output>
+    </section>
+  </>);
+}
+
+const commandOptions = ['Open settings', 'Open reports', 'Disabled command'];
+
+function CommandFixture() {
+  const [open, setOpen] = useState(false);
+  const [selection, setSelection] = useState('');
+  const [query, setQuery] = useState('');
+  return (
+    <section data-case="command-palette">
+      <button type="button" onClick={() => setOpen(true)}>Open project commands</button>
+      <CommandPalette.Root open={open} onOpenChange={setOpen} items={commandOptions} value={query} onValueChange={setQuery}
+        filter={(item, text) => item.toLowerCase().includes(text.toLowerCase())}
+        getSelectableItems={items => items.filter(item => item.toLowerCase().includes(query.toLowerCase()))}
+        onSelect={(item, details) => setSelection(item + ':' + details.newTab)}>
+        <CommandPalette.Input placeholder="Search project commands" />
+        <CommandPalette.List>
+          <CommandPalette.Results>{item => (
+            <CommandPalette.Item value={item} disabled={item === 'Disabled command'}
+              onClick={event => setSelection(item + ':' + (event.metaKey || event.ctrlKey))}>{item}</CommandPalette.Item>
+          )}</CommandPalette.Results>
+        </CommandPalette.List>
+      </CommandPalette.Root>
+      <output>{selection}</output>
+    </section>
+  );
+}
 
 function DropdownFixture() {
   const [bookmarks, setBookmarks] = useState(false);
@@ -615,6 +673,8 @@ function Fixture() {
           </div>
         </Sidebar.Provider>
       </section>
+      <QueryFixture />
+      <CommandFixture />
       <DropdownFixture />
       <DateFixture />
       <LayerFixture />

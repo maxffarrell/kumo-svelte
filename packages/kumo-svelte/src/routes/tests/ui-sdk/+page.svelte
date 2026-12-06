@@ -16,6 +16,9 @@
   import { AriaComponent, GridComponent } from 'echarts/components';
   import { CanvasRenderer } from 'echarts/renderers';
   import { ToastRegion as SDKToastRegion, createToaster } from '@ui-sdk/svelte/toast';
+  import { Autocomplete } from '#lib/components/autocomplete/index.js';
+  import { Combobox } from '#lib/components/combobox/index.js';
+  import { CommandPalette } from '#lib/components/command-palette/index.js';
   import { DropdownMenu } from '#lib/components/dropdown-menu/index.js';
   import { Calendar as SDKCalendar } from '@ui-sdk/svelte/calendar';
   import { CalendarDate } from '@internationalized/date';
@@ -86,6 +89,15 @@
     { value: 'three', label: 'Longer settings' }
   ];
   const sampleCode = 'const count = 2;\nconsole.log(count);';
+  const fruitOptions = ['Apple', 'Apricot', 'Banana', 'Blueberry'];
+  let typedSuggestion = $state('');
+  let teamChoice = $state<unknown>(null);
+  let projectCommandsOpen = $state(false);
+  let projectCommandSelection = $state('');
+  let customPaletteBackdrop = $state(0);
+  const projectCommands = [
+    { label: 'Open settings' }, { label: 'Open reports' }, { label: 'Disabled command', disabled: true },
+  ];
   let dropdownBookmarks = $state(false);
   let dropdownAction = $state('');
   let calendarMonth = $state<Date | undefined>(new Date(2025, 7, 1));
@@ -161,6 +173,51 @@
 </script>
 
 <main data-ready={ready} style="margin: 24px; width: 440px; font-family: sans-serif">
+  <section data-case="autocomplete" style="width: 320px">
+    <Autocomplete label="Project search" description="Search terms" items={fruitOptions}
+      value={typedSuggestion} onValueChange={(value) => { typedSuggestion = String(value ?? ''); }}>
+      <Autocomplete.InputGroup placeholder="Type a project" />
+      <Autocomplete.Content>
+        <Autocomplete.List>
+          {#snippet children(item)}<Autocomplete.Item value={item}>{item}</Autocomplete.Item>{/snippet}
+        </Autocomplete.List>
+      </Autocomplete.Content>
+    </Autocomplete>
+    <output>{typedSuggestion}</output>
+  </section>
+  <section data-case="combobox" style="width: 320px">
+    <Combobox label="Team selection" description="Choose a team" items={fruitOptions} bind:value={teamChoice}>
+      <Combobox.TriggerInput placeholder="Find a team" />
+      <Combobox.Content>
+        <Combobox.List>
+          {#snippet children(item)}<Combobox.Item value={item}>{item}</Combobox.Item>{/snippet}
+        </Combobox.List>
+        <Combobox.Empty>No matching teams</Combobox.Empty>
+      </Combobox.Content>
+    </Combobox>
+    <output>{String(teamChoice ?? '')}</output>
+  </section>
+  <section data-case="command-palette">
+    <button type="button" onclick={() => { projectCommandsOpen = true; }}>Open project commands</button>
+    <CommandPalette bind:open={projectCommandsOpen} commands={projectCommands}
+      placeholder="Search project commands"
+      onSelect={(command, details) => { projectCommandSelection = command.label + ':' + details.newTab; }} />
+    <output>{projectCommandSelection}</output>
+  </section>
+  <section data-case="palette-dialog">
+    <div id="palette-target"></div>
+    <CommandPalette.Dialog
+      aria-label="Custom project dialog"
+      container="#palette-target"
+      onBackdropClick={() => { customPaletteBackdrop++; }}
+    >
+      {#snippet trigger(props)}
+        <button type="button" {...props}>Open custom commands</button>
+      {/snippet}
+      <input aria-label="Custom search" />
+    </CommandPalette.Dialog>
+    <output>{customPaletteBackdrop}</output>
+  </section>
   <section data-case="stock-dropdown">
     <SDKMenu>
       <SDKMenuTrigger>SDK record actions</SDKMenuTrigger>

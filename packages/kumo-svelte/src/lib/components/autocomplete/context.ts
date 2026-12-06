@@ -23,9 +23,14 @@ export type AutocompleteContext = {
   set value(value: AutocompleteValue);
   get open(): boolean;
   set open(value: boolean);
+  get popupElement(): HTMLElement | null;
+  set popupElement(value: HTMLElement | null);
   get hasTypedSinceFocus(): boolean;
   get size(): AutocompleteSize;
   get invalid(): boolean;
+  get fieldInputId(): string;
+  get fieldLabelId(): string | undefined;
+  get fieldDescriptionId(): string | undefined;
   markInputTyped(): void;
   resetInputInteraction(): void;
   isSelected(item: NormalizedAutocompleteItem): boolean;

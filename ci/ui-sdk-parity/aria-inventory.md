@@ -6,7 +6,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 
 | Upstream family | Svelte family | Explicit upstream attributes | Explicit Svelte attributes | Direct primitive | Runtime |
 | --- | --- | --- | --- | --- | --- |
-| autocomplete | autocomplete | — | `hidden`, `invalid` | Bits UI | Not run |
+| autocomplete | autocomplete | — | `describedby`, `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Paired field association, live listbox and option IDs, filtering, keyboard and pointer selection, and Escape |
 | badge | badge | `hidden` | `hidden` | No direct import | Paired native text, decorative dot, layout and styles |
 | banner | banner | `label` | — | No direct import | Paired native message, action navigation and warning styles |
 | breadcrumbs | breadcrumbs | `current`, `hidden`, `label` | `current`, `hidden`, `label` | No direct import | Paired landmark, current state, focus and responsive variants |
@@ -18,8 +18,8 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | cloudflare-logo | cloudflare-logo | `label` | `label` | No direct import | Paired native images, accessible link, popup navigation and layout |
 | code | code, code-highlighted | — | `hidden`, `label` | No direct import | Paired code text, hidden line numbers, styling, highlight and clipboard action |
 | collapsible | collapsible | `hidden` | `expanded`, `hidden` | UI SDK | Paired findable opening and closing motion, live controls, and programmatic focus return |
-| combobox | combobox | `describedby`, `label`, `labelledby` | `describedby`, `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Not run |
-| command-palette | command-palette | — | `hidden`, `label` | Bits UI | Not run |
+| combobox | combobox | `describedby`, `label`, `labelledby` | `describedby`, `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Paired field association, live listbox options, filter, portaled pointer selection, and committed value on Escape |
+| command-palette | command-palette | — | `expanded`, `hidden`, `label` | Mixed | Paired disabled and selected results, keyboard shortcut, pointer, dialog focus and transitions, and custom portal |
 | date-picker | date-picker | `disabled`, `hidden` | `hidden`, `label`, `pressed` | No direct import | Paired date names, disabled state, controlled selection and animated month changes; keyboard difference recorded |
 | date-range-picker | date-range-picker | `label` | `hidden`, `label` | Bits UI | Paired two-date selection and preview, measured hover; Svelte popup and trusted and scripted form reset |
 | dialog | dialog | — | `expanded` | UI SDK | Paired modal and alert names and relationships, focus, dismissal, portal and running motion |

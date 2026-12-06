@@ -22,6 +22,8 @@
   import { CommandPalette } from '#lib/components/command-palette/index.js';
   import { DropdownMenu } from '#lib/components/dropdown-menu/index.js';
   import { Calendar as SDKCalendar } from '@ui-sdk/svelte/calendar';
+  import { DateInput as SDKDateInput } from '@ui-sdk/svelte/date-input';
+  import { DatePicker as SDKDatePicker, DatePickerInput as SDKDatePickerInput } from '@ui-sdk/svelte/date-picker';
   import { CalendarDate } from '@internationalized/date';
   import { DatePicker, type DatePickerSelection } from '#lib/components/date-picker/index.js';
   import { DateRangePicker } from '#lib/components/date-range-picker/index.js';
@@ -103,6 +105,10 @@
   let dropdownAction = $state('');
   let calendarMonth = $state<Date | undefined>(new Date(2025, 7, 1));
   let calendarChanges = $state(0);
+  let multipleDates = $state<DatePickerSelection>();
+  let limitedRange = $state<DatePickerSelection>();
+  let stockStart = $state<string | null>('2025-08-12');
+  let stockEnd = $state<string | null>('2025-08-14');
   let calendarDate = $state<DatePickerSelection>(new Date(2025, 7, 12));
   let rangeDays = $state(':');
   const stockToasts = createToaster({ duration: 10000 });
@@ -270,6 +276,19 @@
       calendarDate = new Date(2025, 7, 12);
     }}>Restore August selection</button>
   </section>
+  <section data-case="date-picker-multiple">
+    <DatePicker mode="multiple" month={new Date(2026, 1, 1)} numberOfMonths={2}
+      fixedWeeks={false} hidden={new Date(2026, 1, 28)}
+      bind:selected={multipleDates} required max={2} />
+    <output>{Array.isArray(multipleDates) ? multipleDates.map(date => date.getDate()).join(':') : ''}</output>
+  </section>
+  <section data-case="date-picker-limited-range">
+    <DatePicker mode="range" month={new Date(2025, 7, 1)} bind:selected={limitedRange}
+      disabled={new Date(2025, 7, 13)} excludeDisabled min={2} max={4} />
+    <output>{limitedRange && !(limitedRange instanceof Date) && !Array.isArray(limitedRange)
+      ? (limitedRange.from?.getDate() ?? '') + ':' + (limitedRange.to?.getDate() ?? '')
+      : ''}</output>
+  </section>
   <form data-case="date-range">
     <DateRangePicker placeholder={new CalendarDate(2025, 8, 1)} startName="from" endName="to"
       onValueChange={(next) => { rangeDays = (next.start?.day ?? '') + ':' + (next.end?.day ?? ''); }} />
@@ -280,6 +299,18 @@
     <SDKCalendar mode="single" defaultMonth="2025-08" defaultValue="2025-08-12" />
     <button type="button">After SDK calendar</button>
   </section>
+  <section data-case="stock-range-picker">
+    <SDKDatePicker mode="range">
+      <SDKDatePickerInput aria-label="Stock start date" />
+      <SDKDatePickerInput end aria-label="Stock end date" />
+    </SDKDatePicker>
+  </section>
+  <form data-case="stock-range-segments">
+    <SDKDateInput name="from" bind:value={stockStart} locale="en-US" />
+    <SDKDateInput name="to" bind:value={stockEnd} locale="en-US" />
+    <output>{stockStart}:{stockEnd}</output>
+    <button type="reset">Reset stock dates</button>
+  </form>
   <section data-case="layer-dialog">
     <LayerDialog>
       <LayerDialog.Trigger>Open long profile</LayerDialog.Trigger>

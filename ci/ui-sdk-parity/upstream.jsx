@@ -159,6 +159,8 @@ function DropdownFixture() {
 function DateFixture() {
   const [month, setMonth] = useState(new Date(2025, 7, 1));
   const [date, setDate] = useState(new Date(2025, 7, 12));
+  const [multipleDates, setMultipleDates] = useState([]);
+  const [limitedRange, setLimitedRange] = useState(undefined);
   const [start, setStart] = useState(null);
   const [end, setEnd] = useState(null);
   return (<>
@@ -166,6 +168,17 @@ function DateFixture() {
       <DatePicker mode="single" month={month}
         onMonthChange={setMonth} selected={date} onChange={setDate} disabled={new Date(2025, 7, 13)} />
       <output>{date?.getDate() ?? ''}</output>
+    </section>
+    <section data-case="date-picker-multiple">
+      <DatePicker mode="multiple" month={new Date(2026, 1, 1)} numberOfMonths={2}
+        fixedWeeks={false} hidden={new Date(2026, 1, 28)}
+        selected={multipleDates} onChange={setMultipleDates} required max={2} />
+      <output>{multipleDates.map(date => date.getDate()).join(':')}</output>
+    </section>
+    <section data-case="date-picker-limited-range">
+      <DatePicker mode="range" month={new Date(2025, 7, 1)} selected={limitedRange}
+        onChange={setLimitedRange} disabled={new Date(2025, 7, 13)} excludeDisabled min={2} max={4} />
+      <output>{limitedRange?.from?.getDate() ?? ''}:{limitedRange?.to?.getDate() ?? ''}</output>
     </section>
     <section data-case="date-range">
       <DateRangePicker onStartDateChange={setStart} onEndDateChange={setEnd} />

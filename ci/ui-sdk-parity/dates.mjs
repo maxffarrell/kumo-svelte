@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium, expect } from '@playwright/test';
+import { clickReset } from './reset-button.mjs';
 
 const browser = await chromium.launch();
 try {
@@ -134,35 +135,33 @@ try {
         const selectedNames = await trigger.ariaSnapshot();
         assert.deepEqual(await trigger.getByRole('spinbutton').allTextContents(), ['08', '12', '2025', '08', '14', '2025']);
 
-        for (const cancel of [true, false]) {
-          const observation = await range.evaluateHandle((form, cancelReset) => {
-            const read = () => ({
-              values: Array.from(new FormData(form).entries()),
-              focus: document.activeElement?.textContent.trim(),
-              selection: form.querySelector('output').textContent,
-            });
-            return {
-              done: new Promise(resolve => form.addEventListener('reset', event => {
-                if (cancelReset) event.preventDefault();
-                const immediate = read();
-                requestAnimationFrame(() => resolve({
-                  canceled: event.defaultPrevented,
-                  trusted: event.isTrusted,
-                  immediate,
-                  next: read(),
-                }));
-              }, { once: true })),
-            };
-          }, cancel);
-          await range.getByRole('button', { name: 'Reset date fields' }).click();
-          const observed = await observation.evaluate(result => Promise.race([
-            result.done,
-            new Promise((_, reject) => setTimeout(() => reject(new Error('No reset event observed')), 3000)),
-          ]));
-          assert.equal(observed.trusted, true);
-          assert.equal(observed.canceled, cancel);
-          assert.deepEqual(observed.immediate, { values, focus: 'Reset date fields', selection: '12:14' });
-          assert.deepEqual(observed.next, observed.immediate);
+        const segments = trigger.getByRole('spinbutton');
+        const startDay = trigger.getByRole('spinbutton', { name: 'day,', exact: true }).first();
+        const startYear = trigger.getByRole('spinbutton', { name: 'year,', exact: true }).first();
+        await startDay.focus();
+        await startDay.press('ArrowDown');
+        await expect(startDay).toHaveAttribute('aria-valuenow', '11');
+        await expect(rangeValue).toHaveText('11:14');
+        assert.deepEqual(await range.evaluate(form => [...new FormData(form)]),
+          [['from', '2025-08-11'], ['to', '2025-08-14']]);
+        await startDay.press('ArrowRight');
+        await expect(startYear).toBeFocused();
+        await startYear.press('ArrowLeft');
+        await expect(startDay).toBeFocused();
+        await startDay.press('ArrowUp');
+        await expect(rangeValue).toHaveText('12:14');
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        assert.equal(await trigger.ariaSnapshot(), selectedNames);
+
+        for (const cancel of [false, true]) {
+          await clickReset(range, {
+            cancel,
+            buttonName: 'Reset date fields',
+            attribute: 'aria-valuenow',
+            controls: ['8', '12', '2025', '8', '14', '2025'].map((value, index) => [segments.nth(index), value]),
+            value: '12:14',
+            data: values,
+          });
           assert.equal(await trigger.ariaSnapshot(), selectedNames);
         }
 
@@ -173,6 +172,71 @@ try {
           return [immediate, Array.from(new FormData(form).entries())];
         });
         assert.deepEqual(scripted, [values, values]);
+        const multi = page.locator('[data-case=date-picker-multiple]');
+        await expect(multi.locator('[data-slot=calendar]')).toBeVisible();
+        const tables = multi.getByRole('table');
+        await expect(tables).toHaveCount(2);
+        await expect(tables.nth(0).locator('tbody tr')).toHaveCount(5);
+        await expect(tables.nth(1).locator('tbody tr')).toHaveCount(5);
+        await expect(multi.getByRole('button', { name: 'Saturday, February 28, 2026', exact: true })).toHaveCount(0);
+        const march = tables.nth(1).getByRole('button', { name: 'Sunday, March 1, 2026', exact: true });
+        const february = tables.nth(0).getByRole('button', { name: 'Thursday, February 12, 2026', exact: true });
+        await march.click();
+        await march.click();
+        await expect(march).toHaveAttribute('aria-pressed', 'true');
+        await february.click();
+        const multiBox = await march.boundingBox();
+        assert.deepEqual([multiBox.width, multiBox.height], [32, 32]);
+        await expect(march).toHaveCSS('border-radius', '6px');
+        await expect(multi.locator('output')).toHaveText('1:12');
+        await multi.getByRole('button', { name: 'Friday, February 13, 2026', exact: true }).click();
+        await expect(multi.locator('output')).toHaveText('1:12');
+        await march.click();
+        await expect(multi.locator('output')).toHaveText('12');
+        await expect(february).toHaveAttribute('aria-pressed', 'true');
+
+        const limited = page.locator('[data-case=date-picker-limited-range]');
+        await expect(limited.locator('[data-slot=calendar]')).toBeVisible();
+        const choose = day => limited.getByRole('button', { name: new RegExp('August ' + day + ',') });
+        const limitedValue = limited.locator('output');
+        await choose(12).click();
+        await choose(14).click();
+        await expect(limitedValue).toHaveText('12:');
+        await choose(9).click();
+        await choose(10).click();
+        await expect(limitedValue).toHaveText('9:');
+        await choose(18).click();
+        await expect(limitedValue).toHaveText('9:');
+        await choose(11).click();
+        await expect(limitedValue).toHaveText('9:11');
+        await expect(choose(9)).toHaveAttribute('aria-pressed', 'true');
+        await expect(choose(10)).toHaveAttribute('aria-pressed', 'false');
+        await expect(choose(11)).toHaveAttribute('aria-pressed', 'true');
+        await expect(limited.locator('td[data-range-middle]')).toHaveCount(1);
+
+        const stockRange = page.locator('[data-case=stock-range-picker]');
+        await expect(stockRange.getByRole('textbox', { name: 'Stock start date', exact: true })).toBeVisible();
+        await expect(stockRange.getByRole('textbox', { name: 'Stock end date', exact: true })).toBeVisible();
+        await expect(stockRange.getByRole('spinbutton')).toHaveCount(0);
+        const stockSegments = page.locator('[data-case=stock-range-segments]');
+        await expect(stockSegments.getByRole('spinbutton')).toHaveCount(6);
+        const sdkDay = stockSegments.getByRole('spinbutton', { name: 'day', exact: true }).first();
+        await expect(sdkDay).toHaveJSProperty('tagName', 'INPUT');
+        await sdkDay.focus();
+        await sdkDay.press('ArrowDown');
+        await expect(stockSegments.locator('output')).toHaveText('2025-08-11:2025-08-14');
+        const sdkSegments = stockSegments.getByRole('spinbutton');
+        for (const cancel of [false, true]) {
+          await clickReset(stockSegments, {
+            cancel,
+            buttonName: 'Reset stock dates',
+            attribute: 'aria-valuenow',
+            controls: ['8', '11', '2025', '8', '14', '2025'].map((value, index) => [sdkSegments.nth(index), value]),
+            value: '2025-08-11:2025-08-14',
+            data: [['from', '2025-08-11'], ['to', '2025-08-14']],
+          });
+        }
+
         const stock = page.locator('[data-case=stock-calendar]');
         const sdkSelected = stock.getByRole('gridcell', { name: /August 12/ });
         const sdkNext = stock.getByRole('gridcell', { name: /August 13/ });
@@ -182,6 +246,31 @@ try {
         await page.keyboard.press('Tab');
         await expect(stock.getByRole('button', { name: 'After SDK calendar' })).toBeFocused();
       } else {
+        const multi = page.locator('[data-case=date-picker-multiple]');
+        const february = multi.getByRole('grid', { name: 'February 2026', exact: true });
+        const march = multi.getByRole('grid', { name: 'March 2026', exact: true });
+        await expect(february.locator('tbody tr')).toHaveCount(4);
+        await expect(march.locator('tbody tr')).toHaveCount(5);
+        await expect(february.getByRole('button', { name: /February 28th/ })).toHaveCount(0);
+        const marchFirst = march.getByRole('button', { name: /March 1st/ });
+        const multiBox = await marchFirst.boundingBox();
+        assert.deepEqual([multiBox.width, multiBox.height], [32, 32]);
+        await expect(marchFirst).toHaveCSS('border-radius', '6px');
+        await marchFirst.click();
+        await marchFirst.click();
+        await expect(multi.locator('output')).toHaveText('1');
+        await february.getByRole('button', { name: /February 12th/ }).click();
+        await expect(multi.locator('output')).toHaveText('1:12');
+        await february.getByRole('button', { name: /February 13th/ }).click();
+        await expect(multi.locator('output')).toHaveText('13');
+
+        const limited = page.locator('[data-case=date-picker-limited-range]');
+        await limited.getByRole('button', { name: /August 12th/ }).click();
+        await limited.getByRole('button', { name: /August 14th/ }).click();
+        await expect(limited.locator('output')).toHaveText('14:');
+        await limited.getByRole('button', { name: /August 16th/ }).click();
+        await expect(limited.locator('output')).toHaveText('14:16');
+
         const start = range.getByRole('button', { name: 'Tuesday, August 12, 2025', exact: true });
         const end = range.getByRole('button', { name: /^Thursday, August 14, 2025/ });
         const rect = await start.boundingBox();

@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
 
-export async function clickReset(form, { cancel, controls, value, data, attribute = 'aria-checked' }) {
-  const button = form.getByRole('button', { name: 'Reset controls', exact: true });
+export async function clickReset(form, {
+  cancel, controls, value, data, attribute = 'aria-checked', buttonName = 'Reset controls',
+}) {
+  const button = form.getByRole('button', { name: buttonName, exact: true });
   const elements = await Promise.all(controls.map(([locator]) => locator.elementHandle()));
   await form.evaluate((el, { cancel, elements, attribute }) => {
     // This unsubmitted native input proves whether the browser's reset default ran.

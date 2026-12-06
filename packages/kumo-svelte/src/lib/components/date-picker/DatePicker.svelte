@@ -109,9 +109,10 @@
     !disableNavigation && (!navigationEnd || compareMonths(addMonths(displayMonth, numberOfMonths), navigationEnd) <= 0)
   );
   const calendar = createCalendarController();
+  // The SDK calendar uses four-digit Gregorian dates. Keep the native grid outside its range.
   const sdkCalendar = $derived(
-    mode === 'single' && numberOfMonths === 1 && fixedWeeks &&
-      displayMonth.getFullYear() > 100 && displayMonth.getFullYear() < 9999
+    visibleMonths.length > 0 && displayMonth.getFullYear() > 100 &&
+      (visibleMonths.at(-1)?.getFullYear() ?? 9999) < 9999
   );
   const sdkMonth = $derived(toISODate(displayMonth).slice(0, 7));
   const sdkValue = $derived(selected instanceof Date ? toISODate(selected) : null);
@@ -268,11 +269,16 @@
     return Array.from({ length: Math.max(1, endYear - startYear + 1) }, (_, index) => startYear + index);
   }
 
+  // Kumo reserves a fifth week even when the month fits in four rows.
+  function getWeekCount(monthDate: Date) {
+    return fixedWeeks ? 6 : Math.max(5, Math.ceil((monthDate.getDay() + daysInMonth(monthDate)) / 7));
+  }
+
   function getWeeks(monthDate: Date) {
     const firstOfMonth = startOfMonth(monthDate);
     const firstGridDay = addDays(firstOfMonth, -firstOfMonth.getDay());
     const weeks = [];
-    const weekCount = fixedWeeks ? 6 : Math.max(5, Math.ceil((firstOfMonth.getDay() + daysInMonth(firstOfMonth)) / 7));
+    const weekCount = getWeekCount(firstOfMonth);
 
     for (let weekIndex = 0; weekIndex < weekCount; weekIndex += 1) {
       weeks.push(Array.from({ length: 7 }, (_, dayIndex) => addDays(firstGridDay, weekIndex * 7 + dayIndex)));
@@ -418,9 +424,11 @@
 
         <div class="rdp-month_grid_wrapper overflow-hidden">
           {#if sdkCalendar}
-            <CalendarGrid>
+            <CalendarGrid offset={index}>
               {#snippet render({ state })}
-                {@render monthGrid(visibleMonth, state.weeks.map(week => week.map(cell => fromISODate(cell.date))))}
+                {@render monthGrid(visibleMonth, state.weeks
+                  .slice(0, getWeekCount(visibleMonth))
+                  .map(week => week.map(cell => fromISODate(cell.date))))}
               {/snippet}
             </CalendarGrid>
           {:else}
@@ -527,6 +535,8 @@
 {#if sdkCalendar}
   <Calendar
     controller={calendar}
+    {mode}
+    months={visibleMonths.length}
     bind:value={() => sdkValue, () => {}}
     bind:month={() => sdkMonth, () => {}}
     {locale}

@@ -5,7 +5,7 @@ import { Code, CodeBlock } from '@cloudflare/kumo/components/code';
 import { CodeHighlighted, ShikiProvider } from '@cloudflare/kumo/code';
 import { Pagination } from '@cloudflare/kumo/components/pagination';
 import { Field } from '@cloudflare/kumo/components/field';
-import { Input, Textarea } from '@cloudflare/kumo/components/input';
+import { Input, InputGroup, Textarea } from '@cloudflare/kumo/components/input';
 import { Table } from '@cloudflare/kumo/components/table';
 import { ClipboardText } from '@cloudflare/kumo/components/clipboard-text';
 import { InlineCopyText } from '@cloudflare/kumo/components/inline-copy-text';
@@ -80,6 +80,25 @@ function PaginationFixture() {
         labels={{ navigation: 'More results' }} />
       <output>{page}:{unknownPage}</output>
     </section>
+  );
+}
+
+function InputGroupFixture() {
+  const [path, setPath] = useState('www');
+  const [actions, setActions] = useState(0);
+  return (
+    <form data-case="input-group" style={{ width: 360 }}>
+      <InputGroup label="Hostname" description="Choose a subdomain">
+        <InputGroup.Input name="path" value={path} onValueChange={setPath} />
+        <InputGroup.Suffix>.example.test</InputGroup.Suffix>
+      </InputGroup>
+      <InputGroup aria-label="Actions">
+        <InputGroup.Input aria-label="Query" name="query" disabled defaultValue="locked" />
+        <InputGroup.Button aria-label="Refresh query" onClick={() => setActions(count => count + 1)}>Refresh</InputGroup.Button>
+      </InputGroup>
+      <output>{path}:{actions}</output>
+      <button type="reset">Reset controls</button>
+    </form>
   );
 }
 
@@ -305,6 +324,7 @@ function Fixture() {
       <TooltipProvidersFixture />
       <TableFixture />
       <TextControlsFixture />
+      <InputGroupFixture />
       <PaginationFixture />
       <ContentFixture />
       <form data-case="copy" style={{ width: 320 }}>

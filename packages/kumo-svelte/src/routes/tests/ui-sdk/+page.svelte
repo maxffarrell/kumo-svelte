@@ -9,6 +9,7 @@
   import { Code, CodeBlock, CodeHighlighted } from '#lib/components/code/index.js';
   import { Pagination } from '#lib/components/pagination/index.js';
   import { Field } from '#lib/components/field/index.js';
+  import { InputGroup } from '#lib/components/input-group/index.js';
   import { Input, Textarea } from '#lib/components/input/index.js';
   import { Table } from '#lib/components/table/index.js';
   import { ClipboardText } from '#lib/components/clipboard-text/index.js';
@@ -50,6 +51,8 @@
   let stockPage = $state(1);
   let resultPage = $state(1);
   let unknownPage = $state(1);
+  let hostPath = $state('www');
+  let queryActions = $state(0);
   let textTitle = $state('Initial title');
   let textDetails = $state('Initial details');
   let textCount = $state<number | string>(3);
@@ -313,6 +316,18 @@
       <CodeHighlighted code={sampleCode} lang="typescript" showLineNumbers showCopyButton highlightLines={[2]} />
     </section>
   </section>
+  <form data-case="input-group" style:width="360px">
+    <InputGroup label="Hostname" description="Choose a subdomain">
+      <InputGroup.Input name="path" bind:value={hostPath} />
+      <InputGroup.Suffix>.example.test</InputGroup.Suffix>
+    </InputGroup>
+    <InputGroup aria-label="Actions" focusMode="individual">
+      <InputGroup.Input aria-label="Query" name="query" disabled value="locked" />
+      <InputGroup.Button aria-label="Refresh query" onclick={() => { queryActions += 1; }}>Refresh</InputGroup.Button>
+    </InputGroup>
+    <output>{hostPath}:{queryActions}</output>
+    <button type="reset">Reset controls</button>
+  </form>
   <form data-case="copy" style:width="320px">
     <div data-copy="masked">
       <ClipboardText size="base" text="Visible fixture" textToCopy="Copied fixture" masked

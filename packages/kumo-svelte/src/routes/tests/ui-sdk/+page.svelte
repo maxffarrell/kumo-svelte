@@ -272,6 +272,16 @@
   </section>
   <section data-case="layer-dialog">
     <LayerDialog>
+      <LayerDialog.Trigger>Open long profile</LayerDialog.Trigger>
+      <LayerDialog.Content>
+        <LayerDialog.Title>Long profile</LayerDialog.Title>
+        <LayerDialog.Description>Scroll for more profile fields.</LayerDialog.Description>
+        <LayerDialog.Body>
+          <div data-case="long-profile-content" style="min-height:1100px">Profile history</div>
+        </LayerDialog.Body>
+      </LayerDialog.Content>
+    </LayerDialog>
+    <LayerDialog>
       <LayerDialog.Trigger>Open profile</LayerDialog.Trigger>
       <LayerDialog.Content size="base" closeLabel="Close profile">
         <LayerDialog.Title>Edit profile</LayerDialog.Title>

@@ -222,7 +222,7 @@ React exposes a notification region and a named dialog with a heading and access
 
 `node ci/ui-sdk-parity/layer-dialog.mjs` verifies named dialogs and a nested alert, resolved descriptions, initial focus, explicit cancel, focus restored to the nested trigger, retained input data, and both keyboard and pointer dismissal. At 1100px both panels are centered and 576px wide. At 390px both are full-width bottom sheets. Svelte’s sampled panel is 3px shorter than React’s at both widths. Live opening and closing animate movement and desktop opacity under normal motion, and neither transition runs with reduced motion. React uses transform and Svelte uses translate.
 
-React removes the outer dialog from the accessibility tree while the alert is open. The current Svelte implementation still exposes it even as focus moves into the alert. The fixture records that difference and confirms focus restoration after dismissal. This sample preserves the current Bits UI implementation. It does not verify mobile swiping, scroll condensation, or a compounded SDK replacement.
+React removes the outer dialog from the accessibility tree while the alert is open. The current Svelte implementation still exposes it even as focus moves into the alert. The fixture records that difference and confirms focus restoration after dismissal. LayerDialog's modal shell stays on Bits UI. Its body now uses the UI SDK ScrollArea. Real wheel events on desktop and mobile verify scroll position, description condensation, the retained accessible description, and restoration when scrolled back to the top. Touch swipes and dragging the scrollbar thumb remain outside this sample.
 
 
 ### DatePicker and DateRangePicker

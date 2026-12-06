@@ -80,6 +80,37 @@ try {
         await expect(close).toBeVisible();
         await close.click();
         await expect(popup).toHaveCount(0);
+        const launchLong = page.getByRole('button', { name: 'Open long profile', exact: true });
+        const long = page.getByRole('dialog', { name: 'Long profile', exact: true });
+        const history = long.getByText('Profile history', { exact: true });
+        await launchLong.click();
+        await expect(long).toHaveAccessibleDescription('Scroll for more profile fields.');
+        await expect.poll(() => long.evaluate(element => element.getBoundingClientRect().bottom))
+          .toBeLessThanOrEqual(viewport.height + 1);
+        const scrollport = await history.evaluateHandle(element => {
+          for (let node = element.parentElement; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (/auto|scroll/.test(style.overflowY) && node.scrollHeight > node.clientHeight) return node;
+          }
+          throw new Error('Expected a scrollable body');
+        });
+        const before = await scrollport.evaluate(node => ({
+          top: node.scrollTop, height: node.clientHeight, scrollHeight: node.scrollHeight,
+        }));
+        assert.equal(before.top, 0);
+        assert.ok(before.scrollHeight > before.height + 100);
+        const scrollBox = await scrollport.boundingBox();
+        await page.mouse.move(scrollBox.x + scrollBox.width / 2, scrollBox.y + scrollBox.height / 2);
+        await page.mouse.wheel(0, 220);
+        await expect.poll(() => scrollport.evaluate(node => node.scrollTop)).toBeGreaterThan(40);
+        await expect(long.locator('[data-condensed]')).toHaveCount(1);
+        await expect(long).toHaveAccessibleDescription('Scroll for more profile fields.');
+        await page.mouse.wheel(0, -700);
+        await expect.poll(() => scrollport.evaluate(node => node.scrollTop)).toBe(0);
+        await expect(long.locator('[data-condensed]')).toHaveCount(0);
+        await page.keyboard.press('Escape');
+        await expect(launchLong).toBeFocused();
+
         assert.deepEqual(errors, []);
         await page.close();
       }

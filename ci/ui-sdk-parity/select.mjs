@@ -1,0 +1,139 @@
+import assert from 'node:assert/strict';
+import { chromium, expect } from '@playwright/test';
+import { clickReset } from './reset-button.mjs';
+
+const browser = await chromium.launch();
+try {
+  for (const [implementation, url] of [
+    ['upstream', process.env.KUMO_REACT_URL ?? 'http://127.0.0.1:4189/'],
+    ['svelte', process.env.KUMO_SVELTE_URL ?? 'http://127.0.0.1:4187/tests/ui-sdk'],
+  ]) {
+    for (const reducedMotion of ['no-preference', 'reduce']) {
+      const page = await browser.newPage({ reducedMotion });
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto(url);
+      const svelte = implementation === 'svelte';
+      if (svelte) await expect(page.locator('main[data-ready=true]')).toBeVisible();
+
+      const form = page.locator('[data-case=select]');
+      const trigger = form.getByRole('combobox', { name: 'Deployment region', exact: true });
+      const listbox = page.getByRole('listbox');
+      const option = name => listbox.getByRole('option', { name, exact: true });
+      const east = option('East');
+      const middle = option('Middle');
+      const blocked = option('Blocked region');
+      const west = option('West');
+      const values = () => form.evaluate(element => [...new FormData(element)]);
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      await expect(trigger).toHaveText('East');
+      assert.deepEqual(await values(), [['region', svelte ? 'kumo-select:0' : 'east']]);
+
+      await trigger.press('Enter');
+      await expect(listbox).toHaveCount(1);
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      const id = await trigger.getAttribute('aria-controls');
+      assert.ok(id);
+      await expect(listbox).toHaveAttribute('id', id);
+      await expect(east).toHaveAttribute('aria-selected', 'true');
+      await expect(west).toHaveAttribute('aria-selected', 'false');
+      await expect(blocked).toBeDisabled();
+      const geometry = await listbox.evaluate(element => {
+        const { width, height } = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return { width, height, radius: style.borderRadius, duration: style.transitionDuration,
+          active: document.activeElement?.textContent.trim() };
+      });
+      await page.keyboard.press('ArrowDown');
+      if (!svelte) {
+        await expect(blocked).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(listbox).toBeVisible();
+        await page.keyboard.press('ArrowDown');
+      }
+      const focused = await listbox.evaluate((element, trigger) => ({
+        actual: document.activeElement === trigger ? 'trigger' : document.activeElement?.textContent.trim(),
+        active: document.getElementById(trigger.getAttribute('aria-activedescendant'))?.textContent.trim(),
+      }), await trigger.elementHandle());
+      assert.equal(geometry.active, 'East');
+      assert.equal(geometry.duration, '0s');
+      assert.equal(geometry.height, svelte ? 144 : 132);
+      assert.equal(geometry.radius, svelte ? '8px' : '0px');
+      assert.ok(Math.abs(geometry.width - (svelte ? 360 : 124.09375)) <= 1);
+      assert.deepEqual(focused, svelte ? { actual: 'trigger', active: 'Middle' } : { actual: 'Middle', active: undefined });
+      await page.keyboard.press('Enter');
+      await expect(listbox).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+      await expect(trigger).toHaveText('Middle');
+      assert.deepEqual(await values(), [['region', svelte ? 'kumo-select:2' : 'middle']]);
+
+      await trigger.click();
+      await expect(middle).toHaveAttribute('aria-selected', 'true');
+      await west.click();
+      await expect(trigger).toHaveText('West');
+      assert.deepEqual(await values(), [['region', svelte ? 'kumo-select:3' : 'west']]);
+      await trigger.press('Enter');
+      await expect(west).toHaveAttribute('aria-selected', 'true');
+      await page.keyboard.press('Escape');
+      await expect(listbox).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+
+      const controls = [[trigger, 'false']];
+      const current = [['region', svelte ? 'kumo-select:3' : 'west']];
+      await clickReset(form, { cancel: true, controls, value: 'west', data: current, attribute: 'aria-expanded' });
+      await clickReset(form, { cancel: false, controls, value: 'west', data: current, attribute: 'aria-expanded' });
+      await expect(trigger).toHaveText('West');
+      const scripted = await form.evaluate(async element => {
+        element.reset();
+        const immediate = [...new FormData(element)];
+        await new Promise(requestAnimationFrame);
+        return [immediate, [...new FormData(element)]];
+      });
+      assert.deepEqual(scripted, [current, current]);
+      const multi = page.locator('[data-case=select-multiple]');
+      const multiTrigger = multi.getByRole('combobox', { name: 'Enabled regions', exact: true });
+      const requiredValid = () => multi.evaluate(element => element.checkValidity());
+      assert.equal(await requiredValid(), false);
+      await multiTrigger.click();
+      await expect(listbox).toHaveAttribute('aria-multiselectable', 'true');
+      await east.click();
+      await expect(east).toHaveAttribute('aria-selected', 'true');
+      await west.click();
+      await expect(west).toHaveAttribute('aria-selected', 'true');
+      await page.keyboard.press('Escape');
+      await expect(listbox).toHaveCount(0);
+      assert.equal(await requiredValid(), true);
+      assert.deepEqual(await multi.evaluate(element => new FormData(element).getAll('regions')),
+        svelte ? ['kumo-select:0', 'kumo-select:3'] : ['east', 'west']);
+      if (svelte) {
+        const stock = page.locator('[data-case=select-stock]');
+        const stockTrigger = stock.getByRole('combobox', { name: 'Stock deployment region', exact: true });
+        await stockTrigger.press('Enter');
+        await expect(listbox).toBeVisible();
+        await page.keyboard.press('ArrowDown');
+        const sdkFocus = await listbox.evaluate((element, trigger) => ({
+          active: document.activeElement === trigger ? 'trigger' : document.activeElement?.textContent.trim(),
+          descendant: document.getElementById(trigger.getAttribute('aria-activedescendant'))?.textContent.trim(),
+        }), await stockTrigger.elementHandle());
+        await page.keyboard.press('Enter');
+        await expect(listbox).toHaveCount(0);
+        const stockReset = stock.getByRole('button', { name: 'Reset controls', exact: true });
+        await stockReset.click();
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const stockData = await stock.evaluate(element => [...new FormData(element)]);
+        const stockScripted = await stock.evaluate(element => {
+          element.reset();
+          return [...new FormData(element)];
+        });
+        assert.deepEqual(sdkFocus, { active: 'Middle', descendant: undefined });
+        assert.deepEqual(stockData, [['region', 'middle']]);
+        assert.deepEqual(stockScripted, [['region', '']]);
+      }
+      assert.deepEqual(errors, []);
+      console.log(JSON.stringify({ implementation, reducedMotion, geometry, focused, scripted }));
+      await page.close();
+    }
+  }
+} finally {
+  await browser.close();
+}

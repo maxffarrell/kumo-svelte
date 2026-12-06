@@ -34,6 +34,7 @@ const notes = {
   grid: 'Paired responsive CSS layout with no widget semantics',
   'layer-card': 'Paired named region and layer geometry and styles',
   loader: 'Paired named status and running SVG motion in both preferences',
+  select: 'Paired live listbox states, virtual focus, multiple validation and immediate reset submission',
   'sensitive-input': 'Paired mask and reveal, focus, clipboard and FormData; stock SDK edits while masked',
   sidebar: 'Paired desktop and mobile landmarks, focus, bound reopen and width and sheet motion',
   slider: 'Paired layout, cancellation and form state; stock SDK differs on thumb crossing and wire values',

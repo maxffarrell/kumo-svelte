@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Select } from '@cloudflare/kumo/components/select';
 import { Sidebar } from '@cloudflare/kumo/components/sidebar';
 import { Popover } from '@cloudflare/kumo/components/popover';
 import { TagInput } from '@cloudflare/kumo/components/tag-input';
@@ -47,6 +48,30 @@ const items = [
 ];
 
 const sampleCode = 'const count = 2;\nconsole.log(count);';
+
+const selectRegions = {
+  east: 'East',
+  blocked: { label: 'Blocked region', disabled: true },
+  middle: 'Middle',
+  west: 'West',
+};
+
+function SelectFixture() {
+  const [region, setRegion] = useState('east');
+  const [regions, setRegions] = useState([]);
+  return (<>
+    <form data-case="select" style={{ width: 360 }}>
+      <Select aria-label="Deployment region" name="region" items={selectRegions}
+        value={region} onValueChange={setRegion} />
+      <output>{region}</output>
+      <button type="reset">Reset controls</button>
+    </form>
+    <form data-case="select-multiple" style={{ width: 360 }}>
+      <Select multiple required aria-label="Enabled regions" name="regions" items={selectRegions}
+        value={regions} onValueChange={setRegions} />
+    </form>
+  </>);
+}
 
 function ToolbarFixture() {
   const [actions, setActions] = useState(0);
@@ -444,6 +469,7 @@ function Fixture() {
           </div>
         </Sidebar.Provider>
       </section>
+      <SelectFixture />
       <ToolbarFixture />
       <DialogFixture />
       <DialogFixture preventOutside />

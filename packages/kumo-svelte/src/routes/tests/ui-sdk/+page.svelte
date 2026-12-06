@@ -9,6 +9,9 @@
     PasswordInputToggle as SDKPasswordToggle } from '@ui-sdk/svelte/password-input';
   import { Popover as SDKPopover, PopoverTrigger as SDKPopoverTrigger,
     PopoverContent as SDKPopoverContent, PopoverTitle as SDKPopoverTitle } from '@ui-sdk/svelte/popover';
+  import { Select as SDKSelect, SelectTrigger as SDKSelectTrigger, SelectContent as SDKSelectContent,
+    SelectItem as SDKSelectItem } from '@ui-sdk/svelte/select';
+  import { Select } from '#lib/components/select/index.js';
   import { Sidebar } from '#lib/components/sidebar/index.js';
   import { Popover } from '#lib/components/popover/index.js';
   import { TagInput } from '#lib/components/tag-input/index.js';
@@ -60,6 +63,15 @@
     { value: 'three', label: 'Longer settings' }
   ];
   const sampleCode = 'const count = 2;\nconsole.log(count);';
+  let stockRegion = $state<string | null>('east');
+  let selectedRegion = $state<unknown>('east');
+  let enabledRegions = $state<unknown>([]);
+  const selectRegions = {
+    east: 'East',
+    blocked: { label: 'Blocked region', disabled: true },
+    middle: 'Middle',
+    west: 'West',
+  };
   let sidebarFixtureOpen = $state(true);
   let toolbarActions = $state(0);
   let dialogOpen = $state(false);
@@ -422,6 +434,27 @@
       </div>
     </Sidebar.Provider>
   </section>
+  <form data-case="select" style:width="360px">
+    <Select aria-label="Deployment region" name="region" items={selectRegions} bind:value={selectedRegion} />
+    <output>{String(selectedRegion)}</output>
+    <button type="reset">Reset controls</button>
+  </form>
+  <form data-case="select-multiple" style:width="360px">
+    <Select multiple required aria-label="Enabled regions" name="regions" items={selectRegions} bind:value={enabledRegions} />
+  </form>
+  <form data-case="select-stock">
+    <SDKSelect bind:value={stockRegion} name="region">
+      <SDKSelectTrigger aria-label="Stock deployment region">{stockRegion}</SDKSelectTrigger>
+      <SDKSelectContent>
+        <SDKSelectItem value="east" label="East">East</SDKSelectItem>
+        <SDKSelectItem value="blocked" label="Blocked region" disabled>Blocked region</SDKSelectItem>
+        <SDKSelectItem value="middle" label="Middle">Middle</SDKSelectItem>
+        <SDKSelectItem value="west" label="West">West</SDKSelectItem>
+      </SDKSelectContent>
+    </SDKSelect>
+    <output>{stockRegion}</output>
+    <button type="reset">Reset controls</button>
+  </form>
   <section data-case="toolbar">
     <Toolbar aria-label="Result tools">
       <Toolbar.Button onclick={() => { toolbarActions += 1; }}>Run search</Toolbar.Button>

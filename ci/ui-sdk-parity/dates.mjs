@@ -24,23 +24,48 @@ try {
       const value = scope.locator('output');
       await expect(value).toHaveText('12');
       await expect(disabled).toBeDisabled();
-      if (svelte) await expect(selected).toHaveAttribute('aria-pressed', 'true');
-      else await expect(calendar.locator('[aria-selected=true]')).toHaveCount(1);
+      if (svelte) {
+        await expect(scope.locator('[data-slot=calendar]')).toBeVisible();
+        await expect(calendar.locator('tbody tr')).toHaveCount(6);
+        await expect(calendar.getByRole('button', {
+          name: 'Tuesday, August 12, 2025', exact: true, pressed: true,
+        })).toHaveCount(1);
+        await expect(disabled).toHaveAccessibleName('Wednesday, August 13, 2025');
+      } else {
+        await expect(calendar.locator('[aria-selected=true]')).toHaveCount(1);
+      }
       await selected.focus();
       await page.keyboard.press('ArrowRight');
       if (svelte) {
         await expect(selected).toBeFocused();
-        await day.click();
+        await page.keyboard.press('Tab');
+        await expect(day).toBeFocused();
+        await day.press('Space');
       } else {
         await expect(day).toBeFocused();
         await day.press('Space');
       }
       await expect(value).toHaveText('14');
       await expect(day).toBeFocused();
+      if (svelte) {
+        await expect(day).toHaveAttribute('aria-pressed', 'true');
+        await expect(selected).toHaveAttribute('aria-pressed', 'false');
+        await expect(value).toHaveAttribute('data-changes', '1');
+        await day.click();
+        await expect(value).toHaveAttribute('data-changes', '2');
+        await expect(value).toHaveText('14');
+      }
       const size = await day.boundingBox();
       assert.deepEqual([size.width, size.height], [32, 32]);
       const observeMotion = await scope.evaluateHandle(element => {
         const animations = new Map();
+        const onStart = event => {
+          const styles = getComputedStyle(event.target);
+          const names = styles.animationName.split(', ');
+          const duration = styles.animationDuration.split(', ')[names.indexOf(event.animationName)];
+          if (duration) animations.set(event.animationName, Number.parseFloat(duration) * 1000);
+        };
+        element.addEventListener('animationstart', onStart);
         const sample = () => {
           for (const animation of element.getAnimations({ subtree: true })) {
             if (animation.animationName) {
@@ -53,6 +78,7 @@ try {
         return {
           stop() {
             cancelAnimationFrame(frame);
+            element.removeEventListener('animationstart', onStart);
             return [...animations].sort();
           },
         };
@@ -66,8 +92,17 @@ try {
       const expectedNames = svelte
         ? ['rdp-fade_in', 'rdp-slide_in_right']
         : ['rdp-fade_in', 'rdp-fade_out', 'rdp-slide_in_right', 'rdp-slide_out_left'];
-      if (reducedMotion === 'no-preference') assert.deepEqual(motion.map(([name]) => name), expectedNames);
-      assert.ok(motion.every(([name, measured]) => expectedNames.includes(name) && measured === duration));
+      assert.deepEqual(motion.map(([name]) => name), expectedNames);
+      assert.ok(motion.every(([, measured]) => Math.abs(measured - duration) < 0.000001));
+      if (svelte) {
+        await expect(value).toHaveAttribute('data-month', '8');
+        await expect(scope.getByRole('button', { name: 'Next month', exact: true })).toBeDisabled();
+        await scope.getByRole('button', { name: 'Restore August selection' }).click();
+        await expect(scope.getByText('August 2025', { exact: true })).toBeVisible();
+        await expect(value).toHaveAttribute('data-month', '7');
+        await expect(value).toHaveText('12');
+        await expect(selected).toHaveAttribute('aria-pressed', 'true');
+      }
 
       const range = page.locator('[data-case=date-range]');
       const rangeValue = range.locator('output');
@@ -173,6 +208,25 @@ try {
       await page.close();
     }
   }
+  // Local midnight is the previous UTC day in this timezone.
+  const local = await browser.newPage({ timezoneId: 'Pacific/Auckland' });
+  const localErrors = [];
+  local.on('pageerror', error => localErrors.push(error.message));
+  await local.clock.setFixedTime(new Date('2025-08-10T12:00:00Z'));
+  await local.goto(process.env.KUMO_SVELTE_URL ?? 'http://127.0.0.1:4187/tests/ui-sdk');
+  await expect(local.locator('main[data-ready=true]')).toBeVisible({ timeout: 15000 });
+  const localScope = local.locator('[data-case=date-picker]');
+  await expect(localScope.getByRole('button', {
+    name: 'Tuesday, August 12, 2025', exact: true, pressed: true,
+  })).toBeVisible();
+  await localScope.getByRole('button', { name: 'Thursday, August 14, 2025', exact: true }).click();
+  await expect(localScope.locator('output')).toHaveText('14');
+  await expect(localScope.locator('output')).toHaveAttribute('data-hours', '0');
+  await localScope.getByRole('button', { name: 'Next month', exact: true }).click();
+  await expect(localScope.getByText('September 2025', { exact: true })).toBeVisible();
+  await expect(localScope.locator('output')).toHaveAttribute('data-month', '8');
+  assert.deepEqual(localErrors, []);
+  await local.close();
 } finally {
   await browser.close();
 }

@@ -102,6 +102,7 @@
   let dropdownBookmarks = $state(false);
   let dropdownAction = $state('');
   let calendarMonth = $state<Date | undefined>(new Date(2025, 7, 1));
+  let calendarChanges = $state(0);
   let calendarDate = $state<DatePickerSelection>(new Date(2025, 7, 12));
   let rangeDays = $state(':');
   const stockToasts = createToaster({ duration: 10000 });
@@ -257,8 +258,17 @@
   </section>
   <section data-case="date-picker">
     <DatePicker mode="single" bind:month={calendarMonth}
-      bind:selected={calendarDate} disabled={new Date(2025, 7, 13)} />
-    <output>{calendarDate instanceof Date ? calendarDate.getDate() : ''}</output>
+      bind:selected={calendarDate} disabled={new Date(2025, 7, 13)}
+      endMonth={new Date(2025, 8, 1)} onChange={() => { calendarChanges += 1; }} />
+    <output
+      data-month={calendarMonth?.getMonth()}
+      data-hours={calendarDate instanceof Date ? calendarDate.getHours() : undefined}
+      data-changes={calendarChanges}
+    >{calendarDate instanceof Date ? calendarDate.getDate() : ''}</output>
+    <button type="button" onclick={() => {
+      calendarMonth = new Date(2025, 7, 1);
+      calendarDate = new Date(2025, 7, 12);
+    }}>Restore August selection</button>
   </section>
   <form data-case="date-range">
     <DateRangePicker placeholder={new CalendarDate(2025, 8, 1)} startName="from" endName="to"

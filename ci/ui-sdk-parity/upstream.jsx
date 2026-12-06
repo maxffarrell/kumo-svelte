@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Sidebar } from '@cloudflare/kumo/components/sidebar';
 import { Popover } from '@cloudflare/kumo/components/popover';
 import { TagInput } from '@cloudflare/kumo/components/tag-input';
 import { Toolbar } from '@cloudflare/kumo/components/toolbar';
@@ -427,6 +428,21 @@ function Fixture() {
           </Popover.Content>
         </Popover.Root>
         <button type="button">Outside popover</button>
+      </section>
+      <section data-case="sidebar" style={{ height: 180 }}>
+        <Sidebar.Provider contained collapsible="icon" animationDuration={200}>
+          <Sidebar aria-label="Fixture navigation">
+            <Sidebar.Content>
+              <Sidebar.Menu>
+                <Sidebar.MenuButton active href="#sidebar-target" aria-label="Sidebar home">Sidebar home</Sidebar.MenuButton>
+              </Sidebar.Menu>
+            </Sidebar.Content>
+          </Sidebar>
+          <div>
+            <Sidebar.Trigger />
+            <span id="sidebar-target">Sidebar destination</span>
+          </div>
+        </Sidebar.Provider>
       </section>
       <ToolbarFixture />
       <DialogFixture />

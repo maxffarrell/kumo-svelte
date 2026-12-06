@@ -17,6 +17,7 @@ export default defineConfig({
       '@cloudflare/kumo/components/pagination',
       '@cloudflare/kumo/components/popover',
       '@cloudflare/kumo/components/sensitive-input',
+      '@cloudflare/kumo/components/sidebar',
       '@cloudflare/kumo/components/table',
       '@cloudflare/kumo/components/table-of-contents',
       '@base-ui/react/direction-provider',

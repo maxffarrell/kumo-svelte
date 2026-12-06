@@ -43,7 +43,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | radio | radio | — | `labelledby` | UI SDK | Paired controls, RTL, layout and immediate reset with native submission compatibility |
 | select | select | `label`, `labelledby` | `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Not run |
 | sensitive-input | sensitive-input | `describedby`, `disabled`, `hidden`, `label`, `live` | `describedby`, `disabled`, `hidden`, `invalid`, `label`, `live` | No direct import | Paired mask and reveal, focus, clipboard and FormData; stock SDK edits while masked |
-| sidebar | sidebar | `controls`, `expanded`, `hidden`, `label` | `controls`, `expanded`, `hidden`, `label` | No direct import | Not run |
+| sidebar | sidebar | `controls`, `expanded`, `hidden`, `label` | `controls`, `expanded`, `hidden`, `label` | No direct import | Paired desktop and mobile landmarks, focus, bound reopen and width and sheet motion |
 | slider | slider | `hidden` | `hidden`, `label`, `labelledby`, `valuetext` | Bits UI | Paired layout, cancellation and form state; stock SDK differs on thumb crossing and wire values |
 | surface | surface | — | — | No direct import | Paired native compatibility wrapper and computed styles |
 | switch | switch | `busy`, `checked`, `label`, `pressed` | `busy`, `checked`, `hidden`, `label`, `pressed` | UI SDK | Paired fixture (partial state coverage) |

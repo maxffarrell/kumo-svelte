@@ -9,6 +9,7 @@
     PasswordInputToggle as SDKPasswordToggle } from '@ui-sdk/svelte/password-input';
   import { Popover as SDKPopover, PopoverTrigger as SDKPopoverTrigger,
     PopoverContent as SDKPopoverContent, PopoverTitle as SDKPopoverTitle } from '@ui-sdk/svelte/popover';
+  import { Sidebar } from '#lib/components/sidebar/index.js';
   import { Popover } from '#lib/components/popover/index.js';
   import { TagInput } from '#lib/components/tag-input/index.js';
   import { TokenInput as SDKTokens, TokenInputEditor as SDKTokenEditor } from '@ui-sdk/svelte/token-input';
@@ -59,6 +60,7 @@
     { value: 'three', label: 'Longer settings' }
   ];
   const sampleCode = 'const count = 2;\nconsole.log(count);';
+  let sidebarFixtureOpen = $state(true);
   let toolbarActions = $state(0);
   let dialogOpen = $state(false);
   let dialogChanges = $state<string[]>([]);
@@ -403,6 +405,22 @@
       </SDKPopoverContent>
     </SDKPopover>
     <button type="button">Outside stock popover</button>
+  </section>
+  <section data-case="sidebar" style:height="180px">
+    <Sidebar.Provider contained collapsible="icon" animationDuration={200} bind:open={sidebarFixtureOpen}>
+      <Sidebar aria-label="Fixture navigation">
+        <Sidebar.Content>
+          <Sidebar.Menu>
+            <Sidebar.MenuButton active href="#sidebar-target" aria-label="Sidebar home">Sidebar home</Sidebar.MenuButton>
+          </Sidebar.Menu>
+        </Sidebar.Content>
+      </Sidebar>
+      <div>
+        <Sidebar.Trigger />
+        <span id="sidebar-target">Sidebar destination</span>
+        <output>{sidebarFixtureOpen}</output>
+      </div>
+    </Sidebar.Provider>
   </section>
   <section data-case="toolbar">
     <Toolbar aria-label="Result tools">

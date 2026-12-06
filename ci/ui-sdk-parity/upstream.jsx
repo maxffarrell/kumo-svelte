@@ -2,6 +2,11 @@ import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ListIcon, SquaresFourIcon } from '@phosphor-icons/react';
 import { MenuBar } from '@cloudflare/kumo/components/menubar';
+import * as echarts from 'echarts/core';
+import { BarChart } from 'echarts/charts';
+import { AriaComponent, GridComponent } from 'echarts/components';
+import { CanvasRenderer } from 'echarts/renderers';
+import { Chart } from '@cloudflare/kumo/components/chart';
 import { Select } from '@cloudflare/kumo/components/select';
 import { Sidebar } from '@cloudflare/kumo/components/sidebar';
 import { Popover } from '@cloudflare/kumo/components/popover';
@@ -43,6 +48,8 @@ import { Switch } from '@cloudflare/kumo/components/switch';
 import { Tabs } from '@cloudflare/kumo/components/tabs';
 import '@cloudflare/kumo/styles/standalone';
 
+echarts.use([BarChart, AriaComponent, GridComponent, CanvasRenderer]);
+
 const items = [
   { value: 'one', label: 'Overview' },
   { value: 'two', label: 'Activity' },
@@ -57,6 +64,35 @@ const selectRegions = {
   middle: 'Middle',
   west: 'West',
 };
+
+function ChartFixture() {
+  const [raised, setRaised] = useState(false);
+  const [narrow, setNarrow] = useState(false);
+  const [named, setNamed] = useState(true);
+  const [dark, setDark] = useState(false);
+  const [lastPoint, setLastPoint] = useState('');
+  return (
+    <section data-case="chart" style={{ width: narrow ? 240 : 360 }}>
+      <Chart echarts={echarts} height={180} isDarkMode={dark}
+        options={{
+          aria: { enabled: named, label: { description: 'Requests in London and Paris' } },
+          grid: { left: 0, right: 0, top: 0, bottom: 0 },
+          xAxis: { type: 'category', data: ['London', 'Paris'], show: false },
+          yAxis: { type: 'value', max: 10, show: false },
+          series: [{ type: 'bar', barWidth: 36, data: [raised ? 8 : 3, 5] }],
+          animationDuration: 0,
+          animationDurationUpdate: 550,
+          animationEasingUpdate: 'linear',
+        }}
+        onEvents={{ click: (point) => setLastPoint(point.name + ':' + point.value) }} />
+      <button type="button" onClick={() => setRaised(true)}>Increase requests</button>
+      <button type="button" onClick={() => setNarrow(true)}>Narrow chart</button>
+      <button type="button" onClick={() => setNamed(false)}>Remove chart name</button>
+      <button type="button" onClick={() => setDark(true)}>Dark chart</button>
+      <output>{lastPoint}</output>
+    </section>
+  );
+}
 
 function MenuBarFixture() {
   const [view, setView] = useState('list');
@@ -485,6 +521,7 @@ function Fixture() {
           </div>
         </Sidebar.Provider>
       </section>
+      <ChartFixture />
       <MenuBarFixture />
       <SelectFixture />
       <ToolbarFixture />

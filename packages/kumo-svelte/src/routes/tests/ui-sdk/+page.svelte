@@ -11,6 +11,11 @@
     PopoverContent as SDKPopoverContent, PopoverTitle as SDKPopoverTitle } from '@ui-sdk/svelte/popover';
   import { Select as SDKSelect, SelectTrigger as SDKSelectTrigger, SelectContent as SDKSelectContent,
     SelectItem as SDKSelectItem } from '@ui-sdk/svelte/select';
+  import * as echarts from 'echarts/core';
+  import { BarChart } from 'echarts/charts';
+  import { AriaComponent, GridComponent } from 'echarts/components';
+  import { CanvasRenderer } from 'echarts/renderers';
+  import { Chart } from '#lib/components/chart/index.js';
   import List from 'phosphor-svelte/lib/List';
   import SquaresFour from 'phosphor-svelte/lib/SquaresFour';
   import { MenuBar } from '#lib/components/menu-bar/index.js';
@@ -63,12 +68,19 @@
   import { Switch } from '#lib/components/switch/index.js';
   import { Tabs } from '#lib/components/tabs/index.js';
 
+  echarts.use([BarChart, AriaComponent, GridComponent, CanvasRenderer]);
+
   const items = [
     { value: 'one', label: 'Overview' },
     { value: 'two', label: 'Activity' },
     { value: 'three', label: 'Longer settings' }
   ];
   const sampleCode = 'const count = 2;\nconsole.log(count);';
+  let chartRaised = $state(false);
+  let chartNarrow = $state(false);
+  let chartNamed = $state(true);
+  let chartDark = $state(false);
+  let lastChartPoint = $state('');
   let menuView = $state('list');
   let stockRegion = $state<string | null>('east');
   let selectedRegion = $state<unknown>('east');
@@ -131,6 +143,25 @@
 </script>
 
 <main data-ready={ready} style="margin: 24px; width: 440px; font-family: sans-serif">
+  <section data-case="chart" style:width={chartNarrow ? '240px' : '360px'}>
+    <Chart {echarts} height={180} isDarkMode={chartDark}
+      options={{
+        aria: { enabled: chartNamed, label: { description: 'Requests in London and Paris' } },
+        grid: { left: 0, right: 0, top: 0, bottom: 0 },
+        xAxis: { type: 'category', data: ['London', 'Paris'], show: false },
+        yAxis: { type: 'value', max: 10, show: false },
+        series: [{ type: 'bar', barWidth: 36, data: [chartRaised ? 8 : 3, 5] }],
+        animationDuration: 0,
+        animationDurationUpdate: 550,
+        animationEasingUpdate: 'linear',
+      }}
+      onEvents={{ click: (point) => { lastChartPoint = point.name + ':' + point.value; } }} />
+    <button type="button" onclick={() => { chartRaised = true; }}>Increase requests</button>
+    <button type="button" onclick={() => { chartNarrow = true; }}>Narrow chart</button>
+    <button type="button" onclick={() => { chartNamed = false; }}>Remove chart name</button>
+    <button type="button" onclick={() => { chartDark = true; }}>Dark chart</button>
+    <output>{lastChartPoint}</output>
+  </section>
   <section data-case="menubar">
     <MenuBar class="h-9 w-fit" isActive={menuView} optionIds options={[
       { id: 'list', icon: List, tooltip: 'List view', onClick: () => { menuView = 'list'; } },

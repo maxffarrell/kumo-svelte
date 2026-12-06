@@ -46,6 +46,7 @@ const notes = {
   pagination: 'Paired landmarks, native disabled boundaries, live range text, step focus and page editing',
   menubar: 'Paired native navigation, named view buttons, sequential and arrow focus, action and motion',
   meter: 'Paired named ranges, clamping, custom value and running width motion',
+  chart: 'Paired low-level canvas, named image and focus, real drawing motion, resize, click and theme rebind',
   'clipboard-text': 'Paired mask state, real clipboard writes, live feedback and icon motion',
   'inline-copy-text': 'Paired real clipboard writes, cancelable button activation, focus and reduced motion',
   checkbox: 'Paired mixed/checked states, card layout, focus and native submission/reset',

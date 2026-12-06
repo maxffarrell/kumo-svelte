@@ -12,7 +12,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | breadcrumbs | breadcrumbs | `current`, `hidden`, `label` | `current`, `hidden`, `label` | No direct import | Paired landmark, current state, focus and responsive variants |
 | button | button | `hidden`, `label`, `labelledby` | `busy`, `hidden`, `label`, `labelledby` | UI SDK | Paired action, disabled and busy states, native submission and outline motion |
 | button-group | button-group | `label` | — | No direct import | Paired named group, focus order and joined button geometry |
-| chart | chart | `busy`, `describedby`, `hidden`, `label` | `busy`, `describedby`, `hidden`, `label` | Bits UI | Not run |
+| chart | chart | `busy`, `describedby`, `hidden`, `label` | `busy`, `describedby`, `hidden`, `label` | Bits UI | Paired low-level canvas, named image and focus, real drawing motion, resize, click and theme rebind |
 | checkbox | checkbox | `label`, `labelledby` | `checked`, `hidden`, `label`, `labelledby`, `required` | UI SDK | Paired mixed/checked states, card layout, focus and native submission/reset |
 | clipboard-text | clipboard-text | `label`, `live`, `pressed` | `hidden`, `label`, `live`, `pressed` | No direct import | Paired mask state, real clipboard writes, live feedback and icon motion |
 | cloudflare-logo | cloudflare-logo | `label` | `label` | No direct import | Paired native images, accessible link, popup navigation and layout |

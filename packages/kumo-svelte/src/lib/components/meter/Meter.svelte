@@ -12,6 +12,7 @@
 </script>
 
 <script lang="ts">
+  import { Meter as SDKMeter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from '@ui-sdk/svelte/meter';
   import { cn } from '#lib/utils/cn.js';
 
   interface Props extends KumoMeterVariantsProps {
@@ -40,39 +41,30 @@
     ...rest
   }: Props = $props();
 
-  let percentage = $derived.by(() => {
-    const range = max - min;
-    if (range <= 0) return 0;
-    return Math.max(0, Math.min(100, ((value - min) / range) * 100));
-  });
-
-  let displayValue = $derived(`${Math.round(percentage)}%`);
 </script>
 
-<div
+<SDKMeter
   class={cn('flex w-full flex-col gap-2', className)}
-  role="meter"
-  aria-valuenow={value}
-  aria-valuemin={min}
-  aria-valuemax={max}
-  aria-valuetext={customValue}
+  {value}
+  {min}
+  {max}
+  getValueLabel={(_, { formatted }) => customValue ?? formatted}
   {...rest}
 >
   <div class="flex items-center justify-between gap-4">
-    <span class="text-xs text-kumo-subtle">{label}</span>
+    <MeterLabel class="text-xs text-kumo-subtle">{label}</MeterLabel>
     {#if customValue}
-      <span class="text-sm font-medium text-kumo-default tabular-nums">{customValue}</span>
+      <MeterValue class="text-sm font-medium text-kumo-default tabular-nums">{customValue}</MeterValue>
     {:else if showValue}
-      <span class="text-sm font-medium text-kumo-default tabular-nums">{displayValue}</span>
+      <MeterValue class="text-sm font-medium text-kumo-default tabular-nums" />
     {/if}
   </div>
-  <div class={cn('relative h-2 w-full overflow-hidden rounded-full bg-kumo-fill', trackClassName)}>
-    <div
+  <MeterTrack class={cn('relative h-2 w-full overflow-hidden rounded-full bg-kumo-fill', trackClassName)}>
+    <MeterIndicator
       class={cn(
         'absolute inset-y-0 left-0 rounded-full bg-linear-to-r from-kumo-brand via-kumo-brand to-kumo-brand transition-[width] duration-300 ease-out',
         indicatorClassName
       )}
-      style:width={`${percentage}%`}
-    ></div>
-  </div>
-</div>
+    />
+  </MeterTrack>
+</SDKMeter>

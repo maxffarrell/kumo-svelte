@@ -1,0 +1,86 @@
+<script lang="ts">
+  import '#lib/styles.css';
+  import { onMount } from "svelte";
+  let ready = $state(false);
+  onMount(() => { ready = true; });
+  import { Checkbox } from '#lib/components/checkbox/index.js';
+  import { Radio } from '#lib/components/radio/index.js';
+  import { Meter } from '#lib/components/meter/index.js';
+  import { Switch } from '#lib/components/switch/index.js';
+  import { Tabs } from '#lib/components/tabs/index.js';
+
+  const items = [
+    { value: 'one', label: 'Overview' },
+    { value: 'two', label: 'Activity' },
+    { value: 'three', label: 'Longer settings' }
+  ];
+  let checked = $state(false);
+  let reading = $state(30);
+  let choice = $state(false);
+  let group = $state(['email']);
+  const radioCases = [
+    { key: 'vertical', direction: 'ltr', orientation: 'vertical', appearance: 'default' },
+    { key: 'segmented', direction: 'ltr', orientation: 'horizontal', appearance: 'segmented' },
+    { key: 'rtl', direction: 'rtl', orientation: 'horizontal', appearance: 'segmented' }
+  ] as const;
+  let radioValues = $state<number[]>([10, 10, 10]);
+  let submitted = $state(false);
+</script>
+
+<main data-ready={ready} style="margin: 24px; width: 440px; font-family: sans-serif">
+  <section data-case="meter">
+    <Meter label="Storage" min={10} max={110} value={reading} indicatorClassName="parity-meter-indicator" />
+    <Meter label="Requests" value={75} customValue="750 / 1,000" />
+    <Meter label="Quiet" value={150} showValue={false} />
+    <button type="button" onclick={() => { reading = 90; }}>Update storage</button>
+  </section>
+  <section data-case="checkbox">
+    <form onsubmit={(event) => { event.preventDefault(); submitted = true; }} data-submitted={submitted ? 'true' : undefined}>
+      <Checkbox label="Updates" bind:checked={choice} name="updates" value="yes" />
+      <Checkbox label="Partial" indeterminate />
+      <Checkbox label="Unavailable option" disabled />
+      <Checkbox.Group legend="Delivery options" appearance="card" bind:value={group}>
+        <Checkbox.Item label="Email delivery" value="email" name="delivery" />
+        <Checkbox.Item label="SMS delivery" value="sms" name="delivery" />
+            <Checkbox.Item label="Mixed delivery" value="mixed" name="delivery" indeterminate />
+      </Checkbox.Group>
+      <button type="submit">Submit</button>
+    </form>
+  </section>
+  {#each radioCases as item, i (item.key)}
+    <form data-radio={item.key} dir={item.direction}>
+      <Radio.Group legend="Page size" name="size" orientation={item.orientation}
+        appearance={item.appearance} bind:value={radioValues[i]}>
+        <Radio.Item label="Ten" value={10} />
+        <Radio.Item label="Twenty" value={20} disabled />
+        <Radio.Item label="Fifty" value={50} />
+        <Radio.Item label="Ninety" value={90} />
+      </Radio.Group>
+      <output>{typeof radioValues[i]}:{radioValues[i]}</output>
+    </form>
+  {/each}
+  <section data-case="switch">
+    <Switch aria-label="Notifications" bind:checked />
+    <Switch aria-label="Unavailable" disabled />
+    <Switch aria-label="Saving" transitioning checked />
+    <Switch aria-label="Toggle flavor" role="button" />
+    <Switch.Group legend="Channels">
+      <Switch.Item label="Email" checked />
+      <Switch.Item label="SMS" />
+    </Switch.Group>
+  </section>
+  <section data-case="manual" style="margin-top: 20px">
+    <Tabs tabs={items} selectedValue="one" variant="segmented" indicatorClassName="parity-indicator" />
+  </section>
+  <section data-case="automatic" style="margin-top: 20px">
+    <Tabs tabs={items} selectedValue="one" variant="underline" activateOnFocus indicatorClassName="parity-indicator" />
+  </section>
+  {#snippet panel()}Settings panel{/snippet}
+  <section data-case="svelte-extensions" dir="rtl" style="margin-top: 20px">
+    <Tabs tabs={[
+      { value: "one", label: "Overview" },
+      { value: "two", label: "Unavailable", disabled: true },
+      { value: "three", label: "Longer settings", content: panel }
+    ]} selectedValue="one" activateOnFocus />
+  </section>
+</main>

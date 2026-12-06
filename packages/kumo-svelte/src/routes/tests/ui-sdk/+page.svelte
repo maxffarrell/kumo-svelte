@@ -3,6 +3,9 @@
   import { onMount } from "svelte";
   let ready = $state(false);
   onMount(() => { ready = true; });
+  import { Pagination as SDKPagination, PaginationPrevious as SDKPaginationPrevious,
+    PaginationNext as SDKPaginationNext } from '@ui-sdk/svelte/pagination';
+  import { Pagination } from '#lib/components/pagination/index.js';
   import { Field } from '#lib/components/field/index.js';
   import { Input, Textarea } from '#lib/components/input/index.js';
   import { Table } from '#lib/components/table/index.js';
@@ -40,6 +43,9 @@
     { value: 'two', label: 'Activity' },
     { value: 'three', label: 'Longer settings' }
   ];
+  let stockPage = $state(1);
+  let resultPage = $state(1);
+  let unknownPage = $state(1);
   let textTitle = $state('Initial title');
   let textDetails = $state('Initial details');
   let textCount = $state<number | string>(3);
@@ -269,6 +275,19 @@
     <Input type="number" aria-label="Report count" bind:value={textCount} />
     <output data-count>{typeof textCount}:{textCount}</output>
     <output data-text-events>{textValueEvents}:{textInputEvents}</output>
+  </section>
+  <section data-case="pagination" style:width="440px">
+    <Pagination bind:page={resultPage} perPage={10} totalCount={25} />
+    <Pagination bind:page={unknownPage} hasNextPage={unknownPage === 1} labels={{ navigation: 'More results' }} />
+    <output>{resultPage}:{unknownPage}</output>
+  </section>
+  <section data-case="stock-pagination">
+    <button type="button">Before stock pages</button>
+    <SDKPagination bind:page={stockPage} pageCount={3} aria-label="Stock pagination">
+      <SDKPaginationPrevious aria-label="Previous stock page">Previous</SDKPaginationPrevious>
+      <SDKPaginationNext aria-label="Next stock page">Next</SDKPaginationNext>
+    </SDKPagination>
+    <output>{stockPage}</output>
   </section>
   <form data-case="copy" style:width="320px">
     <div data-copy="masked">

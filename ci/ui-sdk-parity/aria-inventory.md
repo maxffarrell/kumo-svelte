@@ -38,7 +38,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | loader | loader | `label` | `label` | No direct import | Paired named status and running SVG motion in both preferences |
 | menubar | menu-bar | `label` | `label` | No direct import | Not run |
 | meter | meter | — | — | UI SDK | Paired named ranges, clamping, custom value and running width motion |
-| pagination | pagination | `atomic`, `label`, `live` | `atomic`, `label`, `live` | No direct import | Not run |
+| pagination | pagination | `atomic`, `label`, `live` | `atomic`, `label`, `live` | UI SDK | Paired landmarks, native disabled boundaries, live range text, step focus and page editing |
 | popover | popover | — | `hidden` | Bits UI | Not run |
 | radio | radio | — | `labelledby` | UI SDK | Paired controls, RTL, layout and immediate reset with native submission compatibility |
 | select | select | `label`, `labelledby` | `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Not run |

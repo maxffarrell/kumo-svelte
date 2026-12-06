@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Pagination } from '@cloudflare/kumo/components/pagination';
 import { Field } from '@cloudflare/kumo/components/field';
 import { Input, Textarea } from '@cloudflare/kumo/components/input';
 import { Table } from '@cloudflare/kumo/components/table';
@@ -34,6 +35,19 @@ const items = [
   { value: 'two', label: 'Activity' },
   { value: 'three', label: 'Longer settings' }
 ];
+
+function PaginationFixture() {
+  const [page, setPage] = useState(1);
+  const [unknownPage, setUnknownPage] = useState(1);
+  return (
+    <section data-case="pagination" style={{ width: 440 }}>
+      <Pagination page={page} setPage={setPage} perPage={10} totalCount={25} />
+      <Pagination page={unknownPage} setPage={setUnknownPage} hasNextPage={unknownPage === 1}
+        labels={{ navigation: 'More results' }} />
+      <output>{page}:{unknownPage}</output>
+    </section>
+  );
+}
 
 function TextControlsFixture() {
   const [title, setTitle] = useState('Initial title');
@@ -257,6 +271,7 @@ function Fixture() {
       <TooltipProvidersFixture />
       <TableFixture />
       <TextControlsFixture />
+      <PaginationFixture />
       <form data-case="copy" style={{ width: 320 }}>
         <div data-copy="masked">
           <ClipboardText size="base" text="Visible fixture" textToCopy="Copied fixture" masked

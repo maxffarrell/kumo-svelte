@@ -23,6 +23,7 @@ export default defineConfig({
       '@cloudflare/kumo/components/link',
       '@cloudflare/kumo/components/meter',
       '@cloudflare/kumo/components/radio',
+      '@cloudflare/kumo/components/slider',
       '@cloudflare/kumo/components/switch',
       '@cloudflare/kumo/components/tabs',
       '@cloudflare/kumo/components/text',

@@ -17,6 +17,7 @@ import { Tooltip, TooltipProvider } from '@cloudflare/kumo/components/tooltip';
 import { Collapsible } from '@cloudflare/kumo/components/collapsible';
 import { Checkbox } from '@cloudflare/kumo/components/checkbox';
 import { Radio } from '@cloudflare/kumo/components/radio';
+import { Slider } from '@cloudflare/kumo/components/slider';
 import { Meter } from '@cloudflare/kumo/components/meter';
 import { Switch } from '@cloudflare/kumo/components/switch';
 import { Tabs } from '@cloudflare/kumo/components/tabs';
@@ -85,6 +86,29 @@ function ButtonFixture() {
         <output>{actions};{submissions};{intent}</output>
       </form>
       <div id="record-destination">Record destination</div>
+    </section>
+  );
+}
+
+function SliderFixture() {
+  const [value, setValue] = useState(40);
+  const [range, setRange] = useState([20, 70]);
+  return (
+    <section data-case="slider">
+      <form data-slider="single">
+        <Slider label="Volume" name="volume" value={value} onValueChange={setValue} step={5}
+          className="parity-slider" />
+        <output>{value}</output>
+        <button type="reset">Reset controls</button>
+      </form>
+      <form data-slider="range">
+        <Slider label="Price" name="price" value={range} onValueChange={setRange} step={5}
+          getAriaLabel={index => index === 0 ? 'Minimum price' : 'Maximum price'}
+          format={{ style: 'currency', currency: 'USD' }} locale="en-US" size="sm"
+          className="parity-slider" />
+        <output>{range.join(',')}</output>
+        <button type="reset">Reset controls</button>
+      </form>
     </section>
   );
 }
@@ -170,6 +194,7 @@ function Fixture() {
       </section>
       <TooltipProvidersFixture />
       <ButtonFixture />
+      <SliderFixture />
       <section data-case="meter">
         <Meter label="Storage" min={10} max={110} value={reading} indicatorClassName="parity-meter-indicator" />
         <Meter label="Requests" value={75} customValue="750 / 1,000" aria-valuetext="750 / 1,000" />

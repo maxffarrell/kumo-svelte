@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
 
-export async function clickReset(form, { cancel, controls, value, data }) {
+export async function clickReset(form, { cancel, controls, value, data, attribute = 'aria-checked' }) {
   const button = form.getByRole('button', { name: 'Reset controls', exact: true });
   const elements = await Promise.all(controls.map(([locator]) => locator.elementHandle()));
-  await form.evaluate((el, { cancel, elements }) => {
+  await form.evaluate((el, { cancel, elements, attribute }) => {
     // This unsubmitted native input proves whether the browser's reset default ran.
     const sentinel = document.createElement('input');
     sentinel.type = 'text';
@@ -19,8 +19,8 @@ export async function clickReset(form, { cancel, controls, value, data }) {
         trusted: event.isTrusted,
         canceled: event.defaultPrevented,
         sentinel: sentinel.value,
-        value: el.querySelector('output').textContent.trim(),
-        states: elements.map(control => control.getAttribute('aria-checked')),
+        value: el.querySelector(':scope > output').textContent.trim(),
+        states: elements.map(control => control.getAttribute(attribute)),
         focused: document.activeElement === el.querySelector('button[type=reset]'),
         data: [...new FormData(el)],
       });
@@ -34,7 +34,7 @@ export async function clickReset(form, { cancel, controls, value, data }) {
         });
       }, 0);
     }, { once: true });
-  }, { cancel, elements });
+  }, { cancel, elements, attribute });
   await button.click();
   await expect(form).toHaveAttribute('data-reset-samples', /.+/);
   const samples = JSON.parse(await form.getAttribute('data-reset-samples'));

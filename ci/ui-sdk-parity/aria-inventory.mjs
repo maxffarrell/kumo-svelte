@@ -27,6 +27,7 @@ const notes = {
   grid: 'Paired responsive CSS layout with no widget semantics',
   'layer-card': 'Paired named region and layer geometry and styles',
   loader: 'Paired named status and running SVG motion in both preferences',
+  slider: 'Paired scalar/range, focus, form values, geometry and native reset cancellation',
   surface: 'Paired native compatibility wrapper and computed styles',
   link: 'Paired native focus, navigation, visual variants and hover transitions',
   text: 'Paired native heading, paragraph and typography',

@@ -64,6 +64,10 @@ try {
       if (hasMotion) await expect(animation).toHaveAttribute('data-tooltip-transitions', /^transitionrun:0;transitionend:1;/);
       else await expect(animation).toHaveAttribute('data-tooltip-transitions', '');
       await expect(popup).toHaveAttribute('data-side', 'top');
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
       const visual = await popup.evaluate(el => {
         const { width, height } = el.getBoundingClientRect();
         const s = getComputedStyle(el);
@@ -74,7 +78,7 @@ try {
       if (implementation === 'upstream') reference.set(reducedMotion, visual);
       else {
         const { width: referenceWidth, ...referenceStyle } = reference.get(reducedMotion);
-        assert.ok(Math.abs(width - referenceWidth) < 1);
+        assert.ok(Math.abs(width - referenceWidth) < 1, `popup widths: Svelte ${width}px, React ${referenceWidth}px`);
         assert.deepEqual(style, referenceStyle);
       }
       await expect(popup).toHaveCSS('transition-property', hasMotion ? 'transform, scale, opacity' : 'none');

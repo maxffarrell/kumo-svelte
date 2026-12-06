@@ -22,6 +22,7 @@
   import { Collapsible } from '#lib/components/collapsible/index.js';
   import { Checkbox } from '#lib/components/checkbox/index.js';
   import { Radio } from '#lib/components/radio/index.js';
+  import { Slider } from '#lib/components/slider/index.js';
   import { Meter } from '#lib/components/meter/index.js';
   import { Switch } from '#lib/components/switch/index.js';
   import { Tabs } from '#lib/components/tabs/index.js';
@@ -38,6 +39,8 @@
   let reading = $state(30);
   let choice = $state(false);
   let group = $state(['email']);
+  let sliderValue = $state(40);
+  let sliderRange = $state([20, 70]);
   let buttonActions = $state(0);
   let buttonSubmissions = $state(0);
   let buttonIntent = $state('');
@@ -201,6 +204,20 @@
       <output>{buttonActions};{buttonSubmissions};{buttonIntent}</output>
     </form>
     <div id="record-destination">Record destination</div>
+  </section>
+  <section data-case="slider">
+    <form data-slider="single">
+      <Slider label="Volume" name="volume" bind:value={sliderValue} step={5} class="parity-slider" />
+      <output>{sliderValue}</output>
+      <button type="reset">Reset controls</button>
+    </form>
+    <form data-slider="range">
+      <Slider label="Price" name="price" bind:value={sliderRange} step={5}
+        getAriaLabel={(index) => index === 0 ? 'Minimum price' : 'Maximum price'}
+        format={{ style: 'currency', currency: 'USD' }} locale="en-US" size="sm" class="parity-slider" />
+      <output>{sliderRange.join(',')}</output>
+      <button type="reset">Reset controls</button>
+    </form>
   </section>
   <section data-case="meter">
     <Meter label="Storage" min={10} max={110} value={reading} indicatorClassName="parity-meter-indicator" />

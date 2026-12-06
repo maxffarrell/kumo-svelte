@@ -26,7 +26,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | dropdown | dropdown-menu | — | — | Bits UI | Not run |
 | empty | empty | `label` | `label` | No direct import | Paired heading, clipboard effect and feedback motion differences |
 | field | field | `label` | — | No direct import | Paired label association, descriptions, focus and layout; Svelte Field description is not automatically associated |
-| flow | flow | `hidden` | `hidden` | No direct import | Not run |
+| flow | flow | `hidden` | `hidden` | No direct import | Paired native list, hidden SVG connectors, keyboard focus and wheel and pointer panning |
 | grid | grid | — | — | No direct import | Paired responsive CSS layout with no widget semantics |
 | inline-copy-text | inline-copy-text | `hidden`, `label`, `live` | `hidden`, `label`, `live` | No direct import | Paired real clipboard writes, cancelable button activation, focus and reduced motion |
 | input | input, input-area | `label`, `labelledby` | `describedby`, `hidden`, `invalid` | UI SDK | Paired text controls, names and descriptions, focus, trusted and scripted reset and form values |

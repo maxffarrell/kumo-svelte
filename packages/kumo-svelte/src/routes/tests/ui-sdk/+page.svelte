@@ -7,6 +7,7 @@
     PaginationNext as SDKPaginationNext } from '@ui-sdk/svelte/pagination';
   import { PasswordInput as SDKPassword, PasswordInputControl as SDKPasswordControl,
     PasswordInputToggle as SDKPasswordToggle } from '@ui-sdk/svelte/password-input';
+  import { Flow } from '#lib/components/flow/index.js';
   import { SensitiveInput } from '#lib/components/sensitive-input/index.js';
   import { TableOfContents } from '#lib/components/table-of-contents/index.js';
   import { Code, CodeBlock, CodeHighlighted } from '#lib/components/code/index.js';
@@ -50,6 +51,7 @@
     { value: 'three', label: 'Longer settings' }
   ];
   const sampleCode = 'const count = 2;\nconsole.log(count);';
+  let flowOverflow = $state({ x: false, y: false });
   let fixtureToken = $state('initial fixture');
   let currentContents = $state('introduction');
   let stockPage = $state(1);
@@ -344,6 +346,16 @@
       <SDKPasswordControl aria-label="Stock password" />
       <SDKPasswordToggle>Show stock password</SDKPasswordToggle>
     </SDKPassword>
+  </section>
+  <section data-case="flow" style:width="240px">
+    <div style:height="110px" style:display="flex">
+      <Flow padding={{ x: 12, y: 12 }} onOverflowChange={value => { flowOverflow = value; }}>
+        <Flow.Node id="flow-start"><button type="button" style:width="100px">Start node</button></Flow.Node>
+        <Flow.Node id="flow-middle"><span style:display="block" style:width="100px">Middle node</span></Flow.Node>
+        <Flow.Node id="flow-end"><span style:display="block" style:width="100px">End node</span></Flow.Node>
+      </Flow>
+    </div>
+    <output>{String(flowOverflow.x)}:{String(flowOverflow.y)}</output>
   </section>
   <form data-case="copy" style:width="320px">
     <div data-copy="masked">

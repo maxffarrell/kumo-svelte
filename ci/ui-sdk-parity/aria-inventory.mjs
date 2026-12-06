@@ -29,6 +29,7 @@ const notes = {
   field: 'Paired label association, descriptions, focus and layout; Svelte Field description is not automatically associated',
   'input-group': 'Paired group and field names, suffix focus, sibling action, canceled reset and data',
   input: 'Paired text controls, names and descriptions, focus, trusted and scripted reset and form values',
+  flow: 'Paired native list, hidden SVG connectors, keyboard focus and wheel and pointer panning',
   grid: 'Paired responsive CSS layout with no widget semantics',
   'layer-card': 'Paired named region and layer geometry and styles',
   loader: 'Paired named status and running SVG motion in both preferences',

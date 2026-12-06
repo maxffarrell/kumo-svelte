@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Flow } from '@cloudflare/kumo/components/flow';
 import { SensitiveInput } from '@cloudflare/kumo/components/sensitive-input';
 import { TableOfContents } from '@cloudflare/kumo/components/table-of-contents';
 import { Code, CodeBlock } from '@cloudflare/kumo/components/code';
@@ -41,6 +42,22 @@ const items = [
 ];
 
 const sampleCode = 'const count = 2;\nconsole.log(count);';
+
+function FlowFixture() {
+  const [overflow, setOverflow] = useState({ x: false, y: false });
+  return (
+    <section data-case="flow" style={{ width: 240 }}>
+      <div style={{ height: 110, display: "flex" }}>
+        <Flow padding={{ x: 12, y: 12 }} onOverflowChange={setOverflow}>
+          <Flow.Node id="flow-start"><button type="button" style={{ width: 100 }}>Start node</button></Flow.Node>
+          <Flow.Node id="flow-middle"><span style={{ display: 'block', width: 100 }}>Middle node</span></Flow.Node>
+          <Flow.Node id="flow-end"><span style={{ display: 'block', width: 100 }}>End node</span></Flow.Node>
+        </Flow>
+      </div>
+      <output>{String(overflow.x)}:{String(overflow.y)}</output>
+    </section>
+  );
+}
 
 function SensitiveInputFixture() {
   const [value, setValue] = useState('initial fixture');
@@ -342,6 +359,7 @@ function Fixture() {
       <PaginationFixture />
       <ContentFixture />
       <SensitiveInputFixture />
+      <FlowFixture />
       <form data-case="copy" style={{ width: 320 }}>
         <div data-copy="masked">
           <ClipboardText size="base" text="Visible fixture" textToCopy="Copied fixture" masked

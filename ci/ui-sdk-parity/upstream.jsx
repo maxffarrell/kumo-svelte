@@ -11,6 +11,7 @@ import { Toasty, createKumoToastManager } from '@cloudflare/kumo/components/toas
 import { LayerDialog } from '@cloudflare/kumo/components/layer-dialog';
 import { DatePicker } from '@cloudflare/kumo/components/date-picker';
 import { DateRangePicker } from '@cloudflare/kumo/components/date-range-picker';
+import { DropdownMenu } from '@cloudflare/kumo/components/dropdown';
 import { Select } from '@cloudflare/kumo/components/select';
 import { Sidebar } from '@cloudflare/kumo/components/sidebar';
 import { Popover } from '@cloudflare/kumo/components/popover';
@@ -68,6 +69,33 @@ const selectRegions = {
   middle: 'Middle',
   west: 'West',
 };
+
+function DropdownFixture() {
+  const [bookmarks, setBookmarks] = useState(false);
+  const [action, setAction] = useState('');
+  return (
+    <section data-case="dropdown">
+      <DropdownMenu>
+        <DropdownMenu.Trigger>Record actions</DropdownMenu.Trigger>
+        <DropdownMenu.Content>
+          <DropdownMenu.Item onClick={() => setAction('edit')}>Edit record</DropdownMenu.Item>
+          <DropdownMenu.Item disabled>Unavailable record action</DropdownMenu.Item>
+          <DropdownMenu.CheckboxItem closeOnClick={false} checked={bookmarks} onCheckedChange={setBookmarks}>Show bookmarks</DropdownMenu.CheckboxItem>
+          <DropdownMenu.Sub>
+            <DropdownMenu.SubTrigger>More record actions</DropdownMenu.SubTrigger>
+            <DropdownMenu.SubContent>
+              <DropdownMenu.Item onClick={() => setAction('archive')}>Archive record</DropdownMenu.Item>
+            </DropdownMenu.SubContent>
+          </DropdownMenu.Sub>
+          <DropdownMenu.LinkItem href="#dropdown-target">Record guide</DropdownMenu.LinkItem>
+        </DropdownMenu.Content>
+      </DropdownMenu>
+      <button type="button">After record actions</button>
+      <output>{action}:{String(bookmarks)}</output>
+      <div id="dropdown-target">Record guide destination</div>
+    </section>
+  );
+}
 
 function DateFixture() {
   const [month, setMonth] = useState(new Date(2025, 7, 1));
@@ -587,6 +615,7 @@ function Fixture() {
           </div>
         </Sidebar.Provider>
       </section>
+      <DropdownFixture />
       <DateFixture />
       <LayerFixture />
       <ToastFixture />

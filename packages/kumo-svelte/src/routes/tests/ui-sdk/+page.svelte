@@ -16,6 +16,7 @@
   import { AriaComponent, GridComponent } from 'echarts/components';
   import { CanvasRenderer } from 'echarts/renderers';
   import { ToastRegion as SDKToastRegion, createToaster } from '@ui-sdk/svelte/toast';
+  import { DropdownMenu } from '#lib/components/dropdown-menu/index.js';
   import { Calendar as SDKCalendar } from '@ui-sdk/svelte/calendar';
   import { CalendarDate } from '@internationalized/date';
   import { DatePicker, type DatePickerSelection } from '#lib/components/date-picker/index.js';
@@ -28,7 +29,9 @@
   import { MenuBar } from '#lib/components/menu-bar/index.js';
   import { Menubar as SDKMenubar } from '@ui-sdk/svelte/menubar';
   import { Menu as SDKMenu, MenuTrigger as SDKMenuTrigger, MenuContent as SDKMenuContent,
-    MenuItem as SDKMenuItem } from '@ui-sdk/svelte/menu';
+    MenuItem as SDKMenuItem, MenuCheckboxItem as SDKMenuCheckboxItem,
+    MenuSub as SDKMenuSub, MenuSubTrigger as SDKMenuSubTrigger,
+    MenuSubContent as SDKMenuSubContent } from '@ui-sdk/svelte/menu';
   import { Select } from '#lib/components/select/index.js';
   import { Sidebar } from '#lib/components/sidebar/index.js';
   import { Popover } from '#lib/components/popover/index.js';
@@ -83,6 +86,8 @@
     { value: 'three', label: 'Longer settings' }
   ];
   const sampleCode = 'const count = 2;\nconsole.log(count);';
+  let dropdownBookmarks = $state(false);
+  let dropdownAction = $state('');
   let calendarMonth = $state<Date | undefined>(new Date(2025, 7, 1));
   let calendarDate = $state<DatePickerSelection>(new Date(2025, 7, 12));
   let rangeDays = $state(':');
@@ -156,6 +161,42 @@
 </script>
 
 <main data-ready={ready} style="margin: 24px; width: 440px; font-family: sans-serif">
+  <section data-case="stock-dropdown">
+    <SDKMenu>
+      <SDKMenuTrigger>SDK record actions</SDKMenuTrigger>
+      <SDKMenuContent>
+        <SDKMenuItem>SDK edit record</SDKMenuItem>
+        <SDKMenuItem disabled>SDK unavailable action</SDKMenuItem>
+        <SDKMenuCheckboxItem value="sdk-bookmarks">SDK bookmarks</SDKMenuCheckboxItem>
+        <SDKMenuSub>
+          <SDKMenuSubTrigger>SDK more actions</SDKMenuSubTrigger>
+          <SDKMenuSubContent><SDKMenuItem>SDK archive record</SDKMenuItem></SDKMenuSubContent>
+        </SDKMenuSub>
+      </SDKMenuContent>
+    </SDKMenu>
+  </section>
+  <section data-case="dropdown">
+    <DropdownMenu>
+      <DropdownMenu.Trigger>
+        {#snippet child({ props })}<button type="button" {...props}>Record actions</button>{/snippet}
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content>
+        <DropdownMenu.Item onSelect={() => { dropdownAction = 'edit'; }}>Edit record</DropdownMenu.Item>
+        <DropdownMenu.Item disabled>Unavailable record action</DropdownMenu.Item>
+        <DropdownMenu.CheckboxItem closeOnSelect={false} bind:checked={dropdownBookmarks}>Show bookmarks</DropdownMenu.CheckboxItem>
+        <DropdownMenu.Sub>
+          <DropdownMenu.SubTrigger>More record actions</DropdownMenu.SubTrigger>
+          <DropdownMenu.SubContent>
+            <DropdownMenu.Item onSelect={() => { dropdownAction = 'archive'; }}>Archive record</DropdownMenu.Item>
+          </DropdownMenu.SubContent>
+        </DropdownMenu.Sub>
+        <DropdownMenu.LinkItem href="#dropdown-target">Record guide</DropdownMenu.LinkItem>
+      </DropdownMenu.Content>
+    </DropdownMenu>
+    <button type="button">After record actions</button>
+    <output>{dropdownAction}:{String(dropdownBookmarks)}</output>
+    <div id="dropdown-target">Record guide destination</div>
+  </section>
   <section data-case="date-picker">
     <DatePicker mode="single" bind:month={calendarMonth}
       bind:selected={calendarDate} disabled={new Date(2025, 7, 13)} />

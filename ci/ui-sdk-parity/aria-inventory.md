@@ -23,7 +23,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | date-picker | date-picker | `disabled`, `hidden` | `hidden`, `label`, `pressed` | No direct import | Paired date names, disabled state, controlled selection and animated month changes; keyboard difference recorded |
 | date-range-picker | date-range-picker | `label` | `hidden`, `label` | Bits UI | Paired two-date selection and preview, measured hover; Svelte popup and trusted and scripted form reset |
 | dialog | dialog | — | `expanded` | UI SDK | Paired modal and alert names and relationships, focus, dismissal, portal and running motion |
-| dropdown | dropdown-menu | — | — | Bits UI | Not run |
+| dropdown | dropdown-menu | — | — | Bits UI | Paired named trigger, checkbox state, submenu relationship and focus, restored anchor, and opening motion |
 | empty | empty | `label` | `label` | No direct import | Paired heading, clipboard effect and feedback motion differences |
 | field | field | `label` | — | No direct import | Paired label association, descriptions, focus and layout; Svelte Field description is not automatically associated |
 | flow | flow | `hidden` | `hidden` | No direct import | Paired native list, hidden SVG connectors, keyboard focus and wheel and pointer panning |

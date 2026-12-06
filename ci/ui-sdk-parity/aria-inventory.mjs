@@ -28,6 +28,7 @@ const notes = {
   'date-picker': 'Paired date names, disabled state, controlled selection and animated month changes; keyboard difference recorded',
   'date-range-picker': 'Paired two-date selection and preview, measured hover; Svelte popup and trusted and scripted form reset',
   dialog: 'Paired modal and alert names and relationships, focus, dismissal, portal and running motion',
+  dropdown: 'Paired named trigger, checkbox state, submenu relationship and focus, restored anchor, and opening motion',
   empty: 'Paired heading, clipboard effect and feedback motion differences',
   field: 'Paired label association, descriptions, focus and layout; Svelte Field description is not automatically associated',
   'input-group': 'Paired group and field names, suffix focus, sibling action, canceled reset and data',

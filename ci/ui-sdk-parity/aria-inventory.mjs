@@ -19,7 +19,7 @@ const packages = (source) => {
 const notes = {
   meter: 'Paired named ranges, clamping, custom value and running width motion',
   checkbox: 'Paired baseline; SDK beta.23 and beta.24 drop grouped mixed state',
-  collapsible: 'SDK beta.23 and beta.24 bound findable panel snap open',
+  collapsible: 'Paired findable opening and closing motion, live controls, and programmatic focus return',
   radio: 'Paired controls, RTL, layout and immediate reset with native submission compatibility',
   logo: 'Svelte-only; verify local behavior'
 };

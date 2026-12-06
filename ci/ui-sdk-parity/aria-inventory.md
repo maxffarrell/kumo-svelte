@@ -17,7 +17,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | clipboard-text | clipboard-text | `label`, `live`, `pressed` | `hidden`, `label`, `live`, `pressed` | No direct import | Not run |
 | cloudflare-logo | cloudflare-logo | `label` | `label` | No direct import | Not run |
 | code | code, code-highlighted | — | `hidden`, `label` | No direct import | Not run |
-| collapsible | collapsible | `hidden` | — | Bits UI | SDK beta.23 and beta.24 bound findable panel snap open |
+| collapsible | collapsible | `hidden` | `expanded`, `hidden` | UI SDK | Paired findable opening and closing motion, live controls, and programmatic focus return |
 | combobox | combobox | `describedby`, `label`, `labelledby` | `describedby`, `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Not run |
 | command-palette | command-palette | — | `hidden`, `label` | Bits UI | Not run |
 | date-picker | date-picker | `disabled`, `hidden` | `hidden`, `label`, `pressed` | No direct import | Not run |

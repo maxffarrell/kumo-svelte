@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Collapsible } from '@cloudflare/kumo/components/collapsible';
 import { Checkbox } from '@cloudflare/kumo/components/checkbox';
 import { Radio } from '@cloudflare/kumo/components/radio';
 import { Meter } from '@cloudflare/kumo/components/meter';
@@ -36,6 +37,16 @@ function Fixture() {
   const [group, setGroup] = useState(['email']);
   return (
     <main style={{ margin: 24, width: 440, fontFamily: 'sans-serif' }}>
+      <section data-case="collapsible">
+        <Collapsible.Root>
+          <Collapsible.DefaultTrigger>Details</Collapsible.DefaultTrigger>
+          <Collapsible.DefaultPanel hiddenUntilFound><a href="#details">More information</a></Collapsible.DefaultPanel>
+        </Collapsible.Root>
+        <Collapsible.Root disabled>
+          <Collapsible.DefaultTrigger disabled>Unavailable details</Collapsible.DefaultTrigger>
+          <Collapsible.DefaultPanel hiddenUntilFound>Not available</Collapsible.DefaultPanel>
+        </Collapsible.Root>
+      </section>
       <section data-case="meter">
         <Meter label="Storage" min={10} max={110} value={reading} indicatorClassName="parity-meter-indicator" />
         <Meter label="Requests" value={75} customValue="750 / 1,000" aria-valuetext="750 / 1,000" />

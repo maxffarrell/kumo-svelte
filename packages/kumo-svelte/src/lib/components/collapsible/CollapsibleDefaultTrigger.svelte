@@ -24,6 +24,8 @@
   {disabled}
   {...rest}
 >
-  {@render children?.()}
-  <CaretDown class="h-4 w-4 transition-transform [[data-panel-open]_&]:rotate-180" />
+  <span>{@render children?.()}</span>
+  <span class="inline-grid w-4 shrink-0 place-items-center">
+    <CaretDown aria-hidden="true" size={12} weight="bold" class="block size-3 origin-center transition-transform duration-100 ease-out [[aria-expanded=true]_&]:rotate-180" />
+  </span>
 </CollapsibleTrigger>

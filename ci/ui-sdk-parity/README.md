@@ -6,7 +6,7 @@ The reference is published **Cloudflare Kumo 2.19.1**, matching the Svelte port'
 
 1. From this repository, install the frozen pnpm lockfile, install Playwright Chromium with `pnpm exec playwright install chromium` if needed, and start `pnpm dev --host 127.0.0.1 --port 4187`.
 2. In a separate temporary directory, create a private ESM package. Install `@cloudflare/kumo@2.19.1 react@19.2.0 react-dom@19.2.0 vite@8.4.0` with `npm install --ignore-scripts`. Copy `upstream.jsx` and `vite.config.mjs` here. Create `index.html` with `<!doctype html><html lang="en"><meta charset="utf-8"><div id="root"></div><script type="module" src="/upstream.jsx"></script></html>`. Serve it with `npx --no-install vite --host 127.0.0.1 --port 4189 --strictPort`.
-3. Run `node ci/ui-sdk-parity/compare.mjs` from this repository. It fails on paired behavioral, computed-motion, or ARIA state mismatches. Set `KUMO_PARITY_SCREENSHOTS` to an existing directory to capture both fixtures; page screenshots are for review, not an asserted pixel baseline. Each local URL can be overridden with `KUMO_REACT_URL` or `KUMO_SVELTE_URL`.
+3. Run `node ci/ui-sdk-parity/compare.mjs`, `node ci/ui-sdk-parity/radio.mjs`, and `node ci/ui-sdk-parity/collapsible.mjs` from this repository. It fails on paired behavioral, computed-motion, or ARIA state mismatches. Set `KUMO_PARITY_SCREENSHOTS` to an existing directory to capture both fixtures; page screenshots are for review, not an asserted pixel baseline. Each local URL can be overridden with `KUMO_REACT_URL` or `KUMO_SVELTE_URL`.
 4. With the upstream 2.19.1 tag fetched, regenerate the source inventory with `node ci/ui-sdk-parity/aria-inventory.mjs > ci/ui-sdk-parity/aria-inventory.md`.
 
 ## Coverage and differences
@@ -24,11 +24,13 @@ Every family in the inventory needs a runtime fixture, including intrinsically a
 
 For controls with a compatible headless primitive, remove the old implementation only when the observed UI SDK replacement meets that contract. Native HTML or application-specific rendering can stay native; parity verification is still required. In particular, leave any incompatible primitive in place on the draft until there is a behavior-preserving implementation. The deprecated-dependency compatibility export is separate from the component migration.
 
-### Collapsible finding
+### Collapsible
 
-On the Mac, the beta.23 candidate exposed expanded/disabled states and a valid panel reference while open. Closing animated height, but opening an initially closed, findable panel jumped straight to its full height, unlike the pinned React Kumo. The candidate was not enabled. Keep this case in scope for the migration; a matching computed CSS duration alone did not catch it.
+On the Mac, the beta.23 candidate exposed expanded/disabled states and a valid panel reference while open. Closing animated height, but opening an initially closed, findable panel jumped straight to its full height, unlike the pinned React Kumo. Matching computed CSS durations alone missed the regression.
 
-A bare beta.23 fixture narrowed the opening issue to a **bound open value plus a findable panel**. Binding alone and find-in-page alone each still animated 0px to 48px. With both, the first frame was already 48px and no opening height transition ran. Closing and the live expanded/controls relationship still worked in the failing combination. Do not remove the binding or find-in-page to make the probe pass.
+A bare beta.23 fixture narrowed the opening issue to a **bound open value plus a findable panel**. Binding alone and find-in-page alone each still animated 0px to 48px. With both, the first frame was already 48px and no opening height transition ran. Closing and the live expanded/controls relationship still worked in the failing combination. The migrated wrapper keeps the public binding and routes external changes through the SDK controller. The tracked browser suite records a 0px → 48px opening and a 48px → 0px closing. Reintroducing the stock SDK binding makes the suite fail because there is no opening height transition. Both libraries retain the 100ms height/opacity transition under reduced motion. The light fixture also matches panel width, height, border width, opacity, and caret size.
+
+With a collapsed findable panel, Svelte retains the `aria-controls` relationship while React adds it when opened. The suite checks the live target, keyboard and pointer activation, disabled behavior, and the `beforematch` event. In Svelte it also checks bound changes, completion callbacks, and focus returning to the trigger on external close. Chromium's Find UI and audible announcements remain unverified.
 
 ### Checkbox findings
 
@@ -46,4 +48,4 @@ The default control and row geometry match in the light fixture (16px controls, 
 
 ### Matched SDK beta.24 retest
 
-With both the Svelte package and core at 0.1.0-beta.24, the paired Checkbox candidate still reports an explicitly mixed group member as unchecked; the standalone mixed case passes. An SDK Select All control that derives its mixed state is not a substitute for the ordinary explicitly mixed member. The bare, stock bound and findable Collapsible still opens directly at 48px in frame one without a height transition, while bound non-findable opens from 0px and the findable panel still animates closed. The draft retains beta.23 and neither candidate is enabled.
+With both the Svelte package and core at 0.1.0-beta.24, the paired Checkbox candidate still reports an explicitly mixed group member as unchecked; the standalone mixed case passes. An SDK Select All control that derives its mixed state is not a substitute for the ordinary explicitly mixed member. The bare, stock bound and findable Collapsible still opens directly at 48px in frame one without a height transition, while bound non-findable opens from 0px and the findable panel still animates closed. The draft retains beta.23. The Collapsible migration uses the controller wrapper described above. The Checkbox migration remains blocked by the grouped mixed-state behavior.

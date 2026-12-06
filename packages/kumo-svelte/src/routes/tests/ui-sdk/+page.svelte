@@ -3,6 +3,7 @@
   import { onMount } from "svelte";
   let ready = $state(false);
   onMount(() => { ready = true; });
+  import { Collapsible } from '#lib/components/collapsible/index.js';
   import { Checkbox } from '#lib/components/checkbox/index.js';
   import { Radio } from '#lib/components/radio/index.js';
   import { Meter } from '#lib/components/meter/index.js';
@@ -14,6 +15,9 @@
     { value: 'two', label: 'Activity' },
     { value: 'three', label: 'Longer settings' }
   ];
+  let disclosureOpen = $state(false);
+  let disclosureChanges = $state(0);
+  let disclosureComplete = $state<boolean | undefined>();
   let checked = $state(false);
   let reading = $state(30);
   let choice = $state(false);
@@ -28,6 +32,19 @@
 </script>
 
 <main data-ready={ready} style="margin: 24px; width: 440px; font-family: sans-serif">
+  <section data-case="collapsible">
+    <Collapsible.Root bind:open={disclosureOpen} onOpenChange={() => disclosureChanges++}
+      onOpenChangeComplete={(next) => { disclosureComplete = next; }}>
+      <Collapsible.DefaultTrigger>Details</Collapsible.DefaultTrigger>
+      <Collapsible.DefaultPanel hiddenUntilFound><a href="#details">More information</a></Collapsible.DefaultPanel>
+    </Collapsible.Root>
+    <Collapsible.Root disabled>
+      <Collapsible.DefaultTrigger>Unavailable details</Collapsible.DefaultTrigger>
+      <Collapsible.DefaultPanel hiddenUntilFound>Not available</Collapsible.DefaultPanel>
+    </Collapsible.Root>
+    <output>{disclosureOpen}:{disclosureChanges}:{disclosureComplete}</output>
+    <button type="button" onclick={() => { disclosureOpen = !disclosureOpen; }}>Set disclosure</button>
+  </section>
   <section data-case="meter">
     <Meter label="Storage" min={10} max={110} value={reading} indicatorClassName="parity-meter-indicator" />
     <Meter label="Requests" value={75} customValue="750 / 1,000" />

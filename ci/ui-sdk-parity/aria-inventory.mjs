@@ -44,6 +44,7 @@ const notes = {
   table: 'Paired native table semantics, mixed selection, focus, resize handle and geometry',
   text: 'Paired native heading, paragraph and typography',
   pagination: 'Paired landmarks, native disabled boundaries, live range text, step focus and page editing',
+  menubar: 'Paired native navigation, named view buttons, sequential and arrow focus, action and motion',
   meter: 'Paired named ranges, clamping, custom value and running width motion',
   'clipboard-text': 'Paired mask state, real clipboard writes, live feedback and icon motion',
   'inline-copy-text': 'Paired real clipboard writes, cancelable button activation, focus and reduced motion',

@@ -11,6 +11,12 @@
     PopoverContent as SDKPopoverContent, PopoverTitle as SDKPopoverTitle } from '@ui-sdk/svelte/popover';
   import { Select as SDKSelect, SelectTrigger as SDKSelectTrigger, SelectContent as SDKSelectContent,
     SelectItem as SDKSelectItem } from '@ui-sdk/svelte/select';
+  import List from 'phosphor-svelte/lib/List';
+  import SquaresFour from 'phosphor-svelte/lib/SquaresFour';
+  import { MenuBar } from '#lib/components/menu-bar/index.js';
+  import { Menubar as SDKMenubar } from '@ui-sdk/svelte/menubar';
+  import { Menu as SDKMenu, MenuTrigger as SDKMenuTrigger, MenuContent as SDKMenuContent,
+    MenuItem as SDKMenuItem } from '@ui-sdk/svelte/menu';
   import { Select } from '#lib/components/select/index.js';
   import { Sidebar } from '#lib/components/sidebar/index.js';
   import { Popover } from '#lib/components/popover/index.js';
@@ -63,6 +69,7 @@
     { value: 'three', label: 'Longer settings' }
   ];
   const sampleCode = 'const count = 2;\nconsole.log(count);';
+  let menuView = $state('list');
   let stockRegion = $state<string | null>('east');
   let selectedRegion = $state<unknown>('east');
   let enabledRegions = $state<unknown>([]);
@@ -124,6 +131,27 @@
 </script>
 
 <main data-ready={ready} style="margin: 24px; width: 440px; font-family: sans-serif">
+  <section data-case="menubar">
+    <MenuBar class="h-9 w-fit" isActive={menuView} optionIds options={[
+      { id: 'list', icon: List, tooltip: 'List view', onClick: () => { menuView = 'list'; } },
+      { id: 'grid', icon: SquaresFour, tooltip: 'Grid view', onClick: () => { menuView = 'grid'; } },
+    ]} />
+    <button type="button">After views</button>
+    <output>{menuView}</output>
+  </section>
+  <section data-case="stock-menubar">
+    <SDKMenubar aria-label="Stock view menus">
+      <SDKMenu>
+        <SDKMenuTrigger>List view</SDKMenuTrigger>
+        <SDKMenuContent><SDKMenuItem>List action</SDKMenuItem></SDKMenuContent>
+      </SDKMenu>
+      <SDKMenu>
+        <SDKMenuTrigger>Grid view</SDKMenuTrigger>
+        <SDKMenuContent><SDKMenuItem>Grid action</SDKMenuItem></SDKMenuContent>
+      </SDKMenu>
+    </SDKMenubar>
+    <button type="button">After views</button>
+  </section>
   <section data-case="native">
     <Text as="h2" variant="heading">Service status</Text>
     <Text as="p" size="sm" color="subtle">Current region</Text>

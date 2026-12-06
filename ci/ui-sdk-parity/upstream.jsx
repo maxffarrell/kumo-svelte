@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ListIcon, SquaresFourIcon } from '@phosphor-icons/react';
+import { MenuBar } from '@cloudflare/kumo/components/menubar';
 import { Select } from '@cloudflare/kumo/components/select';
 import { Sidebar } from '@cloudflare/kumo/components/sidebar';
 import { Popover } from '@cloudflare/kumo/components/popover';
@@ -55,6 +57,20 @@ const selectRegions = {
   middle: 'Middle',
   west: 'West',
 };
+
+function MenuBarFixture() {
+  const [view, setView] = useState('list');
+  return (
+    <section data-case="menubar">
+      <MenuBar className="h-9 w-fit" isActive={view} optionIds options={[
+        { id: 'list', icon: <ListIcon />, tooltip: 'List view', onClick: () => setView('list') },
+        { id: 'grid', icon: <SquaresFourIcon />, tooltip: 'Grid view', onClick: () => setView('grid') },
+      ]} />
+      <button type="button">After views</button>
+      <output>{view}</output>
+    </section>
+  );
+}
 
 function SelectFixture() {
   const [region, setRegion] = useState('east');
@@ -469,6 +485,7 @@ function Fixture() {
           </div>
         </Sidebar.Provider>
       </section>
+      <MenuBarFixture />
       <SelectFixture />
       <ToolbarFixture />
       <DialogFixture />

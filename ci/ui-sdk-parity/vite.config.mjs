@@ -15,6 +15,7 @@ export default defineConfig({
       '@cloudflare/kumo/components/inline-copy-text',
       '@cloudflare/kumo/components/input',
       '@cloudflare/kumo/components/pagination',
+      '@cloudflare/kumo/components/popover',
       '@cloudflare/kumo/components/sensitive-input',
       '@cloudflare/kumo/components/table',
       '@cloudflare/kumo/components/table-of-contents',

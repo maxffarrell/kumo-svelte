@@ -39,7 +39,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | menubar | menu-bar | `label` | `label` | No direct import | Not run |
 | meter | meter | — | — | UI SDK | Paired named ranges, clamping, custom value and running width motion |
 | pagination | pagination | `atomic`, `label`, `live` | `atomic`, `label`, `live` | UI SDK | Paired landmarks, native disabled boundaries, live range text, step focus and page editing |
-| popover | popover | — | `hidden` | Bits UI | Not run |
+| popover | popover | — | `hidden` | Bits UI | Paired trigger relationships, delayed hover, motion and dismissal; stock outside focus differs |
 | radio | radio | — | `labelledby` | UI SDK | Paired controls, RTL, layout and immediate reset with native submission compatibility |
 | select | select | `label`, `labelledby` | `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Not run |
 | sensitive-input | sensitive-input | `describedby`, `disabled`, `hidden`, `label`, `live` | `describedby`, `disabled`, `hidden`, `invalid`, `label`, `live` | No direct import | Paired mask and reveal, focus, clipboard and FormData; stock SDK edits while masked |

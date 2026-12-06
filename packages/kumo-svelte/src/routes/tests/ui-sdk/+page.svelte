@@ -7,6 +7,9 @@
     PaginationNext as SDKPaginationNext } from '@ui-sdk/svelte/pagination';
   import { PasswordInput as SDKPassword, PasswordInputControl as SDKPasswordControl,
     PasswordInputToggle as SDKPasswordToggle } from '@ui-sdk/svelte/password-input';
+  import { Popover as SDKPopover, PopoverTrigger as SDKPopoverTrigger,
+    PopoverContent as SDKPopoverContent, PopoverTitle as SDKPopoverTitle } from '@ui-sdk/svelte/popover';
+  import { Popover } from '#lib/components/popover/index.js';
   import { TagInput } from '#lib/components/tag-input/index.js';
   import { TokenInput as SDKTokens, TokenInputEditor as SDKTokenEditor } from '@ui-sdk/svelte/token-input';
   import { Toolbar as SDKToolbar, ToolbarButton as SDKToolbarButton } from '@ui-sdk/svelte/toolbar';
@@ -378,6 +381,28 @@
     <SDKTokens>
       <SDKTokenEditor aria-label="Stock token editor" />
     </SDKTokens>
+  </section>
+  <section data-case="popover" style:padding="64px 80px" style:display="flex" style:gap="24px">
+    <Popover title="Result details" description="Details about this result." side="bottom" align="start" sideOffset={12}>
+      {#snippet trigger(props)}<button {...props}>Open details</button>{/snippet}
+      <button type="button">First popover action</button>
+      <button type="button">Last popover action</button>
+    </Popover>
+    <Popover title="Hover result" description="Move into this popup." side="bottom" align="start"
+      sideOffset={12} openOnHover delay={300}>
+      {#snippet trigger(props)}<button {...props}>Hover details</button>{/snippet}
+    </Popover>
+    <button type="button">Outside popover</button>
+  </section>
+  <section data-case="stock-popover">
+    <SDKPopover>
+      <SDKPopoverTrigger>Stock popover trigger</SDKPopoverTrigger>
+      <SDKPopoverContent finalFocus="trigger">
+        <SDKPopoverTitle>Stock popover details</SDKPopoverTitle>
+        <button type="button">Stock popover action</button>
+      </SDKPopoverContent>
+    </SDKPopover>
+    <button type="button">Outside stock popover</button>
   </section>
   <section data-case="toolbar">
     <Toolbar aria-label="Result tools">

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Popover } from '@cloudflare/kumo/components/popover';
 import { TagInput } from '@cloudflare/kumo/components/tag-input';
 import { Toolbar } from '@cloudflare/kumo/components/toolbar';
 import { Dialog } from '@cloudflare/kumo/components/dialog';
@@ -408,6 +409,25 @@ function Fixture() {
         <button type="button">After regions</button>
         <TagInput label="Locked regions" aria-label="Locked regions" name="locked" defaultValue={['saved']} readOnly />
       </form>
+      <section data-case="popover" style={{ padding: '64px 80px', display: 'flex', gap: 24 }}>
+        <Popover.Root>
+          <Popover.Trigger>Open details</Popover.Trigger>
+          <Popover.Content side="bottom" align="start" sideOffset={12}>
+            <Popover.Title>Result details</Popover.Title>
+            <Popover.Description>Details about this result.</Popover.Description>
+            <button type="button">First popover action</button>
+            <button type="button">Last popover action</button>
+          </Popover.Content>
+        </Popover.Root>
+        <Popover.Root>
+          <Popover.Trigger openOnHover delay={300} closeDelay={300}>Hover details</Popover.Trigger>
+          <Popover.Content side="bottom" align="start" sideOffset={12}>
+            <Popover.Title>Hover result</Popover.Title>
+            <Popover.Description>Move into this popup.</Popover.Description>
+          </Popover.Content>
+        </Popover.Root>
+        <button type="button">Outside popover</button>
+      </section>
       <ToolbarFixture />
       <DialogFixture />
       <DialogFixture preventOutside />

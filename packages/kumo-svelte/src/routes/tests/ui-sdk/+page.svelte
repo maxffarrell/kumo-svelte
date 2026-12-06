@@ -15,6 +15,8 @@
   import { BarChart } from 'echarts/charts';
   import { AriaComponent, GridComponent } from 'echarts/components';
   import { CanvasRenderer } from 'echarts/renderers';
+  import { ToastRegion as SDKToastRegion, createToaster } from '@ui-sdk/svelte/toast';
+  import { Toasty, createKumoToastManager } from '#lib/components/toasty/index.js';
   import { Chart } from '#lib/components/chart/index.js';
   import List from 'phosphor-svelte/lib/List';
   import SquaresFour from 'phosphor-svelte/lib/SquaresFour';
@@ -76,6 +78,9 @@
     { value: 'three', label: 'Longer settings' }
   ];
   const sampleCode = 'const count = 2;\nconsole.log(count);';
+  const stockToasts = createToaster({ duration: 10000 });
+  const toasts = createKumoToastManager();
+  let undoCount = $state(0);
   let chartRaised = $state(false);
   let chartNarrow = $state(false);
   let chartNamed = $state(true);
@@ -143,6 +148,19 @@
 </script>
 
 <main data-ready={ready} style="margin: 24px; width: 440px; font-family: sans-serif">
+  <section data-case="stock-toast">
+    <button type="button" onclick={() => stockToasts('SDK notification')}>Notify with SDK</button>
+    <SDKToastRegion toaster={stockToasts} aria-label="SDK notifications" />
+  </section>
+  <section data-case="toast">
+    <Toasty toastManager={toasts}>
+      <button type="button" onclick={() => toasts.add({
+        id: 'deployment', title: 'Deployment saved', description: 'Changes were published',
+        timeout: 0, variant: 'success', actions: [{ children: 'Undo', onClick: () => { undoCount++; } }],
+      })}>Notify</button>
+      <output>{undoCount}</output>
+    </Toasty>
+  </section>
   <section data-case="chart" style:width={chartNarrow ? '240px' : '360px'}>
     <Chart {echarts} height={180} isDarkMode={chartDark}
       options={{

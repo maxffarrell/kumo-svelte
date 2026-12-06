@@ -52,7 +52,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | tabs | tabs | `hidden`, `label`, `selected` | `hidden`, `label`, `selected` | UI SDK | Paired fixture (partial state coverage) |
 | tag-input | tag-input | `invalid`, `label` | `describedby`, `invalid`, `label` | UI SDK | Paired validation, real paste, chip actions, focus and repeated form values |
 | text | text | — | — | No direct import | Paired native heading, paragraph and typography |
-| toast | toasty | `label` | `atomic`, `label`, `live`, `relevant` | Bits UI | Not run |
+| toast | toasty | `label` | `atomic`, `label`, `live`, `relevant` | Bits UI | Paired named notifications, Undo and Close focus, pointer hit target, deduplication and actual entrance/exit motion |
 | toolbar | toolbar | `hidden`, `label`, `labelledby` | `expanded`, `hidden`, `label`, `labelledby` | No direct import | Paired toolbar names, actions, caret and arrow focus; stock SDK has one Tab stop |
 | tooltip | tooltip | — | — | Bits UI | Paired descriptions, motion and scoped timing; stock SDK differs across providers and on disable |
 | — | logo | — | `hidden`, `label` | No direct import | Svelte-only; browser-verified names, dimensions and decorative paths |

@@ -282,7 +282,6 @@
     >
       {#each toastItems as toast, toastIndex (toast.id)}
         <div
-          use:measureToast={toast.id}
           use:swipeToast={toast.id}
           class={cn(
             'absolute end-0 bottom-0 start-auto z-[calc(1000-var(--toast-index))] me-0 h-[var(--height)] w-full origin-bottom select-none',
@@ -303,7 +302,7 @@
           data-expanded={expanded ? '' : undefined}
           data-limited={toastIndex >= visibleToasts ? '' : undefined}
         >
-          <div data-kumo-part="surface" class={cn(toastRootClass(toast.variant), toast.bump && ((toast.updateKey ?? 0) % 2 ? 'animate-toast-bump' : 'animate-toast-bump-alternate'))}>
+          <div use:measureToast={toast.id} data-kumo-part="surface" class={cn('relative w-full', toastRootClass(toast.variant), toast.bump && ((toast.updateKey ?? 0) % 2 ? 'animate-toast-bump' : 'animate-toast-bump-alternate'))}>
           <KumoToastContent
             {toast}
             behind={!expanded && toastIndex > 0}

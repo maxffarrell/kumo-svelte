@@ -52,7 +52,8 @@ export default defineConfig({
       '@cloudflare/kumo/components/tag-input',
       '@cloudflare/kumo/components/text',
       '@cloudflare/kumo/components/toolbar',
-      '@cloudflare/kumo/components/tooltip'
+      '@cloudflare/kumo/components/tooltip',
+      '@cloudflare/kumo/components/toast'
     ]
   }
 });

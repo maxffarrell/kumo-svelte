@@ -7,6 +7,7 @@ import { BarChart } from 'echarts/charts';
 import { AriaComponent, GridComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import { Chart } from '@cloudflare/kumo/components/chart';
+import { Toasty, createKumoToastManager } from '@cloudflare/kumo/components/toast';
 import { Select } from '@cloudflare/kumo/components/select';
 import { Sidebar } from '@cloudflare/kumo/components/sidebar';
 import { Popover } from '@cloudflare/kumo/components/popover';
@@ -64,6 +65,22 @@ const selectRegions = {
   middle: 'Middle',
   west: 'West',
 };
+
+function ToastFixture() {
+  const [manager] = useState(() => createKumoToastManager());
+  const [undo, setUndo] = useState(0);
+  return (
+    <section data-case="toast">
+      <Toasty toastManager={manager}>
+        <button type="button" onClick={() => manager.add({
+          id: 'deployment', title: 'Deployment saved', description: 'Changes were published',
+          timeout: 0, variant: 'success', actions: [{ children: 'Undo', onClick: () => setUndo(count => count + 1) }],
+        })}>Notify</button>
+        <output>{undo}</output>
+      </Toasty>
+    </section>
+  );
+}
 
 function ChartFixture() {
   const [raised, setRaised] = useState(false);
@@ -521,6 +538,7 @@ function Fixture() {
           </div>
         </Sidebar.Provider>
       </section>
+      <ToastFixture />
       <ChartFixture />
       <MenuBarFixture />
       <SelectFixture />

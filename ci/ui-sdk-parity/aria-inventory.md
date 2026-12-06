@@ -33,7 +33,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | input-group | input-group | `hidden`, `invalid`, `label` | `describedby`, `hidden`, `invalid`, `label` | UI SDK | Paired group and field names, suffix focus, sibling action, canceled reset and data |
 | label | label | `label` | `label` | UI SDK | Paired native association, accessible names, optional content and focus |
 | layer-card | layer-card | — | — | No direct import | Paired named region and layer geometry and styles |
-| layer-dialog | layer-dialog | `describedby`, `hidden`, `label` | `hidden`, `label` | Bits UI | Not run |
+| layer-dialog | layer-dialog | `describedby`, `hidden`, `label` | `hidden`, `label` | Bits UI | Paired nested alert, names and descriptions, focus and dismissal, desktop and bottom-sheet motion |
 | link | link | `hidden` | `hidden` | No direct import | Paired native focus, navigation, visual variants and hover transitions |
 | loader | loader | `label` | `label` | No direct import | Paired named status and running SVG motion in both preferences |
 | menubar | menu-bar | `label` | `label` | No direct import | Paired native navigation, named view buttons, sequential and arrow focus, action and motion |

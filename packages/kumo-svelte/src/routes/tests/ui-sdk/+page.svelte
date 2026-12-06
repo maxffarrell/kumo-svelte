@@ -16,6 +16,7 @@
   import { AriaComponent, GridComponent } from 'echarts/components';
   import { CanvasRenderer } from 'echarts/renderers';
   import { ToastRegion as SDKToastRegion, createToaster } from '@ui-sdk/svelte/toast';
+  import { LayerDialog } from '#lib/components/layer-dialog/index.js';
   import { Toasty, createKumoToastManager } from '#lib/components/toasty/index.js';
   import { Chart } from '#lib/components/chart/index.js';
   import List from 'phosphor-svelte/lib/List';
@@ -148,6 +149,29 @@
 </script>
 
 <main data-ready={ready} style="margin: 24px; width: 440px; font-family: sans-serif">
+  <section data-case="layer-dialog">
+    <LayerDialog>
+      <LayerDialog.Trigger>Open profile</LayerDialog.Trigger>
+      <LayerDialog.Content size="base" closeLabel="Close profile">
+        <LayerDialog.Title>Edit profile</LayerDialog.Title>
+        <LayerDialog.Description>Update the profile details.</LayerDialog.Description>
+        <LayerDialog.Body>
+          <input type="text" aria-label="Profile name" />
+          <LayerDialog.Alert>
+            <LayerDialog.Trigger>Delete profile</LayerDialog.Trigger>
+            <LayerDialog.Content>
+              <LayerDialog.Title>Confirm deletion</LayerDialog.Title>
+              <LayerDialog.Description>This cannot be undone.</LayerDialog.Description>
+              <LayerDialog.Body>Removes the saved profile.</LayerDialog.Body>
+              <LayerDialog.Actions dismissLabel="Keep profile">
+                <LayerDialog.Action variant="destructive">Delete permanently</LayerDialog.Action>
+              </LayerDialog.Actions>
+            </LayerDialog.Content>
+          </LayerDialog.Alert>
+        </LayerDialog.Body>
+      </LayerDialog.Content>
+    </LayerDialog>
+  </section>
   <section data-case="stock-toast">
     <button type="button" onclick={() => stockToasts('SDK notification')}>Notify with SDK</button>
     <SDKToastRegion toaster={stockToasts} aria-label="SDK notifications" />

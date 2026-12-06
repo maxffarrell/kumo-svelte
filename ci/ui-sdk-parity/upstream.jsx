@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { SensitiveInput } from '@cloudflare/kumo/components/sensitive-input';
 import { TableOfContents } from '@cloudflare/kumo/components/table-of-contents';
 import { Code, CodeBlock } from '@cloudflare/kumo/components/code';
 import { CodeHighlighted, ShikiProvider } from '@cloudflare/kumo/code';
@@ -40,6 +41,19 @@ const items = [
 ];
 
 const sampleCode = 'const count = 2;\nconsole.log(count);';
+
+function SensitiveInputFixture() {
+  const [value, setValue] = useState('initial fixture');
+  return (
+    <form data-case="sensitive" style={{ width: 320 }}>
+      <SensitiveInput id="sensitive-fixture" label="Fixture token" aria-label="Fixture token" name="token"
+        value={value} onValueChange={setValue} />
+      <SensitiveInput label="Unavailable fixture" aria-label="Unavailable fixture" name="disabled"
+        defaultValue="disabled fixture" disabled />
+      <button type="button">After token</button>
+    </form>
+  );
+}
 
 function ContentFixture() {
   const [section, setSection] = useState('introduction');
@@ -327,6 +341,7 @@ function Fixture() {
       <InputGroupFixture />
       <PaginationFixture />
       <ContentFixture />
+      <SensitiveInputFixture />
       <form data-case="copy" style={{ width: 320 }}>
         <div data-copy="masked">
           <ClipboardText size="base" text="Visible fixture" textToCopy="Copied fixture" masked

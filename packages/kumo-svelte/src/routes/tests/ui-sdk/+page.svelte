@@ -5,6 +5,9 @@
   onMount(() => { ready = true; });
   import { Pagination as SDKPagination, PaginationPrevious as SDKPaginationPrevious,
     PaginationNext as SDKPaginationNext } from '@ui-sdk/svelte/pagination';
+  import { PasswordInput as SDKPassword, PasswordInputControl as SDKPasswordControl,
+    PasswordInputToggle as SDKPasswordToggle } from '@ui-sdk/svelte/password-input';
+  import { SensitiveInput } from '#lib/components/sensitive-input/index.js';
   import { TableOfContents } from '#lib/components/table-of-contents/index.js';
   import { Code, CodeBlock, CodeHighlighted } from '#lib/components/code/index.js';
   import { Pagination } from '#lib/components/pagination/index.js';
@@ -47,6 +50,7 @@
     { value: 'three', label: 'Longer settings' }
   ];
   const sampleCode = 'const count = 2;\nconsole.log(count);';
+  let fixtureToken = $state('initial fixture');
   let currentContents = $state('introduction');
   let stockPage = $state(1);
   let resultPage = $state(1);
@@ -328,6 +332,19 @@
     <output>{hostPath}:{queryActions}</output>
     <button type="reset">Reset controls</button>
   </form>
+  <form data-case="sensitive" style:width="320px">
+    <SensitiveInput id="sensitive-fixture" label="Fixture token" aria-label="Fixture token" name="token"
+      bind:value={fixtureToken} />
+    <SensitiveInput label="Unavailable fixture" aria-label="Unavailable fixture" name="disabled"
+      defaultValue="disabled fixture" disabled />
+    <button type="button">After token</button>
+  </form>
+  <section data-case="stock-password">
+    <SDKPassword defaultValue="stock fixture">
+      <SDKPasswordControl aria-label="Stock password" />
+      <SDKPasswordToggle>Show stock password</SDKPasswordToggle>
+    </SDKPassword>
+  </section>
   <form data-case="copy" style:width="320px">
     <div data-copy="masked">
       <ClipboardText size="base" text="Visible fixture" textToCopy="Copied fixture" masked

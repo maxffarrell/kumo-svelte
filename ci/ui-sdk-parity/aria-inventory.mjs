@@ -25,6 +25,7 @@ const notes = {
   'button-group': 'Paired named group, focus order and joined button geometry',
   banner: 'Paired native message, action navigation and warning styles',
   breadcrumbs: 'Paired landmark, current state, focus and responsive variants',
+  dialog: 'Paired modal and alert names and relationships, focus, dismissal, portal and running motion',
   empty: 'Paired heading, clipboard effect and feedback motion differences',
   field: 'Paired label association, descriptions, focus and layout; Svelte Field description is not automatically associated',
   'input-group': 'Paired group and field names, suffix focus, sibling action, canceled reset and data',

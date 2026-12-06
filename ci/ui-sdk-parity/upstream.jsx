@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Dialog } from '@cloudflare/kumo/components/dialog';
 import { Flow } from '@cloudflare/kumo/components/flow';
 import { SensitiveInput } from '@cloudflare/kumo/components/sensitive-input';
 import { TableOfContents } from '@cloudflare/kumo/components/table-of-contents';
@@ -42,6 +43,27 @@ const items = [
 ];
 
 const sampleCode = 'const count = 2;\nconsole.log(count);';
+
+function DialogFixture({ alert = false, preventOutside = false }) {
+  const [open, setOpen] = useState(false);
+  const title = alert ? 'Confirm removal' : preventOutside ? 'Protected fixture' : 'Edit fixture';
+  return (
+    <div data-dialog={alert ? 'alert' : preventOutside ? 'protected' : 'normal'}>
+      <Dialog.Root role={alert ? 'alertdialog' : 'dialog'} open={open} onOpenChange={setOpen}
+        disablePointerDismissal={preventOutside}>
+        <Dialog.Trigger>{title}</Dialog.Trigger>
+        <Dialog container={preventOutside ? document.getElementById("fixture-dialog-portal") : undefined}>
+          <Dialog.Title>{title}</Dialog.Title>
+          <Dialog.Description>Use the available actions.</Dialog.Description>
+          <div style={{ marginTop: 16 }}>
+            <button type="button" onClick={() => setOpen(false)}>Cancel action</button>
+            <button type="button">Continue action</button>
+          </div>
+        </Dialog>
+      </Dialog.Root>
+    </div>
+  );
+}
 
 function FlowFixture() {
   const [overflow, setOverflow] = useState({ x: false, y: false });
@@ -360,6 +382,10 @@ function Fixture() {
       <ContentFixture />
       <SensitiveInputFixture />
       <FlowFixture />
+      <div id="fixture-dialog-portal" />
+      <DialogFixture />
+      <DialogFixture preventOutside />
+      <DialogFixture alert />
       <form data-case="copy" style={{ width: 320 }}>
         <div data-copy="masked">
           <ClipboardText size="base" text="Visible fixture" textToCopy="Copied fixture" masked

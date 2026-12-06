@@ -22,7 +22,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | command-palette | command-palette | — | `hidden`, `label` | Bits UI | Not run |
 | date-picker | date-picker | `disabled`, `hidden` | `hidden`, `label`, `pressed` | No direct import | Not run |
 | date-range-picker | date-range-picker | `label` | `hidden`, `label` | Bits UI | Not run |
-| dialog | dialog | — | — | Bits UI | Not run |
+| dialog | dialog | — | `expanded` | UI SDK | Paired modal and alert names and relationships, focus, dismissal, portal and running motion |
 | dropdown | dropdown-menu | — | — | Bits UI | Not run |
 | empty | empty | `label` | `label` | No direct import | Paired heading, clipboard effect and feedback motion differences |
 | field | field | `label` | — | No direct import | Paired label association, descriptions, focus and layout; Svelte Field description is not automatically associated |

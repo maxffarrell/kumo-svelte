@@ -7,6 +7,7 @@
     PaginationNext as SDKPaginationNext } from '@ui-sdk/svelte/pagination';
   import { PasswordInput as SDKPassword, PasswordInputControl as SDKPasswordControl,
     PasswordInputToggle as SDKPasswordToggle } from '@ui-sdk/svelte/password-input';
+  import { Dialog } from '#lib/components/dialog/index.js';
   import { Flow } from '#lib/components/flow/index.js';
   import { SensitiveInput } from '#lib/components/sensitive-input/index.js';
   import { TableOfContents } from '#lib/components/table-of-contents/index.js';
@@ -51,6 +52,11 @@
     { value: 'three', label: 'Longer settings' }
   ];
   const sampleCode = 'const count = 2;\nconsole.log(count);';
+  let dialogOpen = $state(false);
+  let dialogChanges = $state<string[]>([]);
+  let dialogComplete = $state<boolean[]>([]);
+  let protectedOpen = $state(false);
+  let alertOpen = $state(false);
   let flowOverflow = $state({ x: false, y: false });
   let fixtureToken = $state('initial fixture');
   let currentContents = $state('introduction');
@@ -357,6 +363,32 @@
     </div>
     <output>{String(flowOverflow.x)}:{String(flowOverflow.y)}</output>
   </section>
+  <div id="fixture-dialog-portal"></div>
+  <div data-dialog="normal">
+    <Dialog title="Edit fixture" description="Use the available actions." bind:open={dialogOpen}
+      onOpenChange={(open) => { dialogChanges.push(`${open}:${dialogOpen}`); }}
+      onOpenChangeComplete={(open) => { dialogComplete.push(open); }}>
+      {#snippet trigger(props)}<button {...props}>Edit fixture</button>{/snippet}
+      <button type="button" onclick={() => { dialogOpen = false; }}>Cancel action</button>
+      <button type="button">Continue action</button>
+    </Dialog>
+    <output>{dialogChanges.join(",")}|{dialogComplete.join(",")}</output>
+  </div>
+  <div data-dialog="protected">
+    <Dialog title="Protected fixture" description="Use the available actions."
+      bind:open={protectedOpen} disablePointerDismissal container="#fixture-dialog-portal">
+      {#snippet trigger(props)}<Button {...props}>Protected fixture</Button>{/snippet}
+      <button type="button" onclick={() => { protectedOpen = false; }}>Cancel action</button>
+      <button type="button">Continue action</button>
+    </Dialog>
+  </div>
+  <div data-dialog="alert">
+    <Dialog title="Confirm removal" description="Use the available actions." role="alertdialog" bind:open={alertOpen}>
+      {#snippet trigger(props)}<button {...props}>Confirm removal</button>{/snippet}
+      <button type="button" onclick={() => { alertOpen = false; }}>Cancel action</button>
+      <button type="button">Continue action</button>
+    </Dialog>
+  </div>
   <form data-case="copy" style:width="320px">
     <div data-copy="masked">
       <ClipboardText size="base" text="Visible fixture" textToCopy="Copied fixture" masked

@@ -1,5 +1,5 @@
 <script lang="ts" generics="Value = unknown">
-  import { RadioGroup as RadioGroupPrimitive } from "bits-ui";
+  import { Radio as SDKRadio } from "@ui-sdk/svelte/radio";
   import { getContext } from "svelte";
   import type { Snippet } from "svelte";
   import { cn } from "#lib/utils/cn.js";
@@ -39,6 +39,8 @@
     value,
   }: Props<Value> = $props();
 
+  const componentId = $props.id();
+  const labelId = `${componentId}-label`;
   const group = getContext<RadioGroupContext | undefined>("kumo-radio-group");
   const appearance = $derived(
     group?.appearance === "segmented"
@@ -55,15 +57,25 @@
     group?.serializeValue(value) ??
       (typeof value === "string" ? value : String(value)),
   );
+
+  function keepSelectionOnReset(label: HTMLLabelElement) {
+    // Kumo retains the bound value when a form resets. Keep the SDK's native
+    // submission and validation control on that same value during the reset.
+    const input = label.querySelector<HTMLInputElement>(
+      ':scope > input[data-slot="radio-input"]',
+    );
+    if (input) input.defaultChecked = group?.selectedValue === primitiveValue;
+  }
 </script>
 
 {#snippet control()}
-  <RadioGroupPrimitive.Item
+  <SDKRadio
     data-checked={group?.selectedValue === primitiveValue ? "" : undefined}
     value={primitiveValue}
     {disabled}
     data-kumo-component="Radio"
     data-kumo-part="item"
+    aria-labelledby={labelId}
     class={cn(
       isCard
         ? "relative mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-0 bg-kumo-base ring focus:outline-hidden focus:ring-kumo-focus focus-visible:ring-2 focus-visible:ring-kumo-brand"
@@ -89,11 +101,13 @@
         </span>
       {/if}
     {/snippet}
-  </RadioGroupPrimitive.Item>
+  </SDKRadio>
 {/snippet}
 
 {#if appearance === "segmented"}
   <label
+    {@attach keepSelectionOnReset}
+    id={labelId}
     data-kumo-component="Radio"
     data-kumo-part="item-label"
     class={cn(
@@ -103,12 +117,13 @@
       className,
     )}
   >
-    <RadioGroupPrimitive.Item
+    <SDKRadio
       data-checked={group?.selectedValue === primitiveValue ? "" : undefined}
       value={primitiveValue}
       {disabled}
       data-kumo-component="Radio"
       data-kumo-part="item"
+      aria-labelledby={labelId}
       class="sr-only"
     />
     <span
@@ -117,6 +132,8 @@
   </label>
 {:else if isCard}
   <label
+    {@attach keepSelectionOnReset}
+    id={labelId}
     data-kumo-component="Radio"
     data-kumo-part="item-label"
     class={cn(
@@ -159,6 +176,8 @@
   </label>
 {:else}
   <label
+    {@attach keepSelectionOnReset}
+    id={labelId}
     data-kumo-component="Radio"
     data-kumo-part="item-label"
     class={cn(

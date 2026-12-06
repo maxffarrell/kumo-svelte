@@ -7,6 +7,7 @@ const implementations = [
   ['svelte', process.env.KUMO_SVELTE_URL ?? 'http://127.0.0.1:4187/tests/ui-sdk'],
 ];
 const browser = await chromium.launch();
+const referenceGeometry = new Map();
 try {
   for (const [implementation, url] of implementations) {
     for (const reducedMotion of ['no-preference', 'reduce']) {
@@ -25,6 +26,7 @@ try {
           90: group.getByRole('radio', { name: 'Ninety', exact: true }),
         };
         await expect(group).toBeVisible();
+        await expect(disabled).toHaveAttribute('aria-disabled', 'true');
         await expect(disabled).toBeDisabled();
         await expect(disabled).toHaveAttribute('aria-checked', 'false');
         const check = async (selected, value) => {
@@ -36,6 +38,34 @@ try {
           assert.deepEqual(await form.evaluate(el => [...new FormData(el)]), [['size', wireValue]]);
         };
         await check(first, 10);
+        const geometry = await group.getByRole('radio').evaluateAll(items => items.map(item => {
+          const label = item.closest('label');
+          const bounds = label.getBoundingClientRect();
+          const control = item.getBoundingClientRect();
+          const { backgroundColor } = getComputedStyle(item);
+          const { color, cursor, paddingInlineStart } = getComputedStyle(label);
+          return { width: bounds.width, height: bounds.height, control: [control.width, control.height],
+            backgroundColor, color, cursor, paddingInlineStart };
+        }));
+        const geometryKey = `${id}-${reducedMotion}`;
+        if (implementation === 'upstream') {
+          referenceGeometry.set(geometryKey, geometry);
+        } else {
+          for (const [index, actual] of geometry.entries()) {
+            const reference = referenceGeometry.get(geometryKey)[index];
+            // The text metrics differ slightly between the two package styles.
+            assert.ok(Math.abs(actual.width - reference.width) <= 1.1, `${id} radio ${index} width`);
+            assert.deepEqual([actual.height, actual.control, actual.cursor, actual.paddingInlineStart],
+              [reference.height, reference.control, reference.cursor, reference.paddingInlineStart]);
+            if (id === 'vertical') {
+              assert.equal(actual.backgroundColor, index === 0 ? 'oklch(0.085 0 0)' : reference.backgroundColor);
+              assert.equal(actual.color, 'oklch(0.205 0 none)');
+            } else {
+              assert.equal(actual.backgroundColor, reference.backgroundColor);
+              assert.equal(actual.color, reference.color);
+            }
+          }
+        }
         if (process.env.KUMO_PARITY_SCREENSHOTS) await form.screenshot({
           path: `${process.env.KUMO_PARITY_SCREENSHOTS}/radio-${implementation}-${id}-${reducedMotion}.png`,
           animations: 'disabled',
@@ -68,13 +98,20 @@ try {
         await expect(form).toHaveAttribute('data-transitions', '0');
         await form.getByText('Fifty', { exact: true }).click();
         await check(later[50], 50);
-        await form.evaluate(el => el.reset());
+        // Read FormData synchronously in the same task as native reset. A
+        // later update of the hidden input still allows a stale submission.
+        const immediatelyAfterReset = await form.evaluate(el => {
+          el.reset();
+          return [...new FormData(el)];
+        });
         await expect(later[50]).toHaveAttribute('aria-checked', 'true');
         await expect(form.locator('output')).toHaveText('number:50');
         // With controlled state, React keeps the selection but resets the
         // submitted native input; the existing Svelte wrapper preserves both.
-        assert.deepEqual(await form.evaluate(el => [...new FormData(el)]),
-          [['size', implementation === 'upstream' ? '10' : 'kumo-radio:number:50']]);
+        const resetData = [['size', implementation === 'upstream' ? '10' : 'kumo-radio:number:50']];
+        assert.deepEqual(immediatelyAfterReset, resetData);
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+        assert.deepEqual(await form.evaluate(el => [...new FormData(el)]), resetData);
         assert.deepEqual(await group.getByRole('radio').evaluateAll(items =>
           items.map(el => getComputedStyle(el).animationName)), ['none', 'none', 'none', 'none']);
       }
@@ -82,7 +119,7 @@ try {
       await page.close();
     }
   }
-  console.log('Radio baseline: names, checked and disabled states, pointer/keyboard, directions, numeric bindings, FormData, reduced motion.');
+  console.log('Radio: names, checked and disabled states, pointer/keyboard, directions, numeric bindings, immediate form reset, layout, and reduced motion.');
 } finally {
   await browser.close();
 }

@@ -40,7 +40,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | meter | meter | — | — | UI SDK | Paired named ranges, clamping, custom value and running width motion |
 | pagination | pagination | `atomic`, `label`, `live` | `atomic`, `label`, `live` | No direct import | Not run |
 | popover | popover | — | `hidden` | Bits UI | Not run |
-| radio | radio | — | `labelledby` | Bits UI | Paired baseline; SDK beta.24 candidate loses submitted value on controlled reset |
+| radio | radio | — | `labelledby` | UI SDK | Paired controls, RTL, layout and immediate reset with native submission compatibility |
 | select | select | `label`, `labelledby` | `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Not run |
 | sensitive-input | sensitive-input | `describedby`, `disabled`, `hidden`, `label`, `live` | `describedby`, `disabled`, `hidden`, `invalid`, `label`, `live` | No direct import | Not run |
 | sidebar | sidebar | `controls`, `expanded`, `hidden`, `label` | `controls`, `expanded`, `hidden`, `label` | No direct import | Not run |

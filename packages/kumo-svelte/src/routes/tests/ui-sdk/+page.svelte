@@ -5,6 +5,8 @@
   onMount(() => { ready = true; });
   import { Pagination as SDKPagination, PaginationPrevious as SDKPaginationPrevious,
     PaginationNext as SDKPaginationNext } from '@ui-sdk/svelte/pagination';
+  import { TableOfContents } from '#lib/components/table-of-contents/index.js';
+  import { Code, CodeBlock, CodeHighlighted } from '#lib/components/code/index.js';
   import { Pagination } from '#lib/components/pagination/index.js';
   import { Field } from '#lib/components/field/index.js';
   import { Input, Textarea } from '#lib/components/input/index.js';
@@ -43,6 +45,8 @@
     { value: 'two', label: 'Activity' },
     { value: 'three', label: 'Longer settings' }
   ];
+  const sampleCode = 'const count = 2;\nconsole.log(count);';
+  let currentContents = $state('introduction');
   let stockPage = $state(1);
   let resultPage = $state(1);
   let unknownPage = $state(1);
@@ -288,6 +292,26 @@
       <SDKPaginationNext aria-label="Next stock page">Next</SDKPaginationNext>
     </SDKPagination>
     <output>{stockPage}</output>
+  </section>
+  <section data-case="content" style:width="440px">
+    <TableOfContents aria-label="Fixture contents">
+      <TableOfContents.Title>In this guide</TableOfContents.Title>
+      <TableOfContents.List>
+        <TableOfContents.Item href="#content-intro" active={currentContents === 'introduction'}
+          onclick={() => { currentContents = 'introduction'; }}>Introduction</TableOfContents.Item>
+        <TableOfContents.Group label="Setup">
+          <TableOfContents.Item href="#content-install" active={currentContents === 'install'}
+            onclick={() => { currentContents = 'install'; }}>Installation</TableOfContents.Item>
+        </TableOfContents.Group>
+      </TableOfContents.List>
+    </TableOfContents>
+    <p id="content-intro">Start here</p>
+    <p id="content-install">Install the tool</p>
+    <section data-code="plain"><Code code={sampleCode} lang="ts" /></section>
+    <section data-code="block"><CodeBlock code={sampleCode} lang="ts" /></section>
+    <section data-code="highlight">
+      <CodeHighlighted code={sampleCode} lang="typescript" showLineNumbers showCopyButton highlightLines={[2]} />
+    </section>
   </section>
   <form data-case="copy" style:width="320px">
     <div data-copy="masked">

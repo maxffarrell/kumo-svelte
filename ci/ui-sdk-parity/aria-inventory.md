@@ -16,7 +16,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | checkbox | checkbox | `label`, `labelledby` | `checked`, `hidden`, `label`, `labelledby`, `required` | UI SDK | Paired mixed/checked states, card layout, focus and native submission/reset |
 | clipboard-text | clipboard-text | `label`, `live`, `pressed` | `hidden`, `label`, `live`, `pressed` | No direct import | Paired mask state, real clipboard writes, live feedback and icon motion |
 | cloudflare-logo | cloudflare-logo | `label` | `label` | No direct import | Paired native images, accessible link, popup navigation and layout |
-| code | code, code-highlighted | — | `hidden`, `label` | No direct import | Not run |
+| code | code, code-highlighted | — | `hidden`, `label` | No direct import | Paired code text, hidden line numbers, styling, highlight and clipboard action |
 | collapsible | collapsible | `hidden` | `expanded`, `hidden` | UI SDK | Paired findable opening and closing motion, live controls, and programmatic focus return |
 | combobox | combobox | `describedby`, `label`, `labelledby` | `describedby`, `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Not run |
 | command-palette | command-palette | — | `hidden`, `label` | Bits UI | Not run |
@@ -48,7 +48,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | surface | surface | — | — | No direct import | Paired native compatibility wrapper and computed styles |
 | switch | switch | `busy`, `checked`, `label`, `pressed` | `busy`, `checked`, `hidden`, `label`, `pressed` | UI SDK | Paired fixture (partial state coverage) |
 | table | table | `label` | `label` | No direct import | Paired native table semantics, mixed selection, focus, resize handle and geometry |
-| table-of-contents | table-of-contents | `current`, `label` | `current`, `label` | No direct import | Not run |
+| table-of-contents | table-of-contents | `current`, `label` | `current`, `label` | No direct import | Paired native lists, named links, current state, focus and navigation |
 | tabs | tabs | `hidden`, `label`, `selected` | `hidden`, `label`, `selected` | UI SDK | Paired fixture (partial state coverage) |
 | tag-input | tag-input | `invalid`, `label` | `describedby`, `invalid`, `label` | No direct import | Not run |
 | text | text | — | — | No direct import | Paired native heading, paragraph and typography |

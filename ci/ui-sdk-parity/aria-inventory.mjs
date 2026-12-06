@@ -17,6 +17,8 @@ const packages = (source) => {
   return bits && sdk ? 'Mixed' : bits ? 'Bits UI' : sdk ? 'UI SDK' : 'No direct import';
 };
 const notes = {
+  'code': 'Paired code text, hidden line numbers, styling, highlight and clipboard action',
+  'table-of-contents': 'Paired native lists, named links, current state, focus and navigation',
   badge: 'Paired native text, decorative dot, layout and styles',
   'cloudflare-logo': 'Paired native images, accessible link, popup navigation and layout',
   button: 'Paired action, disabled and busy states, native submission and outline motion',

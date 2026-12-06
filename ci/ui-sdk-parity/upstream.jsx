@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { TableOfContents } from '@cloudflare/kumo/components/table-of-contents';
+import { Code, CodeBlock } from '@cloudflare/kumo/components/code';
+import { CodeHighlighted, ShikiProvider } from '@cloudflare/kumo/code';
 import { Pagination } from '@cloudflare/kumo/components/pagination';
 import { Field } from '@cloudflare/kumo/components/field';
 import { Input, Textarea } from '@cloudflare/kumo/components/input';
@@ -35,6 +38,37 @@ const items = [
   { value: 'two', label: 'Activity' },
   { value: 'three', label: 'Longer settings' }
 ];
+
+const sampleCode = 'const count = 2;\nconsole.log(count);';
+
+function ContentFixture() {
+  const [section, setSection] = useState('introduction');
+  return (
+    <section data-case="content" style={{ width: 440 }}>
+      <TableOfContents aria-label="Fixture contents">
+        <TableOfContents.Title>In this guide</TableOfContents.Title>
+        <TableOfContents.List>
+          <TableOfContents.Item href="#content-intro" active={section === 'introduction'}
+            onClick={() => setSection('introduction')}>Introduction</TableOfContents.Item>
+          <TableOfContents.Group label="Setup">
+            <TableOfContents.Item href="#content-install" active={section === 'install'}
+              onClick={() => setSection('install')}>Installation</TableOfContents.Item>
+          </TableOfContents.Group>
+        </TableOfContents.List>
+      </TableOfContents>
+      <p id="content-intro">Start here</p>
+      <p id="content-install">Install the tool</p>
+      <section data-code="plain"><Code code={sampleCode} lang="ts" /></section>
+      <section data-code="block"><CodeBlock code={sampleCode} lang="ts" /></section>
+      <section data-code="highlight">
+        <ShikiProvider engine="javascript" languages={['typescript']}>
+          <CodeHighlighted code={sampleCode} lang="typescript" showLineNumbers showCopyButton
+            highlightLines={[2]} />
+        </ShikiProvider>
+      </section>
+    </section>
+  );
+}
 
 function PaginationFixture() {
   const [page, setPage] = useState(1);
@@ -272,6 +306,7 @@ function Fixture() {
       <TableFixture />
       <TextControlsFixture />
       <PaginationFixture />
+      <ContentFixture />
       <form data-case="copy" style={{ width: 320 }}>
         <div data-copy="masked">
           <ClipboardText size="base" text="Visible fixture" textToCopy="Copied fixture" masked

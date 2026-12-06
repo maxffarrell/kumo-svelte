@@ -21,7 +21,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | combobox | combobox | `describedby`, `label`, `labelledby` | `describedby`, `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Paired field association, live listbox options, filter, portaled pointer selection, and committed value on Escape |
 | command-palette | command-palette | — | `expanded`, `hidden`, `label` | Mixed | Paired disabled and selected results, keyboard shortcut, pointer, dialog focus and transitions, and custom portal |
 | date-picker | date-picker | `disabled`, `hidden` | `hidden`, `label`, `pressed` | UI SDK | SDK grids and month state, plus single-date selection; paired limited ranges, multi-month geometry, motion and local-date checks |
-| date-range-picker | date-range-picker | `label` | `hidden`, `label` | Bits UI | Paired range selection and hover; Svelte segment names, editing, focus and trusted and scripted form reset; stock SDK controls |
+| date-range-picker | date-range-picker | `label` | `hidden`, `label` | Mixed | SDK date-only grids, custom week start and time fallback; paired selection and hover; keyboard, segment ARIA and form reset |
 | dialog | dialog | — | `expanded` | UI SDK | Paired modal and alert names and relationships, focus, dismissal, portal and running motion |
 | dropdown | dropdown-menu | — | — | Bits UI | Paired named trigger, checkbox state, submenu relationship and focus, restored anchor, and opening motion |
 | empty | empty | `label` | `label` | No direct import | Paired heading, clipboard effect and feedback motion differences |

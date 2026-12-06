@@ -29,7 +29,7 @@ const notes = {
   banner: 'Paired native message, action navigation and warning styles',
   breadcrumbs: 'Paired landmark, current state, focus and responsive variants',
   'date-picker': 'SDK grids and month state, plus single-date selection; paired limited ranges, multi-month geometry, motion and local-date checks',
-  'date-range-picker': 'Paired range selection and hover; Svelte segment names, editing, focus and trusted and scripted form reset; stock SDK controls',
+  'date-range-picker': 'SDK date-only grids, custom week start and time fallback; paired selection and hover; keyboard, segment ARIA and form reset',
   dialog: 'Paired modal and alert names and relationships, focus, dismissal, portal and running motion',
   dropdown: 'Paired named trigger, checkbox state, submenu relationship and focus, restored anchor, and opening motion',
   empty: 'Paired heading, clipboard effect and feedback motion differences',

@@ -116,7 +116,20 @@ try {
         const grid = range.getByRole('grid').first();
         const start = grid.getByRole('button', { name: 'Tuesday, August 12, 2025', exact: true });
         const end = grid.getByRole('button', { name: 'Thursday, August 14, 2025', exact: true });
+        await expect(range.locator('[data-slot=calendar]')).toBeVisible();
         await expect(range.getByRole('grid')).toHaveCount(2);
+        await expect(grid.locator('tbody tr')).toHaveCount(6);
+        const nextMonth = range.getByRole('button', { name: 'Next', exact: true });
+        await nextMonth.click();
+        await expect(range.getByRole('grid').first().getByRole('button', {
+          name: 'Monday, September 1, 2025', exact: true,
+        })).toBeVisible();
+        await range.getByRole('button', { name: 'Previous', exact: true }).click();
+        await start.focus();
+        await start.press('ArrowRight');
+        await expect(grid.getByRole('button', { name: 'Wednesday, August 13, 2025', exact: true })).toBeFocused();
+        await page.keyboard.press('ArrowLeft');
+        await expect(start).toBeFocused();
         await expect(grid.getByRole('button', { name: 'Friday, August 1, 2025', exact: true })).toBeVisible();
         const rect = await start.boundingBox();
         rangeCell = [rect.width, rect.height];
@@ -172,6 +185,27 @@ try {
           return [immediate, Array.from(new FormData(form).entries())];
         });
         assert.deepEqual(scripted, [values, values]);
+
+        const customWeek = page.locator('[data-case=date-range-custom-week]');
+        const customTrigger = customWeek.locator('[data-segment=trigger]');
+        await customTrigger.press('Enter');
+        await expect(customWeek.locator('[data-slot=calendar]')).toBeVisible();
+        const customGrid = customWeek.getByRole('grid');
+        await expect(customGrid.locator('tbody tr')).toHaveCount(5);
+        await expect(customGrid.getByRole('columnheader').first()).toHaveText('Mon');
+        await expect(customGrid.getByRole('button', { name: 'Thursday, 1 January 2026', exact: true })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(customTrigger).toHaveAttribute('aria-expanded', 'false');
+
+        const timeRange = page.locator('[data-case=date-range-with-time]');
+        const timeTrigger = timeRange.locator('[data-segment=trigger]');
+        await expect(timeTrigger.getByRole('spinbutton', { name: /^hour,/ })).toHaveCount(2);
+        await timeTrigger.press('Enter');
+        await expect(timeRange.getByRole('grid')).toBeVisible();
+        await expect(timeRange.locator('[data-slot=calendar]')).toHaveCount(0);
+        await page.keyboard.press('Escape');
+        await expect(timeTrigger).toHaveAttribute('aria-expanded', 'false');
+
         const multi = page.locator('[data-case=date-picker-multiple]');
         await expect(multi.locator('[data-slot=calendar]')).toBeVisible();
         const tables = multi.getByRole('table');

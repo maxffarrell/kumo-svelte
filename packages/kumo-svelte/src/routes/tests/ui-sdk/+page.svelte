@@ -30,7 +30,7 @@
     DialogTitle as SDKDialogTitle, DialogTrigger as SDKDialogTrigger,
   } from '@ui-sdk/svelte/dialog';
   import { DatePicker as SDKDatePicker, DatePickerInput as SDKDatePickerInput } from '@ui-sdk/svelte/date-picker';
-  import { CalendarDate } from '@internationalized/date';
+  import { CalendarDate, CalendarDateTime } from '@internationalized/date';
   import { DatePicker, type DatePickerSelection } from '#lib/components/date-picker/index.js';
   import { DateRangePicker } from '#lib/components/date-range-picker/index.js';
   import { LayerDialog } from '#lib/components/layer-dialog/index.js';
@@ -305,6 +305,14 @@
     <output>{rangeDays}</output>
     <button type="reset">Reset date fields</button>
   </form>
+  <section data-case="date-range-custom-week">
+    <DateRangePicker placeholder={new CalendarDate(2026, 1, 1)} locale="en-GB"
+      weekStartsOn={1} fixedWeeks={false} numberOfMonths={1} calendarLabel="Invoice dates" />
+  </section>
+  <section data-case="date-range-with-time">
+    <DateRangePicker placeholder={new CalendarDateTime(2025, 8, 1, 9, 30)}
+      granularity="minute" hourCycle={24} numberOfMonths={1} />
+  </section>
   <section data-case="stock-calendar">
     <SDKCalendar mode="single" defaultMonth="2025-08" defaultValue="2025-08-12" />
     <button type="button">After SDK calendar</button>

@@ -4,6 +4,7 @@ import { Badge } from '@cloudflare/kumo/components/badge';
 import { CloudflareLogo, PoweredByCloudflare } from '@cloudflare/kumo/components/cloudflare-logo';
 import { Link } from '@cloudflare/kumo/components/link';
 import { Text } from '@cloudflare/kumo/components/text';
+import { Tooltip, TooltipProvider } from '@cloudflare/kumo/components/tooltip';
 import { Collapsible } from '@cloudflare/kumo/components/collapsible';
 import { Checkbox } from '@cloudflare/kumo/components/checkbox';
 import { Radio } from '@cloudflare/kumo/components/radio';
@@ -71,6 +72,18 @@ function Fixture() {
           <Collapsible.DefaultTrigger disabled>Unavailable details</Collapsible.DefaultTrigger>
           <Collapsible.DefaultPanel hiddenUntilFound>Not available</Collapsible.DefaultPanel>
         </Collapsible.Root>
+      </section>
+      <section data-case="tooltip" style={{ padding: '32px 120px' }}>
+        <button type="button">Before tooltip</button>
+        <TooltipProvider>
+          <Tooltip content="Save your changes" delay={180} render={<button type="button" />}>
+            Save draft
+          </Tooltip>
+          <Tooltip content="Unavailable explanation" disabled>
+            Unavailable hint
+          </Tooltip>
+        </TooltipProvider>
+        <button type="button">After tooltip</button>
       </section>
       <section data-case="meter">
         <Meter label="Storage" min={10} max={110} value={reading} indicatorClassName="parity-meter-indicator" />

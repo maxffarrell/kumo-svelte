@@ -6,7 +6,7 @@ The reference is published **Cloudflare Kumo 2.19.1**, matching the Svelte port'
 
 1. From this repository, install the frozen pnpm lockfile, install Playwright Chromium with `pnpm exec playwright install chromium` if needed, and start `pnpm dev --host 127.0.0.1 --port 4187`.
 2. In a separate temporary directory, create a private ESM package. Install `@cloudflare/kumo@2.19.1 react@19.2.0 react-dom@19.2.0 vite@8.4.0` with `npm install --ignore-scripts`. Copy `upstream.jsx` and `vite.config.mjs` here. Create `index.html` with `<!doctype html><html lang="en"><meta charset="utf-8"><div id="root"></div><script type="module" src="/upstream.jsx"></script></html>`. Serve it with `npx --no-install vite --host 127.0.0.1 --port 4189 --strictPort`.
-3. Run `node ci/ui-sdk-parity/compare.mjs`, `node ci/ui-sdk-parity/radio.mjs`, `node ci/ui-sdk-parity/collapsible.mjs`, and `node ci/ui-sdk-parity/native.mjs` from this repository. It fails on paired behavioral, computed-motion, or ARIA state mismatches. Set `KUMO_PARITY_SCREENSHOTS` to an existing directory to capture both fixtures; page screenshots are for review, not an asserted pixel baseline. Each local URL can be overridden with `KUMO_REACT_URL` or `KUMO_SVELTE_URL`.
+3. Run `node ci/ui-sdk-parity/compare.mjs`, `node ci/ui-sdk-parity/radio.mjs`, `node ci/ui-sdk-parity/collapsible.mjs`, `node ci/ui-sdk-parity/native.mjs`, and `node ci/ui-sdk-parity/tooltip.mjs` from this repository. It fails on paired behavioral, computed-motion, or ARIA state mismatches. Set `KUMO_PARITY_SCREENSHOTS` to an existing directory to capture both fixtures; page screenshots are for review, not an asserted pixel baseline. Each local URL can be overridden with `KUMO_REACT_URL` or `KUMO_SVELTE_URL`.
 4. With the upstream 2.19.1 tag fetched, regenerate the source inventory with `node ci/ui-sdk-parity/aria-inventory.mjs > ci/ui-sdk-parity/aria-inventory.md`.
 
 ## Coverage and differences
@@ -63,3 +63,11 @@ With both the Svelte package and core at 0.1.0-beta.24, the paired Checkbox cand
 - **Kumo Logo:** This Svelte-only family exposes both the default and a custom image name. The wordmark and mark-only fixtures measure 132×24px and 36×24px respectively, add no tab stops, and hide their decorative paths from accessibility.
 
 These are light-mode samples. The scripts assert computed CSS, navigation, and browser accessibility output. They do not capture audible screen-reader output.
+
+### Tooltip baseline
+
+`node ci/ui-sdk-parity/tooltip.mjs` checks delayed hover, disabled triggers, keyboard focus and Escape, exact button names, live accessible descriptions, and opening and closing opacity. The light top placement has a 10px visual gap and a 20px arrow. Popup widths differ by less than 1px; height, background, text color, and easing match. With reduced motion, Svelte skips the transitions while React retains a 150ms transition.
+
+Neither existing popup exposes the `tooltip` role in this fixture. The open Svelte trigger is described by the popup and loses that relationship on dismissal. The pinned React trigger has no computed description on hover or keyboard focus in the fixture. The test checks browser accessibility output and does not record speech.
+
+Tooltip still uses Bits UI. The stock SDK tooltip opens inside Kumo's disabled `TooltipProvider`, whose child Kumo tooltip stays closed even when focused. Stock SDK also uses an always-available description and an explicit `tooltip` role. The SDK's implicit grouping also lacks the public provider's configurable skip window and hoverable-content control. The test includes the mounted stock control so a migration can distinguish these differences from styling regressions.

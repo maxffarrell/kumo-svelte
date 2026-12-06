@@ -8,6 +8,8 @@
   import { Link } from '#lib/components/link/index.js';
   import { KumoLogo } from '#lib/components/logo/index.js';
   import { Text } from '#lib/components/text/index.js';
+  import { Tooltip, TooltipProvider } from '#lib/components/tooltip/index.js';
+  import { Tooltip as SDKTooltip, TooltipContent as SDKTooltipContent, TooltipTrigger as SDKTooltipTrigger } from '@ui-sdk/svelte/tooltip';
   import { Collapsible } from '#lib/components/collapsible/index.js';
   import { Checkbox } from '#lib/components/checkbox/index.js';
   import { Radio } from '#lib/components/radio/index.js';
@@ -78,6 +80,29 @@
     </Collapsible.Root>
     <output>{disclosureOpen}:{disclosureChanges}:{disclosureComplete}</output>
     <button type="button" onclick={() => { disclosureOpen = !disclosureOpen; }}>Set disclosure</button>
+  </section>
+  <section data-case="tooltip" style="padding: 32px 120px">
+    <button type="button">Before tooltip</button>
+    <TooltipProvider>
+      <Tooltip content="Save your changes" delay={180}>
+        {#snippet trigger(props)}
+          <button {...props} type="button">Save draft</button>
+        {/snippet}
+      </Tooltip>
+      <Tooltip content="Unavailable explanation" disabled>Unavailable hint</Tooltip>
+    </TooltipProvider>
+    <button type="button">After tooltip</button>
+    <TooltipProvider disabled>
+      <Tooltip content="Provider-disabled explanation" delay={0}>
+        {#snippet trigger(props)}
+          <button {...props} type="button">Provider-disabled hint</button>
+        {/snippet}
+      </Tooltip>
+      <SDKTooltip delay={0}>
+        <SDKTooltipTrigger>Stock SDK hint</SDKTooltipTrigger>
+        <SDKTooltipContent>SDK description</SDKTooltipContent>
+      </SDKTooltip>
+    </TooltipProvider>
   </section>
   <section data-case="meter">
     <Meter label="Storage" min={10} max={110} value={reading} indicatorClassName="parity-meter-indicator" />

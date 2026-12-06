@@ -3,6 +3,8 @@
   import { onMount } from "svelte";
   let ready = $state(false);
   onMount(() => { ready = true; });
+  import { ClipboardText } from '#lib/components/clipboard-text/index.js';
+  import { InlineCopyText } from '#lib/components/inline-copy-text/index.js';
   import { Banner } from '#lib/components/banner/index.js';
   import { Breadcrumbs } from '#lib/components/breadcrumbs/index.js';
   import { Empty } from '#lib/components/empty/index.js';
@@ -209,6 +211,15 @@
     </form>
     <div id="record-destination">Record destination</div>
   </section>
+  <form data-case="copy" style:width="320px">
+    <div data-copy="masked">
+      <ClipboardText size="base" text="Visible fixture" textToCopy="Copied fixture" masked
+        tooltip={{ text: 'Write fixture', copiedText: 'Fixture written' }} />
+    </div>
+    <div data-copy="inline">
+      <InlineCopyText value="Inline fixture value">Inline fixture display</InlineCopyText>
+    </div>
+  </form>
   <section data-case="label">
     <form>
       <Label for="parity-account" showOptional optionalLabel="(optional)">Account name</Label>

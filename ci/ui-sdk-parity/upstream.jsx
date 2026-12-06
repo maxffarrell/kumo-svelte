@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ClipboardText } from '@cloudflare/kumo/components/clipboard-text';
+import { InlineCopyText } from '@cloudflare/kumo/components/inline-copy-text';
 import { Banner } from '@cloudflare/kumo/components/banner';
 import { Breadcrumbs } from '@cloudflare/kumo/components/breadcrumbs';
 import { Empty } from '@cloudflare/kumo/components/empty';
@@ -194,6 +196,15 @@ function Fixture() {
         <button type="button">After tooltip</button>
       </section>
       <TooltipProvidersFixture />
+      <form data-case="copy" style={{ width: 320 }}>
+        <div data-copy="masked">
+          <ClipboardText size="base" text="Visible fixture" textToCopy="Copied fixture" masked
+            tooltip={{ text: "Write fixture", copiedText: "Fixture written" }} />
+        </div>
+        <div data-copy="inline">
+          <InlineCopyText value="Inline fixture value">Inline fixture display</InlineCopyText>
+        </div>
+      </form>
       <section data-case="label">
         <form>
           <Label htmlFor="parity-account" showOptional optionalLabel="(optional)">Account name</Label>

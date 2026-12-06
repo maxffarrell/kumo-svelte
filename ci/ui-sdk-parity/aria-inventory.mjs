@@ -33,6 +33,8 @@ const notes = {
   link: 'Paired native focus, navigation, visual variants and hover transitions',
   text: 'Paired native heading, paragraph and typography',
   meter: 'Paired named ranges, clamping, custom value and running width motion',
+  'clipboard-text': 'Paired mask state, real clipboard writes, live feedback and icon motion',
+  'inline-copy-text': 'Paired real clipboard writes, cancelable button activation, focus and reduced motion',
   checkbox: 'Paired mixed/checked states, card layout, focus and native submission/reset',
   collapsible: 'Paired findable opening and closing motion, live controls, and programmatic focus return',
   tooltip: 'Paired descriptions, motion and scoped timing; stock SDK differs across providers and on disable',

@@ -3,6 +3,11 @@
   import { onMount } from "svelte";
   let ready = $state(false);
   onMount(() => { ready = true; });
+  import { Badge } from '#lib/components/badge/index.js';
+  import { CloudflareLogo, PoweredByCloudflare } from '#lib/components/cloudflare-logo/index.js';
+  import { Link } from '#lib/components/link/index.js';
+  import { KumoLogo } from '#lib/components/logo/index.js';
+  import { Text } from '#lib/components/text/index.js';
   import { Collapsible } from '#lib/components/collapsible/index.js';
   import { Checkbox } from '#lib/components/checkbox/index.js';
   import { Radio } from '#lib/components/radio/index.js';
@@ -32,11 +37,36 @@
 </script>
 
 <main data-ready={ready} style="margin: 24px; width: 440px; font-family: sans-serif">
-  <section data-case="collapsible">
+  <section data-case="native">
+    <Text as="h2" variant="heading">Service status</Text>
+    <Text as="p" size="sm" color="subtle">Current region</Text>
+    <div data-native="badges">
+      <Badge>Active</Badge>
+      <Badge appearance="dot" variant="success">Healthy</Badge>
+      <Badge variant="outline">External</Badge>
+    </div>
+    <div data-native="links">
+      <Link href="#native-destination">Status details</Link>
+      <Link href="#native-plain-destination" variant="plain">Plain details</Link>
+    </div>
+    <div data-native="logos">
+      <CloudflareLogo style="width: 96px" />
+      <CloudflareLogo variant="glyph" color="black" style="width: 32px" />
+      <PoweredByCloudflare href="#powered-destination" />
+    </div>
+    <div id="native-destination">Details destination</div>
+    <div id="native-plain-destination">Plain destination</div>
+    <div id="powered-destination">Powered link destination</div>
+    <div data-native="kumo-logos">
+      <KumoLogo />
+      <KumoLogo title="Kumo mark" wordmark={false} />
+    </div>
+  </section>
+  <section data-case="collapsible" id="collapsible-details">
     <Collapsible.Root bind:open={disclosureOpen} onOpenChange={() => disclosureChanges++}
       onOpenChangeComplete={(next) => { disclosureComplete = next; }}>
       <Collapsible.DefaultTrigger>Details</Collapsible.DefaultTrigger>
-      <Collapsible.DefaultPanel hiddenUntilFound><a href="#details">More information</a></Collapsible.DefaultPanel>
+      <Collapsible.DefaultPanel hiddenUntilFound><a href="#collapsible-details">More information</a></Collapsible.DefaultPanel>
     </Collapsible.Root>
     <Collapsible.Root disabled>
       <Collapsible.DefaultTrigger>Unavailable details</Collapsible.DefaultTrigger>

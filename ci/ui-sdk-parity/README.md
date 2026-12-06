@@ -6,7 +6,7 @@ The reference is published **Cloudflare Kumo 2.19.1**, matching the Svelte port'
 
 1. From this repository, install the frozen pnpm lockfile, install Playwright Chromium with `pnpm exec playwright install chromium` if needed, and start `pnpm dev --host 127.0.0.1 --port 4187`.
 2. In a separate temporary directory, create a private ESM package. Install `@cloudflare/kumo@2.19.1 react@19.2.0 react-dom@19.2.0 vite@8.4.0` with `npm install --ignore-scripts`. Copy `upstream.jsx` and `vite.config.mjs` here. Create `index.html` with `<!doctype html><html lang="en"><meta charset="utf-8"><div id="root"></div><script type="module" src="/upstream.jsx"></script></html>`. Serve it with `npx --no-install vite --host 127.0.0.1 --port 4189 --strictPort`.
-3. Run `node ci/ui-sdk-parity/compare.mjs`, `node ci/ui-sdk-parity/radio.mjs`, and `node ci/ui-sdk-parity/collapsible.mjs` from this repository. It fails on paired behavioral, computed-motion, or ARIA state mismatches. Set `KUMO_PARITY_SCREENSHOTS` to an existing directory to capture both fixtures; page screenshots are for review, not an asserted pixel baseline. Each local URL can be overridden with `KUMO_REACT_URL` or `KUMO_SVELTE_URL`.
+3. Run `node ci/ui-sdk-parity/compare.mjs`, `node ci/ui-sdk-parity/radio.mjs`, `node ci/ui-sdk-parity/collapsible.mjs`, and `node ci/ui-sdk-parity/native.mjs` from this repository. It fails on paired behavioral, computed-motion, or ARIA state mismatches. Set `KUMO_PARITY_SCREENSHOTS` to an existing directory to capture both fixtures; page screenshots are for review, not an asserted pixel baseline. Each local URL can be overridden with `KUMO_REACT_URL` or `KUMO_SVELTE_URL`.
 4. With the upstream 2.19.1 tag fetched, regenerate the source inventory with `node ci/ui-sdk-parity/aria-inventory.mjs > ci/ui-sdk-parity/aria-inventory.md`.
 
 ## Coverage and differences
@@ -49,3 +49,15 @@ The default control and row geometry match in the light fixture (16px controls, 
 ### Matched SDK beta.24 retest
 
 With both the Svelte package and core at 0.1.0-beta.24, the paired Checkbox candidate still reports an explicitly mixed group member as unchecked; the standalone mixed case passes. An SDK Select All control that derives its mixed state is not a substitute for the ordinary explicitly mixed member. The bare, stock bound and findable Collapsible still opens directly at 48px in frame one without a height transition, while bound non-findable opens from 0px and the findable panel still animates closed. The draft retains beta.23. The Collapsible migration uses the controller wrapper described above. The Checkbox migration remains blocked by the grouped mixed-state behavior.
+
+### Native and Svelte-only rendering
+
+`node ci/ui-sdk-parity/native.mjs` runs in both motion preferences. These families retain their native HTML or SVG.
+
+- **Badge:** Filled, dot, and outline badges expose text. The 7px dot is hidden from the accessibility tree, and the badges add neither a live status nor a tab stop. Height, borders, typography, and colors match. The labels are about 1px narrower in Svelte.
+- **Text:** The heading is named at level 2 and the paragraph retains its text and native semantics. Typography and line heights match in the fixture. Svelte applies the requested subtle color where the React fixture renders the default color.
+- **Link:** Both variants expose exact native link names and navigate on pointer activation or Enter. Space leaves focus at the link without navigating. The plain variant runs a color transition on hover in both preferences, lasting 100ms in React and 150ms in Svelte. The inline variant is underlined and the plain variant is not. Link widths differ by about 2px.
+- **Cloudflare Logo:** The full and glyph SVGs have the same names and dimensions. Powered By exposes its image and exact composed link name and opens a local destination in a new tab by keyboard. The badge is about 3.4px narrower in Svelte, with a 150ms transition declaration compared with 100ms in React.
+- **Kumo Logo:** This Svelte-only family exposes both the default and a custom image name. The wordmark and mark-only fixtures measure 132×24px and 36×24px respectively, add no tab stops, and hide their decorative paths from accessibility.
+
+These are light-mode samples. The scripts assert computed CSS, navigation, and browser accessibility output. They do not capture audible screen-reader output.

@@ -17,11 +17,15 @@ const packages = (source) => {
   return bits && sdk ? 'Mixed' : bits ? 'Bits UI' : sdk ? 'UI SDK' : 'No direct import';
 };
 const notes = {
+  badge: 'Paired native text, decorative dot, layout and styles',
+  'cloudflare-logo': 'Paired native images, accessible link, popup navigation and layout',
+  link: 'Paired native focus, navigation, visual variants and hover transitions',
+  text: 'Paired native heading, paragraph and typography',
   meter: 'Paired named ranges, clamping, custom value and running width motion',
   checkbox: 'Paired baseline; SDK beta.23 and beta.24 drop grouped mixed state',
   collapsible: 'Paired findable opening and closing motion, live controls, and programmatic focus return',
   radio: 'Paired controls, RTL, layout and immediate reset with native submission compatibility',
-  logo: 'Svelte-only; verify local behavior'
+  logo: 'Svelte-only; browser-verified names, dimensions and decorative paths'
 };
 const seen = new Set();
 const markers = (source) => [...new Set(source.match(/\baria-[a-z][a-z-]*(?=["'\s=:])/g) ?? [])].sort();

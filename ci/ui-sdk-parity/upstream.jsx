@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Badge } from '@cloudflare/kumo/components/badge';
+import { CloudflareLogo, PoweredByCloudflare } from '@cloudflare/kumo/components/cloudflare-logo';
+import { Link } from '@cloudflare/kumo/components/link';
+import { Text } from '@cloudflare/kumo/components/text';
 import { Collapsible } from '@cloudflare/kumo/components/collapsible';
 import { Checkbox } from '@cloudflare/kumo/components/checkbox';
 import { Radio } from '@cloudflare/kumo/components/radio';
@@ -37,10 +41,31 @@ function Fixture() {
   const [group, setGroup] = useState(['email']);
   return (
     <main style={{ margin: 24, width: 440, fontFamily: 'sans-serif' }}>
-      <section data-case="collapsible">
+      <section data-case="native">
+        <Text as="h2" variant="heading">Service status</Text>
+        <Text as="p" size="sm" color="subtle">Current region</Text>
+        <div data-native="badges">
+          <Badge>Active</Badge>
+          <Badge appearance="dot" variant="success">Healthy</Badge>
+          <Badge variant="outline">External</Badge>
+        </div>
+        <div data-native="links">
+          <Link href="#native-destination">Status details</Link>
+          <Link href="#native-plain-destination" variant="plain">Plain details</Link>
+        </div>
+        <div data-native="logos">
+          <CloudflareLogo style={{ width: '96px' }} />
+          <CloudflareLogo variant="glyph" color="black" style={{ width: '32px' }} />
+          <PoweredByCloudflare href="#powered-destination" />
+        </div>
+        <div id="native-destination">Details destination</div>
+        <div id="native-plain-destination">Plain destination</div>
+        <div id="powered-destination">Powered link destination</div>
+      </section>
+      <section data-case="collapsible" id="collapsible-details">
         <Collapsible.Root>
           <Collapsible.DefaultTrigger>Details</Collapsible.DefaultTrigger>
-          <Collapsible.DefaultPanel hiddenUntilFound><a href="#details">More information</a></Collapsible.DefaultPanel>
+          <Collapsible.DefaultPanel hiddenUntilFound><a href="#collapsible-details">More information</a></Collapsible.DefaultPanel>
         </Collapsible.Root>
         <Collapsible.Root disabled>
           <Collapsible.DefaultTrigger disabled>Unavailable details</Collapsible.DefaultTrigger>

@@ -7,7 +7,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | Upstream family | Svelte family | Explicit upstream attributes | Explicit Svelte attributes | Direct primitive | Runtime |
 | --- | --- | --- | --- | --- | --- |
 | autocomplete | autocomplete | — | `hidden`, `invalid` | Bits UI | Not run |
-| badge | badge | `hidden` | `hidden` | No direct import | Not run |
+| badge | badge | `hidden` | `hidden` | No direct import | Paired native text, decorative dot, layout and styles |
 | banner | banner | `label` | — | No direct import | Not run |
 | breadcrumbs | breadcrumbs | `current`, `hidden`, `label` | `current`, `hidden`, `label` | No direct import | Not run |
 | button | button | `hidden`, `label`, `labelledby` | `busy`, `hidden`, `label`, `labelledby` | No direct import | Not run |
@@ -15,7 +15,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | chart | chart | `busy`, `describedby`, `hidden`, `label` | `busy`, `describedby`, `hidden`, `label` | Bits UI | Not run |
 | checkbox | checkbox | `label`, `labelledby` | `hidden`, `label`, `labelledby` | Bits UI | Paired baseline; SDK beta.23 and beta.24 drop grouped mixed state |
 | clipboard-text | clipboard-text | `label`, `live`, `pressed` | `hidden`, `label`, `live`, `pressed` | No direct import | Not run |
-| cloudflare-logo | cloudflare-logo | `label` | `label` | No direct import | Not run |
+| cloudflare-logo | cloudflare-logo | `label` | `label` | No direct import | Paired native images, accessible link, popup navigation and layout |
 | code | code, code-highlighted | — | `hidden`, `label` | No direct import | Not run |
 | collapsible | collapsible | `hidden` | `expanded`, `hidden` | UI SDK | Paired findable opening and closing motion, live controls, and programmatic focus return |
 | combobox | combobox | `describedby`, `label`, `labelledby` | `describedby`, `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Not run |
@@ -34,7 +34,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | label | label | `label` | `label` | No direct import | Not run |
 | layer-card | layer-card | — | — | No direct import | Not run |
 | layer-dialog | layer-dialog | `describedby`, `hidden`, `label` | `hidden`, `label` | Bits UI | Not run |
-| link | link | `hidden` | `hidden` | No direct import | Not run |
+| link | link | `hidden` | `hidden` | No direct import | Paired native focus, navigation, visual variants and hover transitions |
 | loader | loader | `label` | `label` | No direct import | Not run |
 | menubar | menu-bar | `label` | `label` | No direct import | Not run |
 | meter | meter | — | — | UI SDK | Paired named ranges, clamping, custom value and running width motion |
@@ -51,8 +51,8 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | table-of-contents | table-of-contents | `current`, `label` | `current`, `label` | No direct import | Not run |
 | tabs | tabs | `hidden`, `label`, `selected` | `hidden`, `label`, `selected` | UI SDK | Paired fixture (partial state coverage) |
 | tag-input | tag-input | `invalid`, `label` | `describedby`, `invalid`, `label` | No direct import | Not run |
-| text | text | — | — | No direct import | Not run |
+| text | text | — | — | No direct import | Paired native heading, paragraph and typography |
 | toast | toasty | `label` | `atomic`, `label`, `live`, `relevant` | Bits UI | Not run |
 | toolbar | toolbar | `hidden`, `label`, `labelledby` | `expanded`, `hidden`, `label`, `labelledby` | No direct import | Not run |
 | tooltip | tooltip | — | — | Bits UI | Not run |
-| — | logo | — | `hidden`, `label` | No direct import | Svelte-only; verify local behavior |
+| — | logo | — | `hidden`, `label` | No direct import | Svelte-only; browser-verified names, dimensions and decorative paths |

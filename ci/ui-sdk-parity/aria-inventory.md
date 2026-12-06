@@ -31,7 +31,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | inline-copy-text | inline-copy-text | `hidden`, `label`, `live` | `hidden`, `label`, `live` | No direct import | Not run |
 | input | input, input-area | `label`, `labelledby` | `describedby`, `hidden`, `invalid` | No direct import | Not run |
 | input-group | input-group | `hidden`, `invalid`, `label` | `describedby`, `hidden`, `invalid`, `label` | No direct import | Not run |
-| label | label | `label` | `label` | No direct import | Not run |
+| label | label | `label` | `label` | UI SDK | Paired native association, accessible names, optional content and focus |
 | layer-card | layer-card | — | — | No direct import | Paired named region and layer geometry and styles |
 | layer-dialog | layer-dialog | `describedby`, `hidden`, `label` | `hidden`, `label` | Bits UI | Not run |
 | link | link | `hidden` | `hidden` | No direct import | Paired native focus, navigation, visual variants and hover transitions |

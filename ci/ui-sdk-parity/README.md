@@ -6,7 +6,7 @@ The reference is published **Cloudflare Kumo 2.19.1**, matching the Svelte port'
 
 1. From this repository, install the frozen pnpm lockfile, install Playwright Chromium with `pnpm exec playwright install chromium` if needed, and start `pnpm dev --host 127.0.0.1 --port 4187`.
 2. In a separate temporary directory, create a private ESM package. Install `@cloudflare/kumo@2.19.1 react@19.2.0 react-dom@19.2.0 vite@8.4.0` with `npm install --ignore-scripts`. Copy `upstream.jsx` and `vite.config.mjs` here. Create `index.html` with `<!doctype html><html lang="en"><meta charset="utf-8"><div id="root"></div><script type="module" src="/upstream.jsx"></script></html>`. Serve it with `npx --no-install vite --host 127.0.0.1 --port 4189 --strictPort`.
-3. Run `node ci/ui-sdk-parity/compare.mjs`, `node ci/ui-sdk-parity/radio.mjs`, `node ci/ui-sdk-parity/collapsible.mjs`, `node ci/ui-sdk-parity/native.mjs`, `node ci/ui-sdk-parity/tooltip.mjs`, `node ci/ui-sdk-parity/layout.mjs`, `node ci/ui-sdk-parity/tooltip-providers.mjs`, `node ci/ui-sdk-parity/button.mjs`, and `node ci/ui-sdk-parity/slider.mjs` from this repository. It fails on paired behavioral, computed-motion, or ARIA state mismatches. Set `KUMO_PARITY_SCREENSHOTS` to an existing directory to capture both fixtures; page screenshots are for review, not an asserted pixel baseline. Each local URL can be overridden with `KUMO_REACT_URL` or `KUMO_SVELTE_URL`.
+3. Run `node ci/ui-sdk-parity/compare.mjs`, `node ci/ui-sdk-parity/radio.mjs`, `node ci/ui-sdk-parity/collapsible.mjs`, `node ci/ui-sdk-parity/native.mjs`, `node ci/ui-sdk-parity/tooltip.mjs`, `node ci/ui-sdk-parity/layout.mjs`, `node ci/ui-sdk-parity/tooltip-providers.mjs`, `node ci/ui-sdk-parity/button.mjs`, `node ci/ui-sdk-parity/slider.mjs`, and `node ci/ui-sdk-parity/label.mjs` from this repository. It fails on paired behavioral, computed-motion, or ARIA state mismatches. Set `KUMO_PARITY_SCREENSHOTS` to an existing directory to capture both fixtures; page screenshots are for review, not an asserted pixel baseline. Each local URL can be overridden with `KUMO_REACT_URL` or `KUMO_SVELTE_URL`.
 4. With the upstream 2.19.1 tag fetched, regenerate the source inventory with `node ci/ui-sdk-parity/aria-inventory.mjs > ci/ui-sdk-parity/aria-inventory.md`.
 
 ## Coverage and differences
@@ -82,6 +82,10 @@ These are light-mode samples. The scripts assert computed CSS, navigation, and b
 ### Button and ButtonGroup
 
 `node ci/ui-sdk-parity/button.mjs` verifies Button and LinkButton through the SDK-rendered control with the existing Kumo markup and native action handlers. The native ButtonGroup retains its group semantics and joined styling. The paired checks cover exact group and control names, disabled controls and links, the loading spinner, pointer and keyboard activation, running outline color transitions, focus order, form submitter data, and hash navigation. The title hint still opens after hover. In Svelte it provides a live description and the loading button exposes `aria-busy`. Both implementations run the outline color transition in both motion modes, at 100ms in React and 150ms in Svelte. Group height, join radii, and padding match in this sample. Text widths vary slightly.
+
+### Label
+
+`node ci/ui-sdk-parity/label.mjs` compares native text-input labels, including Svelte's `for` alias and the content-only mode. Both compute the exact label names and resolve the native associations. Clicking either label focuses its input, and Tab moves between inputs. Both submit the entered values. Label now uses the SDK's native label primitive and retains the existing Kumo typography and content rendering. The reference and Svelte match the sampled height, display, font size, weight, gap, and lack of transition or animation in both preferences. Text-width differences are under 4px.
 
 ### Slider
 

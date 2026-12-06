@@ -17,6 +17,7 @@ import { Tooltip, TooltipProvider } from '@cloudflare/kumo/components/tooltip';
 import { Collapsible } from '@cloudflare/kumo/components/collapsible';
 import { Checkbox } from '@cloudflare/kumo/components/checkbox';
 import { Radio } from '@cloudflare/kumo/components/radio';
+import { Label } from '@cloudflare/kumo/components/label';
 import { Slider } from '@cloudflare/kumo/components/slider';
 import { Meter } from '@cloudflare/kumo/components/meter';
 import { Switch } from '@cloudflare/kumo/components/switch';
@@ -193,6 +194,14 @@ function Fixture() {
         <button type="button">After tooltip</button>
       </section>
       <TooltipProvidersFixture />
+      <section data-case="label">
+        <form>
+          <Label htmlFor="parity-account" showOptional optionalLabel="(optional)">Account name</Label>
+          <input id="parity-account" name="account" />
+          <label htmlFor="parity-team"><Label asContent>Team name</Label></label>
+          <input id="parity-team" name="team" />
+        </form>
+      </section>
       <ButtonFixture />
       <SliderFixture />
       <section data-case="meter">

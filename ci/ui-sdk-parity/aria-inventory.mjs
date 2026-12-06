@@ -29,6 +29,7 @@ const notes = {
   loader: 'Paired named status and running SVG motion in both preferences',
   slider: 'Paired scalar/range, focus, form values, geometry and native reset cancellation',
   surface: 'Paired native compatibility wrapper and computed styles',
+  label: 'Paired native association, accessible names, optional content and focus',
   link: 'Paired native focus, navigation, visual variants and hover transitions',
   text: 'Paired native heading, paragraph and typography',
   meter: 'Paired named ranges, clamping, custom value and running width motion',

@@ -20,6 +20,7 @@ export default defineConfig({
       '@cloudflare/kumo/components/checkbox',
       '@cloudflare/kumo/components/cloudflare-logo',
       '@cloudflare/kumo/components/collapsible',
+      '@cloudflare/kumo/components/label',
       '@cloudflare/kumo/components/link',
       '@cloudflare/kumo/components/meter',
       '@cloudflare/kumo/components/radio',

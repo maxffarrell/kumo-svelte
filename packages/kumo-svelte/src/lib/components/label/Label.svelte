@@ -16,6 +16,7 @@
 </script>
 
 <script lang="ts">
+  import { Label as SDKLabel } from '@ui-sdk/svelte/label';
   import type { Snippet } from 'svelte';
   import { getKumoLocale } from '#lib/utils/locale.js';
   const locale = getKumoLocale();
@@ -78,7 +79,7 @@
     {@render content()}
   </span>
 {:else}
-  <label class={cn(labelVariants(), labelContentVariants(), className)} for={labelFor} {...rest}>
+  <SDKLabel class={cn(labelVariants(), labelContentVariants(), className)} for={labelFor} {...rest}>
     {@render content()}
-  </label>
+  </SDKLabel>
 {/if}

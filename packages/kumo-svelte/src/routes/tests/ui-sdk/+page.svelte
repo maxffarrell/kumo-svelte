@@ -22,6 +22,7 @@
   import { Collapsible } from '#lib/components/collapsible/index.js';
   import { Checkbox } from '#lib/components/checkbox/index.js';
   import { Radio } from '#lib/components/radio/index.js';
+  import { Label } from '#lib/components/label/index.js';
   import { Slider } from '#lib/components/slider/index.js';
   import { Meter } from '#lib/components/meter/index.js';
   import { Switch } from '#lib/components/switch/index.js';
@@ -204,6 +205,14 @@
       <output>{buttonActions};{buttonSubmissions};{buttonIntent}</output>
     </form>
     <div id="record-destination">Record destination</div>
+  </section>
+  <section data-case="label">
+    <form>
+      <Label for="parity-account" showOptional optionalLabel="(optional)">Account name</Label>
+      <input id="parity-account" name="account" />
+      <label for="parity-team"><Label asContent>Team name</Label></label>
+      <input id="parity-team" name="team" />
+    </form>
   </section>
   <section data-case="slider">
     <form data-slider="single">

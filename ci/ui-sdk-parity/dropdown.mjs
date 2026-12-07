@@ -186,6 +186,9 @@ try {
         await expect(adaptedEdit).toBeFocused();
         await page.keyboard.press('u');
         await expect(adaptedEdit).toBeFocused();
+        // Start inside the menu before crossing onto its disabled row.
+        await adaptedEdit.hover();
+        await expect(adaptedEdit).toBeFocused();
         await adaptedDisabled.hover();
         await expect(adaptedEdit).toBeFocused();
         await adaptedDisabled.click({ force: true });

@@ -19,7 +19,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | code | code, code-highlighted | — | `hidden`, `label` | No direct import | Paired code text, hidden line numbers, styling, highlight and clipboard action |
 | collapsible | collapsible | `hidden` | `expanded`, `hidden` | UI SDK | Paired findable opening and closing motion, live controls, and programmatic focus return |
 | combobox | combobox | `describedby`, `label`, `labelledby` | `describedby`, `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Paired field association, live listbox options, filter, portaled pointer selection, and committed value on Escape |
-| command-palette | command-palette | — | `describedby`, `expanded`, `hidden`, `label`, `labelledby` | Mixed | Paired selection, shortcuts, dialog focus, transitions and portal; custom SDK input and native form attributes |
+| command-palette | command-palette | — | `controls`, `describedby`, `disabled`, `expanded`, `hidden`, `label`, `labelledby` | Mixed | Paired selection, shortcuts, dialog focus, transitions and portal; SDK external-filter compound parts, custom input and native form attributes |
 | date-picker | date-picker | `disabled`, `hidden` | `hidden`, `label`, `pressed` | UI SDK | SDK grids and month state, plus single, ordered multiple and completed-range selection; paired limited ranges, multi-month geometry, motion and local-date checks |
 | date-range-picker | date-range-picker | `label` | `hidden`, `label` | Mixed | SDK Gregorian date and local and zoned DateTime grids, DST offsets; paired selection, segment ARIA and form reset |
 | dialog | dialog | — | `expanded` | UI SDK | Paired modal and alert names and relationships, focus, dismissal, portal and running motion |

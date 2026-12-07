@@ -129,6 +129,35 @@ function CommandFixture() {
   );
 }
 
+function CompoundCommandFixture() {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [selection, setSelection] = useState('');
+  const items = ['Deploy alpha', 'Deploy beta', 'Disabled deployment'].filter(item =>
+    item.toLowerCase().includes(query.toLowerCase()));
+  return (
+    <section data-case="palette-compound">
+      <button type="button" onClick={() => setOpen(true)}>Open compound commands</button>
+      <span id="compound-palette-help">Filter deployment commands.</span>
+      <CommandPalette.Root open={open} onOpenChange={setOpen} value={query} onValueChange={setQuery}
+        items={items} filter={() => true} getSelectableItems={matching => matching}
+        onSelect={setSelection}>
+        <CommandPalette.Input aria-label="Search deployment commands" placeholder="Filter deployments"
+          aria-describedby="compound-palette-help" />
+        <CommandPalette.List>
+          <CommandPalette.Results>{item => (
+            <CommandPalette.Item value={item} disabled={item === 'Disabled deployment'}
+              onClick={() => setSelection(item)}>{item}</CommandPalette.Item>
+          )}</CommandPalette.Results>
+          <CommandPalette.Empty>No matching deployments.</CommandPalette.Empty>
+        </CommandPalette.List>
+      </CommandPalette.Root>
+      <output data-query>{query}</output>
+      <output data-picked>{selection}</output>
+    </section>
+  );
+}
+
 function DropdownFixture() {
   const [bookmarks, setBookmarks] = useState(false);
   const [action, setAction] = useState('');
@@ -787,6 +816,7 @@ function Fixture() {
       </section>
       <QueryFixture />
       <CommandFixture />
+      <CompoundCommandFixture />
       <DropdownFixture />
       <DateFixture />
       <LayerFixture />

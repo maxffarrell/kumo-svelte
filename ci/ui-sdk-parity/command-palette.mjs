@@ -120,6 +120,78 @@ try {
       await expect(value).toHaveText('Open settings:false');
       await page.mouse.click(10, 10);
       await expect(dialog).toHaveCount(0);
+      const compound = page.locator('[data-case=palette-compound]');
+      const launchCompound = compound.getByRole('button', { name: 'Open compound commands' });
+      await launchCompound.click();
+      const compoundInput = page.getByPlaceholder('Filter deployments', { exact: true });
+      const compoundDialog = page.getByRole('dialog').filter({ has: compoundInput });
+      await expect(compoundInput).toBeFocused();
+      await expect(compoundInput).toHaveAccessibleName('Search deployment commands');
+      await expect(compoundInput).toHaveAccessibleDescription('Filter deployment commands.');
+      if (svelte) {
+        await expect(compoundInput).toHaveAttribute('data-slot', 'command-input');
+        const group = compoundDialog.getByRole('group', { name: 'Deployments' });
+        await expect(group).toContainText('Deploy alpha');
+        await expect(compoundDialog.getByRole('option', { name: 'Deployment guide' })).toHaveAttribute(
+          'href', '#compound-command-target');
+      }
+      await expect(compoundDialog.getByRole('option', { name: 'Disabled deployment' })).toBeDisabled();
+      await compoundInput.fill('beta');
+      await expect(compound.locator('[data-query]')).toHaveText('beta');
+      await expect(compoundDialog.getByRole('option')).toHaveCount(1);
+      await page.keyboard.press('ArrowDown');
+      const compoundResult = compoundDialog.getByRole('option', { name: 'Deploy beta' });
+      await expect(compoundInput).toHaveAttribute('aria-activedescendant', await compoundResult.getAttribute('id'));
+      await expect(compoundInput).toHaveAttribute('aria-controls', await compoundDialog.getByRole('listbox').getAttribute('id'));
+      await page.keyboard.press('Enter');
+      await expect(compound.locator('[data-picked]')).toHaveText('Deploy beta');
+      await compoundInput.fill('unknown');
+      await expect(compoundDialog.getByText('No matching deployments.')).toBeVisible();
+      await compoundInput.fill('alpha');
+      await compoundDialog.getByRole('option', { name: 'Deploy alpha' }).click();
+      await expect(compound.locator('[data-picked]')).toHaveText('Deploy alpha');
+      await compoundInput.press('Escape');
+      await expect(compoundDialog).toHaveCount(0);
+      if (svelte) await expect(launchCompound).toBeFocused();
+      if (svelte) {
+        await launchCompound.click();
+        await compoundInput.fill('');
+        const guide = compoundDialog.getByRole('option', { name: 'Deployment guide' });
+        await expect(guide).toBeVisible();
+        const selectAlpha = compoundDialog.getByRole('option', { name: 'Deploy alpha' });
+        const selectBeta = compoundDialog.getByRole('option', { name: 'Deploy beta' });
+        await page.keyboard.press('Home');
+        await expect(compoundInput).toHaveAttribute('aria-activedescendant', await selectAlpha.getAttribute('id'));
+        await page.keyboard.press('Shift+End');
+        await expect(compoundInput).toHaveAttribute('aria-activedescendant', await selectAlpha.getAttribute('id'));
+        await page.keyboard.press('Control+n');
+        await expect(compoundInput).toHaveAttribute('aria-activedescendant', await selectBeta.getAttribute('id'));
+        await page.keyboard.press('Alt+ArrowDown');
+        await expect(compoundInput).toHaveAttribute('aria-activedescendant', await guide.getAttribute('id'));
+        await page.keyboard.press('Home');
+        await page.keyboard.press('End');
+        await expect(compoundInput).toHaveAttribute('aria-activedescendant', await guide.getAttribute('id'));
+        await page.keyboard.press('Enter');
+        await expect(page).toHaveURL(/#compound-command-target$/);
+        await compoundInput.press('Escape');
+        await expect(launchCompound).toBeFocused();
+
+        // The compatibility export still supplies its own parts under the public Root.
+        const raw = page.locator('[data-case=palette-raw]');
+        const rawTrigger = raw.getByRole('button', { name: 'Open compatibility commands' });
+        await rawTrigger.click();
+        const rawInput = page.getByPlaceholder('Compatibility query');
+        await expect(rawInput).toHaveAccessibleName('Search compatibility commands');
+        await expect(rawInput).toBeFocused();
+        const rawSecond = page.getByRole('option', { name: 'Raw second' });
+        await page.keyboard.press('Home');
+        await page.keyboard.press('ArrowDown');
+        await expect(rawInput).toHaveAttribute('aria-activedescendant', await rawSecond.getAttribute('id'));
+        await page.keyboard.press('Enter');
+        await expect(raw.locator('output')).toHaveText('second');
+        await rawInput.press('Escape');
+        await expect(rawTrigger).toBeFocused();
+      }
       console.log(JSON.stringify({ implementation, reducedMotion, width: panel.width, height: panel.height, openProperties, closeProperties }));
       assert.deepEqual(errors, []);
       await page.close();

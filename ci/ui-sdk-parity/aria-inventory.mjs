@@ -21,7 +21,7 @@ const notes = {
   'table-of-contents': 'Paired native lists, named links, current state, focus and navigation',
   autocomplete: 'Paired field association, live listbox and option IDs, filtering, keyboard and pointer selection, and Escape',
   combobox: 'Paired field association, live listbox options, filter, portaled pointer selection, and committed value on Escape',
-  'command-palette': 'Paired selection, shortcuts, dialog focus, transitions and portal; custom SDK input and native form attributes',
+  'command-palette': 'Paired selection, shortcuts, dialog focus, transitions and portal; SDK external-filter compound parts, custom input and native form attributes',
   badge: 'Paired native text, decorative dot, layout and styles',
   'cloudflare-logo': 'Paired native images, accessible link, popup navigation and layout',
   button: 'Paired action, disabled and busy states, native submission and outline motion',

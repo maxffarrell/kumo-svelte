@@ -1,4 +1,8 @@
 <script lang="ts">
+  import { Command as RawCommand } from '#lib/primitives.js';
+  let rawCommandOpen = $state(false);
+  let rawCommandSelected = $state('');
+
   import DropdownAdapterProbe from './DropdownAdapterProbe.svelte';
   import DropdownCompoundProbe from './DropdownCompoundProbe.svelte';
   import TooltipAdapterProbe from './TooltipAdapterProbe.svelte';
@@ -182,6 +186,12 @@
   let sdkSliderRange = $state<number | number[]>([20, 70]);
   let sliderProbeStep = $state(5);
   let sdkSliderSingle = $state<number | number[]>(40);
+  let compoundCommandsOpen = $state(false);
+  let compoundCommandQuery = $state('');
+  let compoundSelection = $state('');
+  const compoundCommands = ['Deploy alpha', 'Deploy beta', 'Disabled deployment'];
+  const compoundCommandMatches = $derived(compoundCommands.filter(command =>
+    command.toLowerCase().includes(compoundCommandQuery.toLowerCase())));
   let decoratedCommandsOpen = $state(false);
   let decoratedSelection = $state('');
   let buttonActions = $state(0);
@@ -237,6 +247,54 @@
       placeholder="Search project commands"
       onSelect={(command, details) => { projectCommandSelection = command.label + ':' + details.newTab; }} />
     <output>{projectCommandSelection}</output>
+  </section>
+  <section data-case="palette-compound">
+    <button type="button" onclick={() => { compoundCommandsOpen = true; }}>Open compound commands</button>
+    <span id="compound-palette-help">Filter deployment commands.</span>
+    <CommandPalette.Root bind:open={compoundCommandsOpen} shouldFilter={false}>
+      <CommandPalette.Input bind:value={compoundCommandQuery} aria-label="Search deployment commands"
+        aria-describedby="compound-palette-help" placeholder="Filter deployments"
+        onkeydown={event => { if (event.shiftKey && event.key === 'End') event.preventDefault(); }} />
+      <CommandPalette.List>
+        <CommandPalette.Viewport>
+          <CommandPalette.Group value="Deployments">
+            <CommandPalette.GroupLabel>Deployments</CommandPalette.GroupLabel>
+            <CommandPalette.Items>
+              {#each compoundCommandMatches as command (command)}
+                <CommandPalette.Item value={command} disabled={command === 'Disabled deployment'}
+                  onSelect={() => { compoundSelection = command; }}>{command}</CommandPalette.Item>
+              {/each}
+            </CommandPalette.Items>
+          </CommandPalette.Group>
+          {#if !compoundCommandQuery}
+            <CommandPalette.Separator />
+            <CommandPalette.Group value="Resources">
+              <CommandPalette.GroupLabel>Resources</CommandPalette.GroupLabel>
+              <CommandPalette.LinkItem value="Deployment guide" href="#compound-command-target">
+                Deployment guide
+              </CommandPalette.LinkItem>
+            </CommandPalette.Group>
+          {/if}
+        </CommandPalette.Viewport>
+        <CommandPalette.Empty>No matching deployments.</CommandPalette.Empty>
+      </CommandPalette.List>
+    </CommandPalette.Root>
+    <div id="compound-command-target">Deployment guide destination</div>
+    <output data-query>{compoundCommandQuery}</output>
+    <output data-picked>{compoundSelection}</output>
+  </section>
+  <section data-case="palette-raw">
+    <button type="button" onclick={() => { rawCommandOpen = true; }}>Open compatibility commands</button>
+    <CommandPalette.Root bind:open={rawCommandOpen} shouldFilter={false} label="Search compatibility commands">
+      <RawCommand.Input placeholder="Compatibility query" />
+      <RawCommand.List>
+        <RawCommand.Viewport>
+          <RawCommand.Item value="first" onSelect={() => { rawCommandSelected = 'first'; }}>Raw first</RawCommand.Item>
+          <RawCommand.Item value="second" onSelect={() => { rawCommandSelected = 'second'; }}>Raw second</RawCommand.Item>
+        </RawCommand.Viewport>
+      </RawCommand.List>
+    </CommandPalette.Root>
+    <output>{rawCommandSelected}</output>
   </section>
   <section data-case="palette-input-attributes">
     <button type="button" onclick={() => { decoratedCommandsOpen = true; }}>Open decorated commands</button>

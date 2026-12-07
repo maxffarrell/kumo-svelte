@@ -7,11 +7,13 @@
     CommandGroupLabel,
     CommandInput,
     CommandItem,
-    CommandList
+    CommandList,
+    createCommandController
   } from '@ui-sdk/svelte/command';
   import type { Snippet } from 'svelte';
   import { cn } from '#lib/utils/cn.js';
   import CommandPaletteDialog from './CommandPaletteDialog.svelte';
+  import { setCommandPaletteContext } from './context';
 
   export interface CommandPaletteCommand {
     label: string;
@@ -96,6 +98,19 @@
   ));
   let search = $state('');
   let selectInNewTab = false;
+  const sdkCompound = $derived(Boolean(children) && !shouldFilter && Object.keys(rest).length === 0);
+  let updateInput: ((value: string) => void) | undefined;
+  setCommandPaletteContext({
+    get usesSDK() { return sdkCompound; },
+    get label() { return label; },
+    get query() { return search; },
+    setQuery(next) { search = next; },
+    handleKeydown: handleCompoundKeydown,
+    connectInput(update) {
+      updateInput = update;
+      return () => { if (updateInput === update) updateInput = undefined; };
+    }
+  });
 
   const groupedCommands = $derived.by<GroupedCommand[]>(() => {
     const grouped: GroupedCommand[] = [];
@@ -117,6 +132,59 @@
 
     return [...(ungrouped.length ? [{ items: ungrouped }] : []), ...grouped];
   });
+
+  const commandController = createCommandController();
+
+  function closeOnEscape(event: KeyboardEvent) {
+    if (event.defaultPrevented || event.isComposing || event.key !== 'Escape' || !open) return;
+    event.preventDefault();
+    event.stopPropagation();
+    open = false;
+    onOpenChange?.(false);
+  }
+
+  const vimDirections: Partial<Record<string, -1 | 1>> = { j: 1, n: 1, k: -1, p: -1 };
+
+  function handleCompoundKeydown(event: KeyboardEvent) {
+    closeOnEscape(event);
+    if (event.defaultPrevented || event.isComposing || !(event.target instanceof HTMLInputElement)) return;
+    const arrow = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+    const vim = event.ctrlKey ? vimDirections[event.key] : undefined;
+    const direction = vim || arrow;
+    const first = event.key === 'Home' || (event.metaKey && direction === -1);
+    const last = event.key === 'End' || (event.metaKey && direction === 1);
+    const groupMove = event.altKey && direction !== 0;
+    if (!first && !last && !groupMove && !vim) return;
+    const list = event.target.ownerDocument.getElementById(event.target.getAttribute('aria-controls') ?? '');
+    if (!list) return;
+
+    const items = Array.from(list.querySelectorAll<HTMLElement>(
+      '[data-slot=command-item][data-value]:not([aria-disabled=true])'
+    )).filter(item => !item.closest('[hidden]'));
+    let item: HTMLElement | undefined;
+    if (first || last) {
+      item = first ? items[0] : items.at(-1);
+    } else {
+      const active = items.findIndex(item => item.dataset.value === commandController.getValue());
+      if (groupMove && active >= 0) {
+        const group = items[active].closest('[data-command-group]');
+        const groups = [...list.querySelectorAll('[data-command-group]')];
+        const groupIndex = group ? groups.indexOf(group) : -1;
+        if (groupIndex >= 0) {
+          for (let index = groupIndex + direction; groups[index] && !item; index += direction) {
+            item = items.find(option => groups[index].contains(option));
+          }
+        }
+      }
+      const next = active + direction;
+      item ??= items[next] ?? (loop ? (direction === 1 ? items[0] : items.at(-1)) : undefined);
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    if (item?.dataset.value !== undefined) {
+      commandController.setValue(item.dataset.value, { reason: 'list-navigation', event });
+    }
+  }
 
   function commandValue(command: CommandPaletteCommand) {
     return command.value ?? command.label;
@@ -204,15 +272,21 @@
   <Command class={panelClasses} value={value || undefined} bind:query={search} {loop}
     filter={shouldFilter ? 'fuzzy' : false} status={loading ? 'loading' : undefined}
     onValueChange={(next) => handleValueChange(next ?? '')}
-    onkeydowncapture={(event) => {
-      if (event.key !== 'Escape' || !open || event.defaultPrevented) return;
-      // A modal command palette closes on Escape, even with a search query.
-      event.preventDefault();
-      event.stopPropagation();
-      open = false;
-      onOpenChange?.(false);
-    }}
+    onQueryChange={(next) => updateInput?.(next)}
+    controller={commandController} onkeydowncapture={sdkCompound ? undefined : closeOnEscape}
   >
+    {#if children}
+      <CommandPrimitive.Root {label} {loop} {shouldFilter} {value} onValueChange={handleValueChange}>
+        {#snippet child({ props })}
+          <div {...props} role="application" class="contents" onkeydown={(event) => {
+            if (event.target instanceof Element && event.target.closest('[data-kumo-compound-command-input]')) return;
+            if (typeof props.onkeydown === 'function') props.onkeydown(event);
+          }}>
+            {@render children()}
+          </div>
+        {/snippet}
+      </CommandPrimitive.Root>
+    {:else}
     <CommandInput aria-label={label} {placeholder} {...inputProps} class={inputClasses} />
     <div class={listClasses}>
       <CommandList aria-label="Suggestions...">
@@ -248,11 +322,12 @@
         </CommandEmpty>
       {/if}
     </div>
+    {/if}
   </Command>
 {/snippet}
 
 {#snippet content()}
-  {#if !children && sdkInput && Object.keys(rest).length === 0}
+  {#if sdkCompound || (!children && sdkInput && Object.keys(rest).length === 0)}
     {@render sdkCommand()}
   {:else}
     {@render commandRoot()}

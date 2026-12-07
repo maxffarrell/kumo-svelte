@@ -18,7 +18,7 @@
         <Combobox.Chip value={selected}>{selected.label}</Combobox.Chip>
       {/snippet}
     </Combobox.TriggerMultipleWithInput>
-    <Combobox.Content class="max-h-[200px] min-w-auto overflow-y-auto">
+    <Combobox.Content class="max-h-[200px] overflow-y-auto">
       <Combobox.Empty />
       <Combobox.List>
         {#snippet children(item)}

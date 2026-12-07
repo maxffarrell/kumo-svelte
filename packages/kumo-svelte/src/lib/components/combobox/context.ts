@@ -53,6 +53,8 @@ export type ComboboxContext = {
   get disabled(): boolean;
   get size(): ComboboxSize;
   get invalid(): boolean;
+  get multipleInputAnchor(): HTMLElement | null;
+  set multipleInputAnchor(element: HTMLElement | null);
   isSelected(item: NormalizedComboboxItem): boolean;
   select(item: NormalizedComboboxItem): void;
   remove(item: unknown): void;

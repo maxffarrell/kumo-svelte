@@ -90,6 +90,48 @@ try {
         return [immediate, [...new FormData(element)]];
       });
       assert.deepEqual(scripted, [current, current]);
+      const collision = page.locator('[data-case=select-collision]');
+      const flipping = collision.getByRole('combobox', { name: 'Flipping deployment region' });
+      if (svelte) await expect(flipping).toHaveAttribute('data-slot', 'select-trigger');
+      await flipping.press('Enter');
+      await expect(listbox).toHaveAttribute('id', await flipping.getAttribute('aria-controls'));
+      const placement = async () => {
+        const [popup, anchor, viewportRight] = await Promise.all([
+          listbox.evaluate(element => element.closest('[data-side]').getBoundingClientRect().toJSON()),
+          flipping.boundingBox(),
+          page.evaluate(() => document.documentElement.clientWidth),
+        ]);
+        return [Math.round(anchor.y - popup.bottom), Math.round(viewportRight - popup.right)];
+      };
+      await expect.poll(placement).toEqual([4, 24]);
+      await expect(listbox.getByRole('option', { name: 'East', exact: true })).toHaveAttribute('aria-selected', 'true');
+      if (svelte) {
+        await page.keyboard.press('ArrowUp');
+        await expect(flipping).toHaveAttribute('aria-activedescendant',
+          await listbox.getByRole('option', { name: 'West', exact: true }).getAttribute('id'));
+        await page.keyboard.press('ArrowDown');
+        await expect(flipping).toHaveAttribute('aria-activedescendant',
+          await listbox.getByRole('option', { name: 'East', exact: true }).getAttribute('id'));
+      }
+      await listbox.getByRole('option', { name: 'West', exact: true }).click();
+      await expect(flipping).toBeFocused();
+      await expect(flipping).toHaveText('West');
+      const collisionData = [['region', svelte ? 'kumo-select:3' : 'west']];
+      for (const cancel of [false, true]) {
+        await clickReset(collision, {
+          cancel, buttonName: 'Reset placement', controls: [[flipping, 'false']],
+          attribute: 'aria-expanded', value: 'west', data: collisionData,
+        });
+      }
+      const fixedSide = collision.getByRole('combobox', { name: 'Fixed side deployment region' });
+      if (svelte) await expect(fixedSide).not.toHaveAttribute('data-slot', 'select-trigger');
+      await fixedSide.press('Enter');
+      await expect(listbox).toHaveAttribute('id', await fixedSide.getAttribute('aria-controls'));
+      await expect.poll(async () => listbox.evaluate(element => element.closest('[data-side]').getAttribute('data-side')))
+        .toBe('bottom');
+      await page.keyboard.press('Escape');
+      await expect(fixedSide).toBeFocused();
+
       const custom = page.locator('[data-case=select-custom-trigger]');
       const customTrigger = custom.getByRole('combobox', { name: 'Custom deployment region', exact: true });
       await expect(customTrigger).toHaveAttribute('data-custom-region', '');

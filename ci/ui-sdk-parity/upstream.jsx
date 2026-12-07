@@ -352,6 +352,7 @@ function MenuBarFixture() {
 function SelectFixture() {
   const [region, setRegion] = useState('east');
   const [customRegion, setCustomRegion] = useState('east');
+  const [collisionRegion, setCollisionRegion] = useState('east');
   const [customRegionPortal, setCustomRegionPortal] = useState(null);
   const [customRegionAnchor, setCustomRegionAnchor] = useState(null);
   const [regions, setRegions] = useState([]);
@@ -395,6 +396,16 @@ function SelectFixture() {
     <div id="selector-region-anchor" ref={setSelectorAnchor} style={{ marginLeft: 76, width: 180, height: 12 }} />
     <div id="selector-region-first" ref={setSelectorFirst} />
     <div id="selector-region-second" ref={setSelectorSecond} />
+    <form data-case="select-collision" style={{ position: 'fixed', bottom: 12, right: 4, width: 160, zIndex: 1 }}>
+      <Select className="w-full" aria-label="Flipping deployment region" name="region" items={selectRegions} value={collisionRegion} onValueChange={setCollisionRegion}
+        side="bottom" align="end" sideOffset={4} alignItemWithTrigger={false}
+        collisionPadding={{ top: 24, right: 24, bottom: 24, left: 24 }} />
+      <Select className="w-full" aria-label="Fixed side deployment region" items={selectRegions} defaultValue="east"
+        side="bottom" align="start" alignItemWithTrigger={false}
+        collisionAvoidance={{ side: 'none', align: 'none', fallbackAxisSide: 'none' }} />
+      <output className="sr-only">{collisionRegion}</output>
+      <button type="reset" className="absolute right-full bottom-0 whitespace-nowrap">Reset placement</button>
+    </form>
     <form data-case="select-multiple" style={{ width: 360 }}>
       <Select multiple required aria-label="Enabled regions" name="regions" items={selectRegions}
         value={regions} onValueChange={setRegions} />

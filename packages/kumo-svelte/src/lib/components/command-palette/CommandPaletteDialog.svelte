@@ -9,6 +9,7 @@
     class?: string;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
+    onEscapeKeydown?: (event: KeyboardEvent) => void;
     onBackdropClick?: (event: MouseEvent) => void;
     container?: HTMLElement | string;
     [key: string]: unknown;
@@ -21,9 +22,18 @@
     open = $bindable(false),
     onOpenChange,
     onBackdropClick,
+    onEscapeKeydown,
     container,
     ...rest
   }: Props = $props();
+
+  function handleEscapeKeydown(event: KeyboardEvent) {
+    if (event.isComposing || event.keyCode === 229) {
+      event.preventDefault();
+      return;
+    }
+    onEscapeKeydown?.(event);
+  }
 
   function handleBackdropClick(event: MouseEvent) {
     if (onBackdropClick) {
@@ -49,6 +59,7 @@
       onclick={handleBackdropClick}
     />
     <DialogPrimitive.Content
+      onEscapeKeydown={handleEscapeKeydown}
       class={cn(
         'fixed top-[10vh] left-1/2 w-full max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-hidden rounded-lg bg-kumo-base text-kumo-default shadow-lg ring ring-kumo-hairline outline-none transition-[scale,opacity] duration-150 motion-reduce:transition-none data-ending-style:scale-90 data-ending-style:opacity-0 data-starting-style:scale-90 data-starting-style:opacity-0 sm:max-w-2xl',
         className

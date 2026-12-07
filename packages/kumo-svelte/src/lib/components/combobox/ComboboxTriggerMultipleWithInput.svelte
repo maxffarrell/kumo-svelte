@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { inputVariants } from '#lib/components/input/input-variants.js';
   import { cn } from '#lib/utils/cn.js';
-  import { getComboboxContext, inputStyles, type ComboboxInputSide, type ComboboxSize } from './context';
+  import { getComboboxContext, type ComboboxInputSide, type ComboboxSize } from './context';
   import { Combobox as ComboboxPrimitive } from 'bits-ui';
 
   export interface Props {
@@ -33,9 +34,16 @@
 </script>
 
 <div
+  bind:this={context.multipleInputAnchor}
+  data-kumo-component="Combobox"
+  data-kumo-part="trigger-multiple"
   class={cn(
-    inputStyles[context.size],
-    'flex h-auto flex-col gap-1 border-0 bg-kumo-control px-1.5 py-1 text-kumo-default shadow-xs ring ring-kumo-line outline-none',
+    inputVariants({
+      size: context.size,
+      variant: context.invalid ? 'error' : 'default',
+      parentFocusIndicator: true
+    }),
+    'flex h-auto cursor-text flex-col gap-1 px-1.5 py-1',
     sizeToMinHeight[context.size],
     'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
     className
@@ -45,8 +53,9 @@
 >
   {#if inputSide === 'top'}
     <ComboboxPrimitive.Input
-      class="w-full border-0 bg-inherit px-2 py-1 outline-none placeholder:text-kumo-muted"
+      class="w-full border-0 bg-transparent px-2 py-1 outline-none placeholder:text-kumo-muted"
       {placeholder}
+      aria-invalid={context.invalid || undefined}
     />
   {/if}
   <div class="flex flex-1 flex-wrap items-center gap-1.5">
@@ -55,8 +64,9 @@
     {/each}
     {#if inputSide === 'right'}
       <ComboboxPrimitive.Input
-        class="min-w-[100px] flex-1 border-0 bg-inherit px-2 py-1 outline-none placeholder:text-kumo-muted"
+        class="min-w-[100px] flex-1 border-0 bg-transparent px-2 py-1 outline-none placeholder:text-kumo-muted"
         {placeholder}
+        aria-invalid={context.invalid || undefined}
       />
     {/if}
   </div>

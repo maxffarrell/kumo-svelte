@@ -144,14 +144,15 @@
       thumbPositioning={thumbAlignment === "edge" ? "contain" : "exact"}
       class="relative block h-full w-full touch-none select-none"
     >
+      <!-- Bits UI sets both insets at the thumb centers. Negative margins extend the fill over the grips. -->
       <Primitive.Range
         class={cn(
-          "absolute h-full box-content! bg-kumo-overlay pr-2 shadow-sm ring ring-kumo-line",
-          isRange && "-ml-2 pl-2",
+          "absolute h-full -me-2 bg-kumo-overlay shadow-sm ring ring-kumo-line",
+          values.length > 1 && "-ms-2",
           innerRadius,
         )}
       />
-      {#each values as current, index}
+      {#each values as current, index (index)}
         <Primitive.Thumb
           {index}
           aria-label={getAriaLabel?.(index) ?? ariaLabel}
@@ -178,7 +179,7 @@
           >
         </Primitive.Thumb>
       {/each}
-      {#if name}{#each values as current}<input
+      {#if name}{#each values as current, index (index)}<input
             type="hidden"
             {name}
             {form}

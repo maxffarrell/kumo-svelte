@@ -73,10 +73,10 @@
 
 <DropdownMenu>
   <DropdownMenu.Trigger child={themeTrigger} />
-  <DropdownMenu.Content align="end">
+  <DropdownMenu.Content>
     <DropdownMenu.RadioGroup value={theme} onValueChange={selectTheme}>
       <DropdownMenu.Label>Theme</DropdownMenu.Label>
-      {#each themeOptions as option}
+      {#each themeOptions as option (option.value)}
         <DropdownMenu.RadioItem value={option.value} icon={option.icon}>
           {option.label}
           <DropdownMenu.RadioItemIndicator />

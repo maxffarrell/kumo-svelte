@@ -128,7 +128,7 @@
     <AlertDialog.Portal to={container}>
       <AlertDialog.Overlay class={backdropClasses} />
       <AlertDialog.Content class={contentClasses} style={contentStyle}>
-        {#if title}<AlertDialog.Title class="pr-14 text-2xl font-semibold">{title}</AlertDialog.Title>{/if}
+        {#if title}<AlertDialog.Title class="pr-14 text-2xl font-semibold text-pretty">{title}</AlertDialog.Title>{/if}
         {#if description}<AlertDialog.Description class="mt-1 text-kumo-subtle">{description}</AlertDialog.Description>{/if}
         <div class={title || description ? 'mt-4' : undefined}>{@render children?.()}</div>
       </AlertDialog.Content>
@@ -142,7 +142,7 @@
     <DialogPrimitive.Portal to={container}>
       <DialogPrimitive.Overlay class={backdropClasses} />
       <DialogPrimitive.Content class={contentClasses} style={contentStyle} onInteractOutside={handleInteractOutside}>
-        {#if title}<DialogPrimitive.Title class="pr-14 text-2xl font-semibold">{title}</DialogPrimitive.Title>{/if}
+        {#if title}<DialogPrimitive.Title class="pr-14 text-2xl font-semibold text-pretty">{title}</DialogPrimitive.Title>{/if}
         {#if description}<DialogPrimitive.Description class="mt-1 text-kumo-subtle">{description}</DialogPrimitive.Description>{/if}
         <div class={title || description ? 'mt-4' : undefined}>{@render children?.()}</div>
       </DialogPrimitive.Content>

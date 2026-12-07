@@ -36,6 +36,7 @@
     side = 'bottom',
     sideOffset = 4,
     container,
+    customAnchor,
     style,
     ...rest
   }: Props = $props();
@@ -59,6 +60,7 @@
       sideOffset={toNumberOffset(sideOffset)}
       align={align}
       alignOffset={toNumberOffset(alignOffset)}
+      customAnchor={customAnchor ?? context.multipleInputAnchor ?? undefined}
       style={style}
       {...rest}
     >

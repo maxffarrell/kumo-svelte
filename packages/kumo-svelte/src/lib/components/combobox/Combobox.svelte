@@ -228,7 +228,15 @@
     };
   });
 
+  let multipleInputAnchor = $state<HTMLElement | null>(null);
+
   setComboboxContext({
+    get multipleInputAnchor() {
+      return multipleInputAnchor;
+    },
+    set multipleInputAnchor(element) {
+      multipleInputAnchor = element;
+    },
     get items() {
       return normalizedItems;
     },

@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/svelte";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/svelte";
+import { describe, expect, it, vi } from "vitest";
 import Button from "./Button.svelte";
 
 describe("Button", () => {
@@ -51,19 +51,24 @@ describe("Button", () => {
     expect(button.getAttribute("aria-label")).toBe("42");
   });
 
-  it("wraps disabled buttons in an enabled tooltip trigger", () => {
+  it("keeps an unavailable titled button focusable and suppresses activation", async () => {
+    const onclick = vi.fn();
     render(Button, {
       disabled: true,
       title: "Unavailable",
       "aria-label": "Save",
+      onclick,
     });
 
     const button = screen.getByRole("button", { name: "Save" });
-    expect((button as HTMLButtonElement).disabled).toBe(true);
-    expect(button.parentElement?.className).toContain("inline-flex");
+    expect((button as HTMLButtonElement).disabled).toBe(false);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(screen.getByRole("button", { description: "Unavailable" })).toBe(button);
+    expect(await fireEvent.click(button)).toBe(false);
+    expect(onclick).not.toHaveBeenCalled();
   });
 
-  it("renders disabled LinkButton as a native disabled button", async () => {
+  it("renders an unavailable titled LinkButton as an aria-disabled button", async () => {
     const { default: LinkButton } = await import("./LinkButton.svelte");
     render(LinkButton, {
       href: "/settings",
@@ -73,7 +78,8 @@ describe("Button", () => {
 
     const button = screen.getByRole("button");
     expect(button).toBeInstanceOf(HTMLButtonElement);
-    expect((button as HTMLButtonElement).disabled).toBe(true);
+    expect((button as HTMLButtonElement).disabled).toBe(false);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
     expect(button.getAttribute("href")).toBeNull();
   });
 

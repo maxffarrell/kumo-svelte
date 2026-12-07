@@ -70,7 +70,6 @@
   aria-labelledby={ariaLabelledby}
   componentName="LinkButton"
   class={cn('select-text', className)}
+  {children}
   {...(disabled ? disabledRest : rest)}
->
-  {@render children?.()}
-</Button>
+/>

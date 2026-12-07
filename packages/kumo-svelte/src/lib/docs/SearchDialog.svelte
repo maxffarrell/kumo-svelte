@@ -18,6 +18,7 @@
     description: string;
     category: string;
     url: string;
+    searchTerms?: string;
   }
 
   interface SearchGroup {
@@ -225,7 +226,8 @@
       return [{
         name: name === 'Toast' ? 'Toasty' : name,
         type,
-        category: category || 'Other',
+        category: type === 'block' ? 'Blocks' : category || 'Other',
+        searchTerms: `${name.replace(/([a-z0-9])([A-Z])/g, '$1 $2')} ${docSlug.replaceAll('-', ' ')}`,
         description: COMPONENT_DESCRIPTIONS[docSlug] ?? description,
         url
       }];
@@ -238,7 +240,8 @@
     const order = (category: string) => {
       if (category === 'Getting Started') return 0;
       if (category === 'Guides') return 1;
-      if (category === 'Block' || category === 'Layout') return 100;
+      if (category === 'Layout') return 100;
+      if (category === 'Blocks') return 101;
       return 50;
     };
     return [...grouped.entries()]
@@ -246,16 +249,23 @@
       .map(([label, items]) => ({ label, items }));
   }
 
-  const filtered = $derived(
-    query.trim()
-      ? matchSorter(allItems, query.trim(), {
-          keys: (['name', 'description', 'category'] as const).map((key) => ({
-            key,
-            threshold: matchSorter.rankings.CONTAINS
-          }))
-        })
-      : allItems
-  );
+  const keys = (['name', 'searchTerms', 'description', 'category'] as const).map((key) => ({
+    key,
+    threshold: matchSorter.rankings.CONTAINS
+  }));
+
+  function search(value: string) {
+    const trimmed = value.trim();
+    if (!trimmed) return allItems;
+    const matches = matchSorter(allItems, trimmed, { keys });
+    if (matches.length) return matches;
+    const tokens = trimmed.split(/\s+/);
+    return tokens.length > 1
+      ? tokens.reduce((items, token) => matchSorter(items, token, { keys }), allItems)
+      : [];
+  }
+
+  const filtered = $derived(search(query));
 
   const groups = $derived(query.trim() ? (filtered.length ? [{ label: 'Results', items: filtered }] : []) : groupByCategory(filtered));
   const flatItems = $derived(groups.flatMap((group) => group.items));
@@ -307,13 +317,23 @@
   function highlight(text: string, value: string) {
     const q = value.trim();
     if (!q) return [{ text, hit: false }];
-    const index = text.toLowerCase().indexOf(q.toLowerCase());
-    if (index === -1) return [{ text, hit: false }];
-    return [
-      { text: text.slice(0, index), hit: false },
-      { text: text.slice(index, index + q.length), hit: true },
-      { text: text.slice(index + q.length), hit: false }
-    ];
+    const lowerText = text.toLowerCase();
+    const terms = lowerText.includes(q.toLowerCase()) ? [q] : q.split(/\s+/).filter((_, index, terms) => terms.length > 1);
+    const hits = Array.from({ length: text.length }, () => false);
+    for (const term of terms) {
+      const needle = term.toLowerCase();
+      for (let start = lowerText.indexOf(needle); start !== -1; start = lowerText.indexOf(needle, start + needle.length)) {
+        hits.fill(true, start, start + needle.length);
+      }
+    }
+    const parts: { text: string; hit: boolean }[] = [];
+    for (let start = 0; start < text.length;) {
+      let end = start + 1;
+      while (end < text.length && hits[start] === hits[end]) end += 1;
+      parts.push({ text: text.slice(start, end), hit: hits[start] });
+      start = end;
+    }
+    return parts;
   }
 </script>
 
@@ -345,6 +365,7 @@
         <input
           bind:this={inputRef}
           bind:value={query}
+          oninput={() => (activeIndex = 0)}
           class="flex-1 border-none bg-transparent text-base kumo-input-placeholder outline-none"
           placeholder="Search docs..."
           aria-label="Search docs"

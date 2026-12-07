@@ -391,7 +391,7 @@
                     class={cn(
                       'group flex w-full items-center gap-3 px-2 py-1.5 text-left text-base transition-colors',
                       'cursor-pointer rounded-lg',
-                      index === activeIndex ? 'bg-kumo-overlay' : undefined
+                      index === activeIndex ? 'bg-kumo-fill' : undefined
                     )}
                     onmouseenter={() => (activeIndex = index)}
                     onclick={(event) => openItem(item, event.metaKey || event.ctrlKey)}

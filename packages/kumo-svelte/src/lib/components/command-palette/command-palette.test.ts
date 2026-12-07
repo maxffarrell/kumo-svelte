@@ -50,9 +50,9 @@ describe('CommandPalette', () => {
 
     it('applies item highlight data-attribute classes', () => {
       const itemClass =
-        'cursor-pointer data-[highlighted]:bg-kumo-overlay data-[selected]:bg-kumo-overlay';
-      expect(itemClass).toContain('data-[highlighted]:bg-kumo-overlay');
-      expect(itemClass).toContain('data-[selected]:bg-kumo-overlay');
+        'cursor-pointer data-[highlighted]:bg-kumo-fill data-[selected]:bg-kumo-fill';
+      expect(itemClass).toContain('data-[highlighted]:bg-kumo-fill');
+      expect(itemClass).toContain('data-[selected]:bg-kumo-fill');
     });
   });
 

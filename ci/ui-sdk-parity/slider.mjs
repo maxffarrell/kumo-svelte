@@ -21,7 +21,7 @@ async function dragToRightEdge(page, thumb, track) {
   await page.mouse.up();
 }
 
-async function accessibleMinimums(page, selectors) {
+async function accessibleBounds(page, selectors, bound = 'valuemin') {
   const session = await page.context().newCDPSession(page);
   try {
     const { root } = await session.send('DOM.getDocument');
@@ -31,7 +31,7 @@ async function accessibleMinimums(page, selectors) {
         nodeId, fetchRelatives: false,
       });
       assert.equal(node.role.value, 'slider');
-      return node.properties.find(property => property.name === 'valuemin')?.value.value;
+      return node.properties.find(property => property.name === bound)?.value.value;
     }));
   } finally {
     await session.detach();
@@ -148,6 +148,18 @@ try {
         const kumoThumb = await volume.boundingBox();
         assert.ok(Math.abs(kumoThumb.x + kumoThumb.width / 2 - kumoRail.x - 11) < 1);
 
+        const previousVolume = await volume.elementHandle();
+        await page.getByRole('button', { name: 'Change scalar step', exact: true }).evaluate(el => el.click());
+        await expect(stockVolume).toHaveAttribute('max', '99.9');
+        await expect(volume).toBeFocused();
+        assert.equal(await volume.evaluate((el, previous) => el === previous, previousVolume), true);
+        const [sdkMaximum, kumoMaximum] = await accessibleBounds(page, [
+          '[data-slider=stock-scalar] [aria-label="Stock volume"]',
+          '[data-slider=single] [role=slider]',
+        ], 'valuemax');
+        assert.ok(Math.abs(sdkMaximum - 99.9) < 0.00001);
+        assert.equal(kumoMaximum, 100);
+
         // Negative control: stock SDK constrains each thumb to its neighbour
         // and encodes the whole range as one native form entry.
         const stock = page.locator('[data-slider=stock]');
@@ -189,7 +201,7 @@ try {
         assert.deepEqual(await data(crossing), [['price', '70'], ['price', '100']]);
         // The native SDK range input still exposes the neighboring value as its minimum.
         await expect(crossingUpper).toHaveAttribute('min', '70');
-        assert.deepEqual(await accessibleMinimums(page, [
+        assert.deepEqual(await accessibleBounds(page, [
           '[data-slider=pointer-adapter] [aria-label="Adapter maximum"]',
           '[data-slider=range] [aria-label="Maximum price"]',
         ]), [70, 0]);

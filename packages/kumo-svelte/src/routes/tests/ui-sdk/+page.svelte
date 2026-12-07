@@ -180,6 +180,7 @@
   let sliderValue = $state(40);
   let sliderRange = $state([20, 70]);
   let sdkSliderRange = $state<number | number[]>([20, 70]);
+  let sliderProbeStep = $state(5);
   let sdkSliderSingle = $state<number | number[]>(40);
   let decoratedCommandsOpen = $state(false);
   let decoratedSelection = $state('');
@@ -994,7 +995,7 @@
   </section>
   <section data-case="slider">
     <form data-slider="single">
-      <Slider label="Volume" name="volume" bind:value={sliderValue} step={5} class="parity-slider" />
+      <Slider label="Volume" name="volume" bind:value={sliderValue} step={sliderProbeStep} class="parity-slider" />
       <output>{sliderValue}</output>
       <button type="reset">Reset controls</button>
     </form>
@@ -1006,7 +1007,7 @@
       <button type="reset">Reset controls</button>
     </form>
     <section data-slider="stock-scalar" style:width="440px">
-      <SDKSlider bind:value={sdkSliderSingle} step={5}>
+      <SDKSlider bind:value={sdkSliderSingle} step={sliderProbeStep}>
         <SDKSliderControl style="height: 26px">
           <SDKSliderTrack style="height: 100%">
             <SDKSliderThumb aria-label="Stock volume" style="width: 16px; height: 26px" />
@@ -1015,6 +1016,7 @@
       </SDKSlider>
       <output>{sdkSliderSingle}</output>
     </section>
+    <button type="button" onclick={() => { sliderProbeStep = 0.3; }}>Change scalar step</button>
     <SliderAdapterProbe />
     <SliderAdapterProbe pointerCrossing />
     <form data-slider="stock">

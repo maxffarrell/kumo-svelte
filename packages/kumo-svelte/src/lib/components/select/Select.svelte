@@ -231,10 +231,11 @@
   ));
 
   const sdkAnchor = $derived(
-    customAnchor && typeof customAnchor !== 'string' && !('contextElement' in customAnchor) ? customAnchor : undefined
+    typeof customAnchor === 'string' || (customAnchor && !('contextElement' in customAnchor))
+      ? customAnchor : undefined
   );
   const useLegacy = $derived(Boolean(
-    children || typeof container === 'string' || (customAnchor && !sdkAnchor) || strategy || avoidCollisions !== undefined ||
+    children || (customAnchor && !sdkAnchor) || strategy || avoidCollisions !== undefined ||
     collisionBoundary || typeof collisionPadding === 'object' || sticky || hideWhenDetached !== undefined || updatePositionStrategy || Object.keys(rest).length
   ));
   const portalContainer = $derived(
@@ -370,7 +371,18 @@
     {/if}
     <CaretUpDown class={cn('shrink-0 text-kumo-subtle', iconSizes[size])} aria-hidden="true" />
   </SDKSelectTrigger>
+  {#if typeof container === 'string'}
+    <SelectPrimitive.Portal to={container}>
+      {@render sdkContent(document.querySelector(container) ?? undefined)}
+    </SelectPrimitive.Portal>
+  {:else}
+    {@render sdkContent()}
+  {/if}
+{/snippet}
+
+{#snippet sdkContent(target?: Element)}
   <SDKSelectContent
+    container={target}
     class={cn(
       'z-50 flex max-h-[var(--available-height)] max-w-[var(--available-width)] min-w-[var(--anchor-width)] flex-col overflow-hidden rounded-lg bg-kumo-base py-1.5 text-base text-kumo-default shadow-lg ring ring-kumo-line outline-none',
       contentClass

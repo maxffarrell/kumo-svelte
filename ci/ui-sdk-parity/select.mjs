@@ -155,6 +155,30 @@ try {
       await expect(virtualTrigger).toHaveText('West');
       assert.deepEqual(await virtual.evaluate(el => [...new FormData(el)]), [['region', svelte ? 'kumo-select:3' : 'west']]);
 
+      const selector = page.locator('[data-case=select-selector]');
+      const selectorTrigger = selector.getByRole('combobox', { name: 'Selector deployment region' });
+      const selectorAnchor = page.locator('#selector-region-anchor');
+      const firstPortal = page.locator('#selector-region-first');
+      const secondPortal = page.locator('#selector-region-second');
+      if (svelte) await expect(selectorTrigger).toHaveAttribute('data-slot', 'select-trigger');
+      await selectorAnchor.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await selectorTrigger.press('Enter');
+      await expect(firstPortal.getByRole('listbox')).toHaveAttribute('id', await selectorTrigger.getAttribute('aria-controls'));
+      await expect.poll(async () => {
+        const popup = await firstPortal.getByRole('listbox').boundingBox();
+        const target = await selectorAnchor.boundingBox();
+        return Math.round(popup.x - target.x);
+      }).toBe(0);
+      await selector.getByRole('button', { name: 'Move selector portal' }).evaluate(el => el.click());
+      await expect(firstPortal.getByRole('listbox')).toHaveCount(0);
+      await expect(secondPortal.getByRole('listbox')).toHaveAttribute('id', await selectorTrigger.getAttribute('aria-controls'));
+      await expect(page.getByRole('listbox')).toHaveCount(1);
+      await secondPortal.getByRole('option', { name: 'West', exact: true }).click();
+      await expect(selectorTrigger).toBeFocused();
+      await expect(selectorTrigger).toHaveText('West');
+      const selectorData = [['region', svelte ? 'kumo-select:3' : 'west']];
+      assert.deepEqual(await selector.evaluate(el => [...new FormData(el)]), selectorData);
+
       if (svelte) {
         const stock = page.locator('[data-case=select-stock]');
         const stockTrigger = stock.getByRole('combobox', { name: 'Stock deployment region', exact: true });

@@ -115,7 +115,22 @@
       (visibleMonths.at(-1)?.getFullYear() ?? 9999) < 9999
   );
   const sdkMonth = $derived(toISODate(displayMonth).slice(0, 7));
-  const sdkValue = $derived(selected instanceof Date ? toISODate(selected) : null);
+  const sdkDates = $derived.by(() => {
+    if (mode !== 'multiple') return undefined;
+    const dates = Array.isArray(selected) ? selected : [];
+    if (!dates.every(sdkDateSupported)) return undefined;
+    const values = dates.map(toISODate);
+    return new Set(values).size === values.length ? values : undefined;
+  });
+  const sdkValue = $derived.by<CalendarValue>(() => {
+    if (mode === 'multiple') return sdkDates ?? null;
+    if (mode === 'range' && isDateRange(selected) && selected.from && selected.to &&
+        sdkDateSupported(selected.from) && sdkDateSupported(selected.to) &&
+        compareDays(selected.from, selected.to) <= 0) {
+      return [toISODate(selected.from), toISODate(selected.to)];
+    }
+    return mode === 'single' && selected instanceof Date ? toISODate(selected) : null;
+  });
   const showCaptionDropdowns = $derived(captionLayout !== 'label');
   const rootClass = $derived(cn('rdp-root relative isolate w-fit rounded-xl bg-kumo-base text-sm select-none [--cell-size:--spacing(8)] [--cell-width:--spacing(9)]', classNames?.root, reactClassName, className));
 
@@ -159,12 +174,12 @@
 
       if (existingIndex >= 0) {
         if (required && dates.length <= Math.max(1, min ?? 0)) return;
-        emit(dates.filter((_, index) => index !== existingIndex));
+        updateMultiple(dates.filter((_, index) => index !== existingIndex));
         return;
       }
 
       if (max !== undefined && dates.length >= max) return;
-      emit([...dates, day]);
+      updateMultiple([...dates, day]);
       return;
     }
 
@@ -179,7 +194,11 @@
       const nights = differenceInDays(range.from, day);
       if ((min !== undefined && nights < min) || (max !== undefined && nights > max)) return;
       if (excludeDisabled && rangeContainsMatcher(range.from, day, disabled)) return;
-      emit({ from: range.from, to: day });
+      if (sdkCalendar && sdkDateSupported(range.from) && sdkDateSupported(day)) {
+        calendar.setValue([toISODate(range.from), toISODate(day)], { reason: 'item-press' });
+      } else {
+        emit({ from: range.from, to: day });
+      }
       return;
     }
 
@@ -191,8 +210,33 @@
     }
   }
 
+  function updateMultiple(dates: Date[]) {
+    if (sdkCalendar && sdkDates && dates.every(sdkDateSupported)) {
+      calendar.setValue(dates.map(toISODate), { reason: 'item-press' });
+    } else {
+      emit(dates);
+    }
+  }
+
   function updateCalendarValue(value: CalendarValue) {
-    if (typeof value === 'string') emit(fromISODate(value));
+    if (typeof value === 'string') {
+      emit(fromISODate(value));
+    } else if (mode === 'range' && value?.length === 2) {
+      const [start, end] = value;
+      const current = isDateRange(selected) ? selected.from : undefined;
+      emit({ from: current && toISODate(current) === start ? current : fromISODate(start), to: fromISODate(end) });
+    } else if (mode === 'multiple' && value) {
+      // Keep the public insertion order and existing Date objects when the SDK sorts its dates.
+      const dates = Array.isArray(selected) ? selected : [];
+      const remaining = new Set(value);
+      const retained = dates.filter(date => remaining.delete(toISODate(date)));
+      emit([...retained, ...Array.from(remaining, fromISODate)]);
+    }
+  }
+
+  function sdkDateSupported(date: Date) {
+    const year = date.getFullYear();
+    return year > 100 && year < 9999;
   }
 
   function toISODate(date: Date) {

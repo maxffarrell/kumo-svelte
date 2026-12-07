@@ -91,7 +91,20 @@ try {
         await expect(decoratedInput).toHaveAttribute('placeholder', 'Filter commands');
         await expect(decoratedInput).toHaveAttribute('data-project-search', 'custom');
         await expect(decoratedInput).toHaveAttribute('data-slot', 'command-input');
+        await expect(decoratedInput).toHaveAttribute('autocomplete', 'organization');
+        await expect(decoratedInput).toHaveAttribute('inputmode', 'search');
+        await expect(decoratedInput).toHaveAttribute('enterkeyhint', 'search');
+        await expect(decoratedInput).toHaveAttribute('spellcheck', 'false');
+        await expect(decoratedInput).toHaveAttribute('maxlength', '12');
+        const commandForm = decorated.locator('form');
+        const inputForm = () => commandForm.evaluate(el => ({
+          valid: el.checkValidity(), fields: [...new FormData(el)],
+        }));
+        assert.deepEqual(await inputForm(), { valid: false, fields: [['command', '']] });
+        await decoratedInput.fill('re');
+        assert.deepEqual(await inputForm(), { valid: false, fields: [['command', 're']] });
         await decoratedInput.fill('reports');
+        assert.deepEqual(await inputForm(), { valid: true, fields: [['command', 'reports']] });
         await page.getByRole('option', { name: 'Open reports', exact: true }).click();
         await expect(decorated.locator('output')).toHaveText('Open reports');
         await decoratedInput.press('Escape');

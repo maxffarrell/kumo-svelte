@@ -86,7 +86,11 @@
     itemClass
   ));
   // These props describe the existing input without overriding its editing or focus handlers.
-  const inputAttributes = new Set(['id', 'title', 'placeholder', 'aria-label', 'aria-labelledby', 'aria-describedby']);
+  const inputAttributes = new Set([
+    'id', 'title', 'placeholder', 'aria-label', 'aria-labelledby', 'aria-describedby',
+    'name', 'form', 'required', 'pattern', 'minlength', 'maxlength',
+    'autocomplete', 'inputmode', 'enterkeyhint', 'spellcheck',
+  ]);
   const sdkInput = $derived(Object.keys(inputProps ?? {}).every(
     (key) => inputAttributes.has(key) || (key.startsWith('data-') && key !== 'data-slot')
   ));

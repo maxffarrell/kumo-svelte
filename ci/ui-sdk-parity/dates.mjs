@@ -218,9 +218,9 @@ try {
         const zoned = page.locator('[data-case=date-range-zoned]');
         const zonedTrigger = zoned.locator('[data-segment=trigger]');
         await zonedTrigger.press('Enter');
+        await expect(zoned.locator('[data-slot=calendar]')).toBeVisible();
         const zonedGrid = zoned.getByRole('grid');
         await expect(zonedGrid).toBeVisible();
-        await expect(zoned.locator('[data-slot=calendar]')).toHaveCount(0);
         await zonedGrid.getByRole('button', { name: 'Saturday, November 1, 2025', exact: true }).click();
         await zonedGrid.getByRole('button', { name: 'Monday, November 3, 2025', exact: true }).click();
         await expect(zonedTrigger).toHaveAttribute('aria-expanded', 'false');
@@ -251,6 +251,10 @@ try {
         await march.click();
         await expect(multi.locator('output')).toHaveText('12');
         await expect(february).toHaveAttribute('aria-pressed', 'true');
+        await march.press('Space');
+        await expect(multi.locator('output')).toHaveText('12:1');
+        await expect(march).toHaveAttribute('aria-pressed', 'true');
+        await expect(march).toBeFocused();
 
         const limited = page.locator('[data-case=date-picker-limited-range]');
         await expect(limited.locator('[data-slot=calendar]')).toBeVisible();
@@ -270,6 +274,10 @@ try {
         await expect(choose(10)).toHaveAttribute('aria-pressed', 'false');
         await expect(choose(11)).toHaveAttribute('aria-pressed', 'true');
         await expect(limited.locator('td[data-range-middle]')).toHaveCount(1);
+        await choose(11).press('Space');
+        await expect(limitedValue).toHaveText('11:');
+        await expect(choose(9)).toHaveAttribute('aria-pressed', 'false');
+        await expect(choose(11)).toBeFocused();
 
         const stockRange = page.locator('[data-case=stock-range-picker]');
         await expect(stockRange.getByRole('textbox', { name: 'Stock start date', exact: true })).toBeVisible();

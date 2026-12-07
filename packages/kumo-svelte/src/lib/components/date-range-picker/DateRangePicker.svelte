@@ -46,7 +46,7 @@
 </script>
 
 <script lang="ts">
-  import { CalendarDate, CalendarDateTime, getDayOfWeek, parseDate, type DateValue } from '@internationalized/date';
+  import { CalendarDate, CalendarDateTime, ZonedDateTime, getDayOfWeek, parseDate, type DateValue } from '@internationalized/date';
   import { Calendar, CalendarGrid } from '@ui-sdk/svelte/calendar';
   import type { DateRange } from 'bits-ui';
   import type { Snippet } from 'svelte';
@@ -105,7 +105,8 @@
   }
 
   function supportsSDKGrid(month: DateValue | undefined) {
-    return (month instanceof CalendarDate || month instanceof CalendarDateTime) && month.calendar.identifier === 'gregory' &&
+    return (month instanceof CalendarDate || month instanceof CalendarDateTime || month instanceof ZonedDateTime) &&
+      month.calendar.identifier === 'gregory' &&
       month.era === 'AD' && month.year > 100 && month.year < 9999;
   }
 
@@ -115,6 +116,26 @@
     return month instanceof CalendarDateTime
       ? month.set({ year: day.year, month: day.month, day: day.day })
       : day;
+  }
+
+  function gridWeeks(sdkWeeks: readonly (readonly { date: string }[])[], nativeWeeks: DateValue[][], month: DateValue) {
+    if (!(month instanceof ZonedDateTime)) {
+      return sdkWeeks.map(week => week.map(cell => gridDate(cell.date, month)));
+    }
+
+    // Keep the original zoned values, including their offsets and any civil days skipped by the time zone.
+    const nativeDays = new Map(nativeWeeks.flat().map(date => [date.toString().slice(0, 10), date]));
+    const weeks: DateValue[][] = [];
+    for (const week of sdkWeeks) {
+      const days: DateValue[] = [];
+      for (const cell of week) {
+        const date = nativeDays.get(cell.date);
+        if (!date) return nativeWeeks;
+        days.push(date);
+      }
+      weeks.push(days);
+    }
+    return weeks.length === nativeWeeks.length ? weeks : nativeWeeks;
   }
 
   const rootClass = $derived(cn('inline-flex flex-col gap-2', className));
@@ -183,7 +204,7 @@
         {#if useSDK}
           <CalendarGrid {offset}>
             {#snippet render({ state })}
-              {@render rangeGrid(month.value, state.weeks.map(week => week.map(cell => gridDate(cell.date, month.value))), weekdays)}
+              {@render rangeGrid(month.value, gridWeeks(state.weeks, month.weeks, month.value), weekdays)}
             {/snippet}
           </CalendarGrid>
         {:else}

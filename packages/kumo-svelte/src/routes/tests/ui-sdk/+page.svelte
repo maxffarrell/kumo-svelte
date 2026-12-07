@@ -136,6 +136,7 @@
   let menuView = $state('list');
   let stockRegion = $state<string | null>('east');
   let customRegion = $state<unknown>('east');
+  let selectorRegionTarget = $state('#selector-region-first');
   let customRegionPortal = $state<HTMLDivElement>();
   let customRegionAnchor = $state<HTMLDivElement>();
   let selectedRegion = $state<unknown>('east');
@@ -239,12 +240,22 @@
   <section data-case="palette-input-attributes">
     <button type="button" onclick={() => { decoratedCommandsOpen = true; }}>Open decorated commands</button>
     <span id="decorated-input-hint">Filter the project commands.</span>
+    <form id="decorated-commands-form"></form>
     <CommandPalette bind:open={decoratedCommandsOpen} commands={projectCommands}
       inputProps={{
         'aria-label': 'Find a project command',
         'aria-describedby': 'decorated-input-hint',
         'data-project-search': 'custom',
         placeholder: 'Filter commands',
+        name: 'command',
+        form: 'decorated-commands-form',
+        required: true,
+        pattern: '[a-z]{3,}',
+        maxlength: 12,
+        autocomplete: 'organization',
+        inputmode: 'search',
+        enterkeyhint: 'search',
+        spellcheck: false,
       }}
       onSelect={(command) => { decoratedSelection = command.label; }} />
     <output>{decoratedSelection}</output>
@@ -898,6 +909,15 @@
       } : undefined}
       container={customRegionPortal} />
   </form>
+  <form data-case="select-selector" style:width="360px">
+    <Select aria-label="Selector deployment region" name="region" items={selectRegions} defaultValue="east"
+      customAnchor="#selector-region-anchor" container={selectorRegionTarget} />
+    <button type="button" onclick={() => { selectorRegionTarget = '#selector-region-second'; }}>Move selector portal</button>
+    <button type="reset">Reset controls</button>
+  </form>
+  <div id="selector-region-anchor" style="margin-left: 76px; width: 180px; height: 12px"></div>
+  <div id="selector-region-first"></div>
+  <div id="selector-region-second"></div>
   <form data-case="select-stock">
     <SDKSelect bind:value={stockRegion} name="region">
       <SDKSelectTrigger aria-label="Stock deployment region">{stockRegion}</SDKSelectTrigger>

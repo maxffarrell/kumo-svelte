@@ -19,9 +19,9 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | code | code, code-highlighted | — | `hidden`, `label` | No direct import | Paired code text, hidden line numbers, styling, highlight and clipboard action |
 | collapsible | collapsible | `hidden` | `expanded`, `hidden` | UI SDK | Paired findable opening and closing motion, live controls, and programmatic focus return |
 | combobox | combobox | `describedby`, `label`, `labelledby` | `describedby`, `hidden`, `invalid`, `label`, `labelledby` | Bits UI | Paired field association, live listbox options, filter, portaled pointer selection, and committed value on Escape |
-| command-palette | command-palette | — | `describedby`, `expanded`, `hidden`, `label`, `labelledby` | Mixed | Paired selection, shortcuts, dialog focus, transitions and portal; custom SDK input attributes |
-| date-picker | date-picker | `disabled`, `hidden` | `hidden`, `label`, `pressed` | UI SDK | SDK grids and month state, plus single-date selection; paired limited ranges, multi-month geometry, motion and local-date checks |
-| date-range-picker | date-range-picker | `label` | `hidden`, `label` | Mixed | SDK Gregorian date and local DateTime grids, zoned DST fallback; paired selection, segment ARIA and form reset |
+| command-palette | command-palette | — | `describedby`, `expanded`, `hidden`, `label`, `labelledby` | Mixed | Paired selection, shortcuts, dialog focus, transitions and portal; custom SDK input and native form attributes |
+| date-picker | date-picker | `disabled`, `hidden` | `hidden`, `label`, `pressed` | UI SDK | SDK grids and month state, plus single, ordered multiple and completed-range selection; paired limited ranges, multi-month geometry, motion and local-date checks |
+| date-range-picker | date-range-picker | `label` | `hidden`, `label` | Mixed | SDK Gregorian date and local and zoned DateTime grids, DST offsets; paired selection, segment ARIA and form reset |
 | dialog | dialog | — | `expanded` | UI SDK | Paired modal and alert names and relationships, focus, dismissal, portal and running motion |
 | dropdown | dropdown-menu | — | — | Bits UI | Paired menu and nested focus, checkbox, links and motion; compound disabled states and portal targets; native-row adapter replaces an item on live disabling |
 | empty | empty | `label` | `label` | No direct import | Paired heading, clipboard effect and feedback motion differences |
@@ -41,7 +41,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | pagination | pagination | `atomic`, `label`, `live` | `atomic`, `label`, `live` | UI SDK | Paired landmarks, native disabled boundaries, live range text, step focus and page editing |
 | popover | popover | — | `expanded`, `hidden` | Mixed | Paired named dialog, compound close and veto, delayed hover, motion, and focus restoration |
 | radio | radio | — | `labelledby` | UI SDK | Paired controls, RTL, layout and immediate reset with native submission compatibility |
-| select | select | `label`, `labelledby` | `disabled`, `hidden`, `invalid`, `label`, `labelledby` | Mixed | Paired live listbox states, virtual focus, custom trigger, element portal, element and virtual anchors, validation and reset |
+| select | select | `label`, `labelledby` | `disabled`, `hidden`, `invalid`, `label`, `labelledby` | Mixed | Paired live listbox states, virtual focus, custom trigger, element and selector portals, element, selector and virtual anchors, validation and reset |
 | sensitive-input | sensitive-input | `describedby`, `disabled`, `hidden`, `label`, `live` | `describedby`, `disabled`, `hidden`, `invalid`, `label`, `live` | UI SDK | Paired reveal-first mask, focus, clipboard and trusted and scripted reset; stock SDK negative |
 | sidebar | sidebar | `controls`, `expanded`, `hidden`, `label` | `controls`, `expanded`, `hidden`, `label` | No direct import | Paired desktop and mobile landmarks, focus, bound reopen and width and sheet motion |
 | slider | slider | `hidden` | `hidden`, `label`, `labelledby`, `valuetext` | Bits UI | Paired layout and form state; pointer-capture probe crosses and retains repeated fields; SDK range bounds still differ |

@@ -326,6 +326,10 @@ function SelectFixture() {
   const [customRegionPortal, setCustomRegionPortal] = useState(null);
   const [customRegionAnchor, setCustomRegionAnchor] = useState(null);
   const [regions, setRegions] = useState([]);
+  const [selectorAnchor, setSelectorAnchor] = useState(null);
+  const [selectorFirst, setSelectorFirst] = useState(null);
+  const [selectorSecond, setSelectorSecond] = useState(null);
+  const [moveSelector, setMoveSelector] = useState(false);
   return (<>
     <form data-case="select" style={{ width: 360 }}>
       <Select aria-label="Deployment region" name="region" items={selectRegions}
@@ -352,6 +356,16 @@ function SelectFixture() {
           }
         } : undefined} />
     </form>
+    <form data-case="select-selector" style={{ width: 360 }}>
+      <Select aria-label="Selector deployment region" name="region" items={selectRegions} defaultValue="east"
+        anchor={selectorAnchor} container={moveSelector ? selectorSecond : selectorFirst}
+        side="bottom" align="start" sideOffset={4} alignItemWithTrigger={false} />
+      <button type="button" onClick={() => setMoveSelector(true)}>Move selector portal</button>
+      <button type="reset">Reset controls</button>
+    </form>
+    <div id="selector-region-anchor" ref={setSelectorAnchor} style={{ marginLeft: 76, width: 180, height: 12 }} />
+    <div id="selector-region-first" ref={setSelectorFirst} />
+    <div id="selector-region-second" ref={setSelectorSecond} />
     <form data-case="select-multiple" style={{ width: 360 }}>
       <Select multiple required aria-label="Enabled regions" name="regions" items={selectRegions}
         value={regions} onValueChange={setRegions} />

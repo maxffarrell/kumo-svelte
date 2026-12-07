@@ -293,6 +293,7 @@
   }
 
   function handleKeydown(event: KeyboardEvent) {
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       close();
@@ -318,7 +319,7 @@
     const q = value.trim();
     if (!q) return [{ text, hit: false }];
     const lowerText = text.toLowerCase();
-    const terms = lowerText.includes(q.toLowerCase()) ? [q] : q.split(/\s+/).filter((_, index, terms) => terms.length > 1);
+    const terms = lowerText.includes(q.toLowerCase()) ? [q] : q.split(/\s+/);
     const hits = Array.from({ length: text.length }, () => false);
     for (const term of terms) {
       const needle = term.toLowerCase();

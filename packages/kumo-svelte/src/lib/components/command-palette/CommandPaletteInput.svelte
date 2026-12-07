@@ -9,6 +9,7 @@
     placeholder?: string;
     leading?: Snippet;
     trailing?: Snippet;
+    onkeydown?: (event: KeyboardEvent) => void;
     [key: string]: unknown;
   }
 
@@ -18,8 +19,17 @@
     placeholder = 'Type a command...',
     leading,
     trailing,
+    onkeydown,
     ...rest
   }: Props = $props();
+
+  function handleKeydown(event: KeyboardEvent) {
+    if (event.isComposing || event.keyCode === 229) {
+      event.stopPropagation();
+      return;
+    }
+    onkeydown?.(event);
+  }
 </script>
 
 <div class="flex items-center gap-3 bg-kumo-base px-4 py-3 focus-within:ring-2 focus-within:ring-kumo-brand">
@@ -33,6 +43,7 @@
     <CommandPrimitive.Input
       bind:value
       {placeholder}
+      onkeydown={handleKeydown}
     class={cn('h-7 min-w-0 flex-1 border-none bg-transparent text-base kumo-input-placeholder outline-none', className)}
       {...rest}
     />

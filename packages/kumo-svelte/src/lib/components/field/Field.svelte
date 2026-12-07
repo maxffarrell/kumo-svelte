@@ -36,12 +36,12 @@
   export function fieldVariants({ controlFirst = false }: KumoFieldVariantsProps = {}) {
     return cn(
       'grid gap-2',
-      'has-[input[type=checkbox]]:grid-cols-[auto_1fr] has-[input[type=checkbox]]:items-center',
-      'has-[[role=switch]]:grid-cols-[auto_1fr] has-[[role=switch]]:items-center',
+      'has-[input[type=checkbox]]:grid-cols-[auto_1fr] has-[input[type=checkbox]]:items-center has-[input[type=checkbox]]:justify-end',
+      'has-[[role=switch]]:grid-cols-[auto_1fr] has-[[role=switch]]:items-center has-[[role=switch]]:justify-end',
       controlFirst && [
-        'has-[input[type=checkbox]]:flex has-[input[type=checkbox]]:flex-row-reverse has-[input[type=checkbox]]:flex-wrap has-[input[type=checkbox]]:items-center',
-        'has-[[role=switch]]:flex has-[[role=switch]]:flex-row-reverse has-[[role=switch]]:flex-wrap has-[[role=switch]]:items-center',
-        '[&>label]:flex-1'
+        'has-[input[type=checkbox]]:flex has-[input[type=checkbox]]:flex-row-reverse has-[input[type=checkbox]]:flex-wrap has-[input[type=checkbox]]:items-center has-[input[type=checkbox]]:justify-end',
+        'has-[[role=switch]]:flex has-[[role=switch]]:flex-row-reverse has-[[role=switch]]:flex-wrap has-[[role=switch]]:items-center has-[[role=switch]]:justify-end',
+        '[&>label]:max-w-fit [&>label]:flex-1'
       ]
     );
   }
@@ -96,11 +96,11 @@
   {/if}
   {@render children?.()}
   {#if normalizedError}
-    <div class="col-span-full text-sm leading-snug text-kumo-danger">
+    <div class="col-span-full basis-full text-sm leading-snug text-kumo-danger">
       {#if typeof normalizedError.message === 'function'}{@render normalizedError.message()}{:else}{normalizedError.message}{/if}
     </div>
   {:else if description}
-    <div class="col-span-full text-sm leading-snug text-kumo-subtle">
+    <div class="col-span-full basis-full text-sm leading-snug text-kumo-subtle">
       {#if typeof description === 'function'}{@render description()}{:else}{description}{/if}
     </div>
   {/if}

@@ -1,5 +1,6 @@
 <script lang="ts">
   import DropdownAdapterProbe from './DropdownAdapterProbe.svelte';
+  import DropdownCompoundProbe from './DropdownCompoundProbe.svelte';
   import TooltipAdapterProbe from './TooltipAdapterProbe.svelte';
   import SliderAdapterProbe from './SliderAdapterProbe.svelte';
   import '#lib/styles.css';
@@ -280,6 +281,11 @@
       </SDKMenuContent>
     </SDKMenu>
   </section>
+  {#each ['default', 'element', 'selector'] as const as placement (placement)}
+    <DropdownCompoundProbe {placement} />
+    <DropdownCompoundProbe sdk {placement} />
+    <DropdownCompoundProbe sdk portalShim {placement} />
+  {/each}
   <section data-case="dropdown">
     <DropdownMenu>
       <DropdownMenu.Trigger>

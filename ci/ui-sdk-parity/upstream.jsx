@@ -401,7 +401,7 @@ function SelectFixture() {
     <div id="selector-region-anchor" ref={setSelectorAnchor} style={{ marginLeft: 76, width: 180, height: 12 }} />
     <div id="selector-region-first" ref={setSelectorFirst} />
     <div id="selector-region-second" ref={setSelectorSecond} />
-    <form data-case="select-collision" style={{ position: 'fixed', bottom: 12, right: 4, width: 160, zIndex: 1 }}>
+    <form data-case="select-collision">
       <Select className="w-full" aria-label="Flipping deployment region" name="region" items={selectRegions} value={collisionRegion} onValueChange={setCollisionRegion}
         side="bottom" align="end" sideOffset={4} alignItemWithTrigger={false}
         collisionPadding={{ top: 24, right: 24, bottom: 24, left: 24 }} />
@@ -409,7 +409,7 @@ function SelectFixture() {
         side="bottom" align="start" alignItemWithTrigger={false}
         collisionAvoidance={{ side: 'none', align: 'none', fallbackAxisSide: 'none' }} />
       <output className="sr-only">{collisionRegion}</output>
-      <button type="reset" className="absolute right-full bottom-0 whitespace-nowrap">Reset placement</button>
+      <button type="reset">Reset placement</button>
     </form>
     <section data-case="select-controlled-open" style={{ width: 360 }}>
       <Select aria-label="Controlled deployment region" items={selectRegions} defaultValue="east"

@@ -983,13 +983,13 @@
   <div id="selector-region-anchor" style="margin-left: 76px; width: 180px; height: 12px"></div>
   <div id="selector-region-first"></div>
   <div id="selector-region-second"></div>
-  <form data-case="select-collision" style="position: fixed; bottom: 12px; right: 4px; width: 160px; z-index: 1">
+  <form data-case="select-collision">
     <Select aria-label="Flipping deployment region" name="region" items={selectRegions} bind:value={collisionRegion} loop
       align="end" avoidCollisions={true} collisionPadding={{ top: 24, right: 24, bottom: 24, left: 24 }} />
     <Select aria-label="Fixed side deployment region" items={selectRegions} defaultValue="east"
       avoidCollisions={false} />
     <output class="sr-only">{String(collisionRegion)}</output>
-    <button type="reset" class="absolute right-full bottom-0 whitespace-nowrap">Reset placement</button>
+    <button type="reset">Reset placement</button>
   </form>
   <section data-case="select-controlled-open" style:width="360px">
     <Select aria-label="Controlled deployment region" items={selectRegions} defaultValue="east"

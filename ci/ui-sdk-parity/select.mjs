@@ -91,6 +91,13 @@ try {
       });
       assert.deepEqual(scripted, [current, current]);
       const collision = page.locator('[data-case=select-collision]');
+      // Keep the viewport-edge placement local to this suite so the shared
+      // fixture does not cover another component's pointer targets.
+      await collision.evaluate(form => {
+        Object.assign(form.style, { position: 'fixed', bottom: '12px', right: '4px', width: '160px', zIndex: '1' });
+        Object.assign(form.querySelector('button[type=reset]').style,
+          { position: 'absolute', right: '100%', bottom: '0', whiteSpace: 'nowrap' });
+      });
       const flipping = collision.getByRole('combobox', { name: 'Flipping deployment region' });
       if (svelte) await expect(flipping).toHaveAttribute('data-slot', 'select-trigger');
       await flipping.press('Enter');
@@ -131,6 +138,10 @@ try {
         .toBe('bottom');
       await page.keyboard.press('Escape');
       await expect(fixedSide).toBeFocused();
+      await collision.evaluate(form => {
+        form.removeAttribute('style');
+        form.querySelector('button[type=reset]').removeAttribute('style');
+      });
 
       const controlled = page.locator('[data-case=select-controlled-open]');
       const controlledTrigger = controlled.getByRole('combobox', { name: 'Controlled deployment region' });

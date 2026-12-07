@@ -181,15 +181,22 @@ try {
 
         const unregistered = page.locator('[data-case=dropdown-adapter-unregistered]');
         const unregisteredTrigger = unregistered.getByRole('button', { name: 'Open unregistered adapter' });
+        await unregisteredTrigger.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
         await unregisteredTrigger.press('ArrowDown');
         await expect(firstDisabled).toBeDisabled();
         await expect(adaptedEdit).toBeFocused();
         await page.keyboard.press('u');
         await expect(adaptedEdit).toBeFocused();
-        // Start inside the menu before crossing onto its disabled row.
+        // Move within the settled popup without Playwright scrolling a row into view.
         await adaptedEdit.hover();
         await expect(adaptedEdit).toBeFocused();
-        await adaptedDisabled.hover();
+        const disabledPoint = await adaptedDisabled.evaluate(row => {
+          const { x, y, width, height } = row.getBoundingClientRect();
+          return { x: x + width / 2, y: y + height / 2 };
+        });
+        await page.mouse.move(disabledPoint.x, disabledPoint.y, { steps: 6 });
+        await expect.poll(() => adaptedDisabled.evaluate((row, point) =>
+          row.contains(document.elementFromPoint(point.x, point.y)), disabledPoint)).toBe(true);
         await expect(adaptedEdit).toBeFocused();
         await adaptedDisabled.click({ force: true });
         await expect(unregistered.locator('output')).toHaveText(':false');

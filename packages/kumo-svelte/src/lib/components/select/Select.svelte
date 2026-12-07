@@ -52,6 +52,8 @@
     name?: string;
     required?: boolean;
     loop?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    onOpenChangeComplete?: (open: boolean) => void;
     children?: Snippet;
     trigger?: Snippet<[{ props: Record<string, unknown>; value: string }]>;
     renderValue?: (value: Value) => unknown;
@@ -97,6 +99,8 @@
     name,
     required = false,
     loop,
+    onOpenChange,
+    onOpenChangeComplete,
     children,
     trigger,
     renderValue,
@@ -444,6 +448,8 @@
   {#if !useLegacy}
     <SDKSelect
       bind:open={sdkOpen}
+      onOpenChange={(next) => onOpenChange?.(next)}
+      {onOpenChangeComplete}
       {multiple}
       value={primitiveValue}
       items={selectItems}
@@ -474,6 +480,8 @@
       {name}
       {required}
       {loop}
+      {onOpenChange}
+      {onOpenChangeComplete}
       {...rest}
     >
       {@render (selectContent as Snippet)()}
@@ -488,6 +496,8 @@
       {name}
       {required}
       {loop}
+      {onOpenChange}
+      {onOpenChangeComplete}
       {...rest}
     >
       {@render (selectContent as Snippet)()}

@@ -353,6 +353,11 @@ function SelectFixture() {
   const [region, setRegion] = useState('east');
   const [customRegion, setCustomRegion] = useState('east');
   const [collisionRegion, setCollisionRegion] = useState('east');
+  const [controlledOpen, setControlledOpen] = useState(false);
+  const [openChanges, setOpenChanges] = useState([]);
+  const [openCompletions, setOpenCompletions] = useState([]);
+  const [changes, setChanges] = useState([]);
+  const [completions, setCompletions] = useState([]);
   const [customRegionPortal, setCustomRegionPortal] = useState(null);
   const [customRegionAnchor, setCustomRegionAnchor] = useState(null);
   const [regions, setRegions] = useState([]);
@@ -406,6 +411,23 @@ function SelectFixture() {
       <output className="sr-only">{collisionRegion}</output>
       <button type="reset" className="absolute right-full bottom-0 whitespace-nowrap">Reset placement</button>
     </form>
+    <section data-case="select-controlled-open" style={{ width: 360 }}>
+      <Select aria-label="Controlled deployment region" items={selectRegions} defaultValue="east"
+        open={controlledOpen}
+        onOpenChange={next => { setControlledOpen(next); setOpenChanges(changes => [...changes, next]); }}
+        onOpenChangeComplete={next => setOpenCompletions(changes => [...changes, next])} />
+      <button type="button" onClick={() => setControlledOpen(open => !open)}>Toggle controlled list</button>
+      <output data-select-open="">{String(controlledOpen)}</output>
+      <output data-select-change="">{openChanges.join(',')}</output>
+      <output data-select-complete="">{openCompletions.join(',')}</output>
+    </section>
+    <section data-case="select-open-events" style={{ width: 360 }}>
+      <Select aria-label="Deployment region with events" items={selectRegions} defaultValue="east"
+        onOpenChange={next => setChanges(values => [...values, next])}
+        onOpenChangeComplete={next => setCompletions(values => [...values, next])} />
+      <output data-select-change="">{changes.join(',')}</output>
+      <output data-select-complete="">{completions.join(',')}</output>
+    </section>
     <form data-case="select-multiple" style={{ width: 360 }}>
       <Select multiple required aria-label="Enabled regions" name="regions" items={selectRegions}
         value={regions} onValueChange={setRegions} />

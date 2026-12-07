@@ -141,6 +141,11 @@
   let stockRegion = $state<string | null>('east');
   let customRegion = $state<unknown>('east');
   let collisionRegion = $state<unknown>('east');
+  let controlledSelectOpen = $state(false);
+  let selectOpenChanges = $state<boolean[]>([]);
+  let selectOpenCompletions = $state<boolean[]>([]);
+  let selectChanges = $state<boolean[]>([]);
+  let selectCompletions = $state<boolean[]>([]);
   let selectorRegionTarget = $state('#selector-region-first');
   let customRegionPortal = $state<HTMLDivElement>();
   let customRegionAnchor = $state<HTMLDivElement>();
@@ -986,6 +991,23 @@
     <output class="sr-only">{String(collisionRegion)}</output>
     <button type="reset" class="absolute right-full bottom-0 whitespace-nowrap">Reset placement</button>
   </form>
+  <section data-case="select-controlled-open" style:width="360px">
+    <Select aria-label="Controlled deployment region" items={selectRegions} defaultValue="east"
+      open={controlledSelectOpen}
+      onOpenChange={(next) => { controlledSelectOpen = next; selectOpenChanges = [...selectOpenChanges, next]; }}
+      onOpenChangeComplete={(next) => { selectOpenCompletions = [...selectOpenCompletions, next]; }} />
+    <button type="button" onclick={() => { controlledSelectOpen = !controlledSelectOpen; }}>Toggle controlled list</button>
+    <output data-select-open>{controlledSelectOpen}</output>
+    <output data-select-change>{selectOpenChanges.join(',')}</output>
+    <output data-select-complete>{selectOpenCompletions.join(',')}</output>
+  </section>
+  <section data-case="select-open-events" style:width="360px">
+    <Select aria-label="Deployment region with events" items={selectRegions} defaultValue="east"
+      onOpenChange={(next) => { selectChanges = [...selectChanges, next]; }}
+      onOpenChangeComplete={(next) => { selectCompletions = [...selectCompletions, next]; }} />
+    <output data-select-change>{selectChanges.join(',')}</output>
+    <output data-select-complete>{selectCompletions.join(',')}</output>
+  </section>
   <form data-case="select-stock">
     <SDKSelect bind:value={stockRegion} name="region">
       <SDKSelectTrigger aria-label="Stock deployment region">{stockRegion}</SDKSelectTrigger>

@@ -257,8 +257,11 @@ test("Breadcrumbs localizes built-in labels and mirrors its separators", async (
   );
 });
 
-test("Slider fill reaches the outer edges of both thumbs and updates with keyboard input", async ({ page }) => {
+test("Slider fill reaches the outer edges of both thumbs and updates with keyboard input", async ({
+  page,
+}) => {
   await page.goto("/components/slider");
+  await page.locator("#svelte-announcer").waitFor({ state: "attached" });
   const range = page
     .locator('[data-kumo-component="Slider"]')
     .filter({ has: page.getByRole("slider", { name: "Minimum price" }) })
@@ -276,7 +279,9 @@ test("Slider fill reaches the outer edges of both thumbs and updates with keyboa
   const rightThumb = (await maximum.boundingBox())!;
   const indicator = (await fill.boundingBox())!;
   expect(Math.abs(indicator.x - leftThumb.x)).toBeLessThan(1);
-  expect(Math.abs(indicator.x + indicator.width - rightThumb.x - rightThumb.width)).toBeLessThan(1);
+  expect(
+    Math.abs(indicator.x + indicator.width - rightThumb.x - rightThumb.width),
+  ).toBeLessThan(1);
 
   const brightness = page.getByRole("slider", { name: "Brightness" });
   await brightness.press("ArrowRight");
@@ -286,10 +291,16 @@ test("Slider fill reaches the outer edges of both thumbs and updates with keyboa
   await expect(page.getByRole("slider", { name: "Locked" })).toBeDisabled();
 });
 
-test("Combobox multiselect popup matches the width and origin of the chips container", async ({ page }) => {
+test("Combobox multiselect popup matches the width and origin of the chips container", async ({
+  page,
+}) => {
   await page.goto("/components/combobox");
+  await page.locator("#svelte-announcer").waitFor({ state: "attached" });
   const input = page.getByPlaceholder("Select bots");
-  const anchor = page.locator('[data-kumo-part="trigger-multiple"]').filter({ has: input });
+  const anchor = page
+    .locator('[data-kumo-part="trigger-multiple"]')
+    .filter({ has: input });
+  await input.click();
   await input.pressSequentially("bot");
   const popup = page.locator("[data-combobox-content]").filter({
     has: page.getByRole("option", { name: /Googlebot/ }),
@@ -302,24 +313,39 @@ test("Combobox multiselect popup matches the width and origin of the chips conta
   expect(Math.abs(field.width - menu.width)).toBeLessThan(1);
 });
 
-test("Docs search finds blocks across query terms and respects IME Escape", async ({ page }) => {
+test("Docs search finds blocks across query terms and respects IME Escape", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Search..." }).click();
   const search = page.getByRole("textbox", { name: "Search docs" });
   await search.fill("delete block");
-  await expect(page.getByRole("button", { name: /DeleteResource/ })).toBeVisible();
-  await search.dispatchEvent("keydown", { key: "Escape", isComposing: true, bubbles: true });
+  await expect(
+    page.getByRole("button", { name: /DeleteResource/ }),
+  ).toBeVisible();
+  await search.dispatchEvent("keydown", {
+    key: "Escape",
+    isComposing: true,
+    bubbles: true,
+  });
   await expect(search).toBeVisible();
   await search.press("Escape");
   await expect(search).toHaveCount(0);
 });
 
-test("Command Palette stays open when Escape is used to cancel IME composition", async ({ page }) => {
+test("Command Palette stays open when Escape is used to cancel IME composition", async ({
+  page,
+}) => {
   await page.goto("/components/command-palette");
   await page.getByRole("button", { name: "Open Simple Palette" }).click();
   const search = page.getByPlaceholder("Search actions...");
   await expect(search).toBeFocused();
-  await search.dispatchEvent("keydown", { key: "Escape", isComposing: true, bubbles: true, cancelable: true });
+  await search.dispatchEvent("keydown", {
+    key: "Escape",
+    isComposing: true,
+    bubbles: true,
+    cancelable: true,
+  });
   await expect(search).toBeVisible();
   await search.press("Escape");
   await expect(search).toHaveCount(0);

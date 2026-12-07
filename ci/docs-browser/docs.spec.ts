@@ -256,3 +256,71 @@ test("Breadcrumbs localizes built-in labels and mirrors its separators", async (
     "180deg",
   );
 });
+
+test("Slider fill reaches the outer edges of both thumbs and updates with keyboard input", async ({ page }) => {
+  await page.goto("/components/slider");
+  const range = page
+    .locator('[data-kumo-component="Slider"]')
+    .filter({ has: page.getByRole("slider", { name: "Minimum price" }) })
+    .first();
+  const minimum = range.getByRole("slider", { name: "Minimum price" });
+  const maximum = range.getByRole("slider", { name: "Maximum price" });
+  const fill = range.locator("[data-slider-range]");
+
+  await minimum.press("Home");
+  await expect(minimum).toHaveAttribute("aria-valuenow", "0");
+  await maximum.press("End");
+  await expect(maximum).toHaveAttribute("aria-valuenow", "100");
+
+  const leftThumb = (await minimum.boundingBox())!;
+  const rightThumb = (await maximum.boundingBox())!;
+  const indicator = (await fill.boundingBox())!;
+  expect(Math.abs(indicator.x - leftThumb.x)).toBeLessThan(1);
+  expect(Math.abs(indicator.x + indicator.width - rightThumb.x - rightThumb.width)).toBeLessThan(1);
+
+  const brightness = page.getByRole("slider", { name: "Brightness" });
+  await brightness.press("ArrowRight");
+  await expect(page.getByText("Brightness: 51%")).toBeVisible();
+  const samplingRate = page.getByRole("slider", { name: "Sampling rate" });
+  await expect(samplingRate).toHaveAttribute("aria-valuetext", "25%");
+  await expect(page.getByRole("slider", { name: "Locked" })).toBeDisabled();
+});
+
+test("Combobox multiselect popup matches the width and origin of the chips container", async ({ page }) => {
+  await page.goto("/components/combobox");
+  const input = page.getByPlaceholder("Select bots");
+  const anchor = page.locator('[data-kumo-part="trigger-multiple"]').filter({ has: input });
+  await input.pressSequentially("bot");
+  const popup = page.locator("[data-combobox-content]").filter({
+    has: page.getByRole("option", { name: /Googlebot/ }),
+  });
+  await expect(popup).toBeVisible();
+
+  const field = (await anchor.boundingBox())!;
+  const menu = (await popup.boundingBox())!;
+  expect(Math.abs(field.x - menu.x)).toBeLessThan(1);
+  expect(Math.abs(field.width - menu.width)).toBeLessThan(1);
+});
+
+test("Docs search finds blocks across query terms and respects IME Escape", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search..." }).click();
+  const search = page.getByRole("textbox", { name: "Search docs" });
+  await search.fill("delete block");
+  await expect(page.getByRole("button", { name: /DeleteResource/ })).toBeVisible();
+  await search.dispatchEvent("keydown", { key: "Escape", isComposing: true, bubbles: true });
+  await expect(search).toBeVisible();
+  await search.press("Escape");
+  await expect(search).toHaveCount(0);
+});
+
+test("Command Palette stays open when Escape is used to cancel IME composition", async ({ page }) => {
+  await page.goto("/components/command-palette");
+  await page.getByRole("button", { name: "Open Simple Palette" }).click();
+  const search = page.getByPlaceholder("Search actions...");
+  await expect(search).toBeFocused();
+  await search.dispatchEvent("keydown", { key: "Escape", isComposing: true, bubbles: true, cancelable: true });
+  await expect(search).toBeVisible();
+  await search.press("Escape");
+  await expect(search).toHaveCount(0);
+});

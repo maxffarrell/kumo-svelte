@@ -6,13 +6,15 @@
   import { onMount, tick } from 'svelte';
   import DropdownMenu from '#lib/components/dropdown-menu/index.js';
 
-  let { sdk = false, portalShim = false, placement }: {
+  let { sdk = false, portalShim = false, keepRow = false, placement }: {
     sdk?: boolean;
     portalShim?: boolean;
+    keepRow?: boolean;
     placement: 'default' | 'element' | 'selector';
   } = $props();
-  const engine = $derived(portalShim ? 'shim' : sdk ? 'sdk' : 'kumo');
-  const name = $derived(`${sdk ? portalShim ? 'Shim' : 'SDK' : 'Kumo'} compound ${placement}`);
+  const engine = $derived(keepRow ? 'stable' : portalShim ? 'shim' : sdk ? 'sdk' : 'kumo');
+  const names = { stable: 'Stable', shim: 'Shim', sdk: 'SDK', kumo: 'Kumo' };
+  const name = $derived(`${names[engine]} compound ${placement}`);
   const rootId = $derived(`${engine}-compound-${placement}-root`);
   const subId = $derived(`${engine}-compound-${placement}-sub`);
   const liveId = $derived(`${engine}-compound-${placement}-live`);
@@ -48,7 +50,7 @@
   }
 
   async function toggleLiveCommand() {
-    const restoreFocus = portalShim && document.activeElement?.id === liveId;
+    const restoreFocus = portalShim && !keepRow && document.activeElement?.id === liveId;
     liveDisabled = !liveDisabled;
     if (restoreFocus) {
       await tick();
@@ -133,7 +135,16 @@
             {@render sdkSubContent()}
           {/if}
         </MenuSub>
-        {#if liveDisabled}
+        {#if keepRow}
+          <MenuItem id={liveId} disabled={liveDisabled} closeOnSelect={false}
+            onSelect={() => { action = 'live'; }} class={rowClass}>
+            {#snippet render({ props })}
+              <!-- The documented render props include an attachment which binds the part.
+                Keep the attributes and the node while the disabled row is out of the item registry. -->
+              <div {...(liveDisabled ? Object.fromEntries(Object.entries(props)) : props)}>Live command</div>
+            {/snippet}
+          </MenuItem>
+        {:else if liveDisabled}
           <div id={liveId} role="menuitem" aria-disabled="true" tabindex="-1" class={rowClass}>Live command</div>
         {:else}
           <MenuItem id={liveId} closeOnSelect={false} onSelect={() => { action = 'live'; }} class={rowClass}>Live command</MenuItem>

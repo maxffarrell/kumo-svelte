@@ -361,6 +361,7 @@
     <DropdownCompoundProbe {placement} />
     <DropdownCompoundProbe sdk {placement} />
     <DropdownCompoundProbe sdk portalShim {placement} />
+    <DropdownCompoundProbe sdk portalShim keepRow {placement} />
   {/each}
   <section data-case="dropdown">
     <DropdownMenu>

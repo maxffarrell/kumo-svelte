@@ -10,7 +10,8 @@ const portalPlacement = menu => menu.evaluate(el =>
 
 async function observe(page, engine, placement) {
   const fixture = page.locator(`[data-case=dropdown-compound][data-engine=${engine}][data-placement=${placement}]`);
-  const trigger = fixture.getByRole('button', { name: `${engine === 'kumo' ? 'Kumo' : engine === 'shim' ? 'Shim' : 'SDK'} compound ${placement}` });
+  const engineNames = { kumo: 'Kumo', sdk: 'SDK', shim: 'Shim', stable: 'Stable' };
+  const trigger = fixture.getByRole('button', { name: `${engineNames[engine]} compound ${placement}` });
   const status = fixture.getByRole('status');
   const checkboxStatus = fixture.locator('[data-checkbox-values]');
   const item = (name, role = 'menuitem') => page.getByRole(role, { name, exact: true });
@@ -132,10 +133,17 @@ async function observe(page, engine, placement) {
   await expect(live).toBeDisabled();
   const liveFocus = await live.evaluate(el => document.activeElement === el);
   const sameLiveElement = await live.evaluate((el, previous) => el === previous, initialLive);
-  assert.equal(sameLiveElement, engine === 'kumo');
+  assert.equal(sameLiveElement, engine === 'kumo' || engine === 'stable');
   assert.equal(liveFocus, engine !== 'sdk');
   const refocusEvents = await focusEvents.evaluate(finish => finish());
   assert.equal(refocusEvents, engine === 'shim' ? 1 : 0);
+  if (engine === 'stable') {
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Space');
+    await live.click({ force: true });
+    await expect(status).toHaveText('nested:true:compact');
+    await expect(live).toBeFocused();
+  }
   await page.keyboard.press('ArrowDown');
   const liveNext = await page.evaluate(() => document.activeElement === document.body
     ? 'body' : document.activeElement?.textContent.trim());
@@ -163,7 +171,7 @@ async function observe(page, engine, placement) {
 try {
   for (const reducedMotion of ['no-preference', 'reduce']) {
     for (const placement of ['default', 'element', 'selector']) {
-      for (const engine of ['kumo', 'sdk', 'shim']) {
+      for (const engine of ['kumo', 'sdk', 'shim', 'stable']) {
         const page = await browser.newPage({ reducedMotion });
         page.setDefaultTimeout(4000);
         const errors = [];

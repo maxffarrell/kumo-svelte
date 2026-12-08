@@ -30,8 +30,7 @@
   }
   const sub = getDropdownSub();
   const anchor = getDropdownAnchor();
-  // The static menu always traps focus. Match the caller's existing option.
-  const useSDK = $derived(!sub && trapFocus === true && Boolean(anchor?.trigger) &&
+  const useSDK = $derived(!sub && Boolean(anchor?.trigger) &&
     Object.keys(rest).length === 0);
   const motion = "z-50 outline-hidden transition-[scale,opacity] duration-150 motion-reduce:transition-none data-starting-style:opacity-0 data-ending-style:opacity-0 data-starting-style:scale-95 data-ending-style:scale-95";
   const sdkVariables =
@@ -92,7 +91,8 @@
 </script>
 
 {#if useSDK}
-  <DropdownMenu.ContentStatic
+  <DropdownMenu.Content
+    {trapFocus}
     bind:ref={element}
     data-kumo-component="DropdownMenu"
     data-kumo-part="positioner"
@@ -100,10 +100,13 @@
     class={[motion, "origin-(--transform-origin)", className]}
     style={sdkVariables}
   >
-    {#snippet child({ props })}
-      <div {...props} {@attach positionMenu}>{@render children?.()}</div>
+    <!-- Keep the content behavior and direction. The SDK writes the placement attributes. -->
+    {#snippet child({ props: { 'data-side': _side, 'data-align': _align, ...props }, wrapperProps })}
+      <div {...props} dir={wrapperProps.dir as "auto" | "ltr" | "rtl" | undefined} {@attach positionMenu}>
+        {@render children?.()}
+      </div>
     {/snippet}
-  </DropdownMenu.ContentStatic>
+  </DropdownMenu.Content>
 {:else}
   <Content
     bind:ref={element}

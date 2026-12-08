@@ -31,7 +31,7 @@ const notes = {
   'date-picker': 'SDK grids and month state, plus single, ordered multiple and completed-range selection; paired limited ranges, multi-month geometry, motion and local-date checks',
   'date-range-picker': 'SDK Gregorian date and local and zoned DateTime grids, DST offsets; paired selection, segment ARIA and form reset',
   dialog: 'Paired modal and alert names and relationships, focus, dismissal, portal and running motion',
-  dropdown: 'SDK placement for trapped root menus; paired 2.20 placement and nested focus; stable disabled rows, groups and portal targets',
+  dropdown: 'SDK placement for both root focus modes; paired 2.20 placement and nested focus; stable disabled rows, groups and portal targets',
   empty: 'Paired heading, clipboard effect and feedback motion differences',
   field: 'Paired label association, descriptions, focus and layout; Svelte Field description is not automatically associated',
   'input-group': 'Paired group and field names, suffix focus, sibling action, canceled reset and data',

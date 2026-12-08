@@ -159,12 +159,12 @@
       </DropdownMenu.Trigger>
       {#if placement === 'selector'}
         <DropdownMenu.Portal container={legacyRoot}>
-          <DropdownMenu.Positioner trapFocus>
+          <DropdownMenu.Positioner>
             <DropdownMenu.Popup>{@render legacyRows()}</DropdownMenu.Popup>
           </DropdownMenu.Positioner>
         </DropdownMenu.Portal>
       {:else}
-        <DropdownMenu.Content container={legacyRoot} trapFocus>
+        <DropdownMenu.Content container={legacyRoot}>
           {@render legacyRows()}
         </DropdownMenu.Content>
       {/if}

@@ -208,7 +208,9 @@ try {
         await expect(crossing.locator('[data-commit]')).toHaveText('70,100');
         await expect(crossingUpper).toBeFocused();
         assert.deepEqual(await data(crossing), [['price', '70'], ['price', '100']]);
-        // The native SDK range input still exposes the neighboring value as its minimum.
+        // The public SliderThumb attributes land on the wrapper, while the range remains bounded.
+        await expect(crossing.locator('[data-slot=slider-thumb][data-index="1"]')).toHaveAttribute('aria-valuemin', '0');
+        await expect(crossingUpper).not.toHaveAttribute('aria-valuemin', '0');
         await expect(crossingUpper).toHaveAttribute('min', '70');
         assert.deepEqual(await accessibleBounds(page, [
           '[data-slider=pointer-adapter] [aria-label="Adapter maximum"]',

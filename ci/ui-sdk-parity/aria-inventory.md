@@ -23,7 +23,7 @@ Names below omit the `aria-` prefix. This is a source inventory, **not** an acce
 | date-picker | date-picker | `disabled`, `hidden` | `hidden`, `label`, `pressed` | UI SDK | SDK grids and month state, plus single, ordered multiple and completed-range selection; paired limited ranges, multi-month geometry, motion and local-date checks |
 | date-range-picker | date-range-picker | `label` | `hidden`, `label` | Mixed | SDK Gregorian date and local and zoned DateTime grids, DST offsets; paired selection, segment ARIA and form reset |
 | dialog | dialog | — | `expanded` | UI SDK | Paired modal and alert names and relationships, focus, dismissal, portal and running motion |
-| dropdown | dropdown-menu | — | — | Mixed | SDK placement for trapped root menus; paired 2.20 placement and nested focus; stable disabled rows, groups and portal targets |
+| dropdown | dropdown-menu | — | — | Mixed | SDK placement for both root focus modes; paired 2.20 placement and nested focus; stable disabled rows, groups and portal targets |
 | empty | empty | `label` | `label` | No direct import | Paired heading, clipboard effect and feedback motion differences |
 | field | field | `label` | — | No direct import | Paired label association, descriptions, focus and layout; Svelte Field description is not automatically associated |
 | flow | flow | `hidden` | `hidden` | No direct import | Paired native list, hidden SVG connectors, keyboard focus and wheel and pointer panning |

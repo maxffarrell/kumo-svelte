@@ -78,8 +78,10 @@
       onpointerupcapture={finishDrag} onpointercancelcapture={finishDrag}
     >
       <SliderTrack style="height: 100%">
-        <SliderThumb index={0} aria-label="Adapter minimum" style="width: 16px; height: 26px" />
-        <SliderThumb index={1} aria-label="Adapter maximum" style="width: 16px; height: 26px" />
+        <SliderThumb index={0} aria-label="Adapter minimum" aria-valuemin={pointerCrossing ? 0 : undefined}
+          aria-valuemax={pointerCrossing ? 100 : undefined} style="width: 16px; height: 26px" />
+        <SliderThumb index={1} aria-label="Adapter maximum" aria-valuemin={pointerCrossing ? 0 : undefined}
+          aria-valuemax={pointerCrossing ? 100 : undefined} style="width: 16px; height: 26px" />
       </SliderTrack>
     </SliderControl>
   </Slider>

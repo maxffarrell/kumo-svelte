@@ -30,7 +30,7 @@ try {
       await expect(edit).toBeFocused();
       await expect(actionMenu).toHaveAttribute('id', await actionsTrigger.getAttribute('aria-controls'));
       if (svelte) {
-        await expect(actionMenu).not.toHaveAttribute('data-kumo-placement', 'sdk');
+        await expect(actionMenu).toHaveAttribute('data-kumo-placement', 'sdk');
         const outside = dropdown.getByRole('button', { name: 'After record actions' });
         await outside.focus();
         await expect(outside).toBeFocused();
@@ -68,7 +68,7 @@ try {
       const standItem = page.getByRole('menuitem', { name: 'Standalone menu item' });
       await expect(standItem).toBeFocused();
       const standMenu = page.getByRole('menu').filter({ has: standItem });
-      if (svelte) await expect(standMenu).not.toHaveAttribute('data-kumo-placement', 'sdk');
+      if (svelte) await expect(standMenu).toHaveAttribute('data-kumo-placement', 'sdk');
       await expect.poll(() => align(standMenu)).toBe(svelte ? 'start' : 'center');
       await page.keyboard.press('Escape');
       await expect(stand).toBeFocused();

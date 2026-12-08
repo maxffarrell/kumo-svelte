@@ -4,6 +4,7 @@
   let rawCommandOpen = $state(false);
   let rawCommandSelected = $state('');
 
+  import DropdownFocusProbe from './DropdownFocusProbe.svelte';
   import DropdownAdapterProbe from './DropdownAdapterProbe.svelte';
   import DropdownCompoundProbe from './DropdownCompoundProbe.svelte';
   import TooltipAdapterProbe from './TooltipAdapterProbe.svelte';
@@ -375,6 +376,9 @@
     <DropdownCompoundProbe sdk portalShim {placement} />
     <DropdownCompoundProbe sdk portalShim keepRow {placement} />
   {/each}
+  <DropdownFocusProbe />
+  <DropdownFocusProbe cancelFocusOut />
+  <DropdownFocusProbe pointer />
   <section data-case="dropdown">
     <DropdownMenu>
       <DropdownMenu.Trigger>

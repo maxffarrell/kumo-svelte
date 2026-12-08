@@ -39,6 +39,7 @@ async function observe(page, engine, placement) {
   assert.equal(rootParent, placement === 'default' ? 'body' : `${engine}-compound-${placement}-root`);
   const rootAlignment = placement !== 'selector' && (engine === 'kumo' || engine === 'stable') ? 'end' : 'start';
   await expect(root).toHaveAttribute('data-align', rootAlignment);
+  if (engine === 'kumo') await expect(root).toHaveAttribute('data-kumo-placement', 'sdk');
   await expect.poll(async () => {
     const [menu, button] = await Promise.all([root.boundingBox(), trigger.boundingBox()]);
     return Math.round(menu.y - button.y - button.height);

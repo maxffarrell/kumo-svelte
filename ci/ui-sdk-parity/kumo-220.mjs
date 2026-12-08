@@ -29,6 +29,14 @@ try {
       await actionsTrigger.press('ArrowDown');
       await expect(edit).toBeFocused();
       await expect(actionMenu).toHaveAttribute('id', await actionsTrigger.getAttribute('aria-controls'));
+      if (svelte) {
+        await expect(actionMenu).not.toHaveAttribute('data-kumo-placement', 'sdk');
+        const outside = dropdown.getByRole('button', { name: 'After record actions' });
+        await outside.focus();
+        await expect(outside).toBeFocused();
+        await expect(actionMenu).toBeVisible();
+        await edit.focus();
+      }
       const rootAlignment = implementation === '2.19.1' ? 'center' : 'end';
       await expect.poll(() => align(actionMenu)).toBe(rootAlignment);
       await expect.poll(async () => {
@@ -43,20 +51,76 @@ try {
       await expect(archive).toBeFocused();
       const submenu = page.getByRole('menu').filter({ has: archive }).filter({ hasNot: edit });
       await expect(submenu).toHaveAttribute('id', await submenuTrigger.getAttribute('aria-controls'));
+      if (svelte) await expect(submenu).not.toHaveAttribute('data-kumo-placement', 'sdk');
       await expect.poll(() => align(submenu)).toBe('start');
       await page.keyboard.press('ArrowLeft');
       await expect(submenuTrigger).toBeFocused();
       await page.keyboard.press('Escape');
       await expect(actionsTrigger).toBeFocused();
+      await actionsTrigger.press('ArrowDown');
+      await expect(edit).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(actionMenu).toHaveCount(0);
+      await expect(dropdown.getByRole('button', { name: 'After record actions' })).toBeFocused();
       const stand = fixture.getByRole('button', { name: 'Standalone alignment', exact: true });
       await stand.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
       await stand.press('ArrowDown');
       const standItem = page.getByRole('menuitem', { name: 'Standalone menu item' });
       await expect(standItem).toBeFocused();
       const standMenu = page.getByRole('menu').filter({ has: standItem });
+      if (svelte) await expect(standMenu).not.toHaveAttribute('data-kumo-placement', 'sdk');
       await expect.poll(() => align(standMenu)).toBe(svelte ? 'start' : 'center');
       await page.keyboard.press('Escape');
       await expect(stand).toBeFocused();
+      const trappedTrigger = fixture.getByRole('button', { name: 'Trapped alignment' });
+      await trappedTrigger.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const trappedMotion = await page.evaluateHandle(() => {
+        const properties = new Set();
+        const onTransition = event => {
+          if (event.target instanceof Element && event.target.matches('[role=menu]')) {
+            properties.add(event.propertyName);
+          }
+        };
+        document.addEventListener('transitionrun', onTransition);
+        return () => {
+          document.removeEventListener('transitionrun', onTransition);
+          return [...properties].sort();
+        };
+      });
+      await trappedTrigger.press('ArrowDown');
+      const trappedItem = page.getByRole('menuitem', { name: 'Trapped menu item' });
+      const trappedMenu = page.getByRole('menu').filter({ has: trappedItem });
+      await expect(trappedItem).toBeFocused();
+      await expect(trappedMenu).toHaveAttribute('id', await trappedTrigger.getAttribute('aria-controls'));
+      await expect.poll(() => align(trappedMenu)).toBe(rootAlignment);
+      await expect.poll(() => trappedMenu.evaluate(el => getComputedStyle(el).opacity)).toBe('1');
+      await expect.poll(() => trappedMenu.evaluate(el => el.getAnimations().length)).toBe(0);
+      const properties = await trappedMotion.evaluate(finish => finish());
+      assert.deepEqual(properties, reducedMotion === 'reduce' ? [] : ['opacity', 'scale']);
+      if (svelte) {
+        await expect(trappedMenu).toHaveAttribute('data-kumo-placement', 'sdk');
+        await stand.focus();
+        await expect(trappedItem).toBeFocused();
+      }
+      await page.keyboard.press('Escape');
+      await expect(trappedTrigger).toBeFocused();
+      if (svelte) {
+        const legacyTrigger = fixture.getByRole('button', { name: 'Functional offset alignment' });
+        await legacyTrigger.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await legacyTrigger.press('ArrowDown');
+        const legacyItem = page.getByRole('menuitem', { name: 'Functional offset menu item' });
+        const legacyMenu = page.getByRole('menu').filter({ has: legacyItem });
+        await expect(legacyItem).toBeFocused();
+        await expect(legacyMenu).not.toHaveAttribute('data-kumo-placement', 'sdk');
+        await stand.focus();
+        await expect(legacyItem).toBeFocused();
+        await expect.poll(async () => {
+          const [trigger, menu] = await Promise.all([legacyTrigger.boundingBox(), legacyMenu.boundingBox()]);
+          return Math.round(menu.y - trigger.y - trigger.height);
+        }).toBe(19);
+        await page.keyboard.press('Escape');
+        await expect(legacyTrigger).toBeFocused();
+      }
 
       if (implementation === '2.19.1') {
         assert.deepEqual(errors, []);

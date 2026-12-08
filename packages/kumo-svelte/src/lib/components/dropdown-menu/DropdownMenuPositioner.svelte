@@ -1,11 +1,13 @@
 <script lang="ts">
+  import { position } from "@ui-sdk/core";
   import { DropdownMenu } from "bits-ui";
   import type { Snippet } from "svelte";
-  import { getDropdownSub } from "./context";
+  import { getDropdownAnchor, getDropdownSub } from "./context";
   type Side = "top" | "right" | "bottom" | "left";
   type Offset =
     | number
     | ((state: { side: Side; align: "start" | "center" | "end" }) => number);
+  let props: Props = $props();
   let {
     children,
     side,
@@ -13,17 +15,44 @@
     sideOffset,
     alignOffset,
     class: className,
+    trapFocus,
     ...rest
-  }: {
+  } = $derived(props);
+
+  interface Props {
     children?: Snippet;
     side?: Side;
     align?: "start" | "center" | "end";
     sideOffset?: Offset;
     alignOffset?: Offset;
     class?: string;
+    trapFocus?: boolean;
     [key: string]: unknown;
-  } = $props();
+  }
   const sub = getDropdownSub();
+  const anchor = getDropdownAnchor();
+  // The static menu always traps focus. Match the caller's existing option.
+  const useSDK = $derived(!sub && trapFocus === true && Boolean(anchor?.trigger) &&
+    !("sideOffset" in props) && !("alignOffset" in props) && Object.keys(rest).length === 0);
+  const motion = "z-50 outline-hidden transition-[scale,opacity] duration-150 motion-reduce:transition-none data-starting-style:opacity-0 data-ending-style:opacity-0 data-starting-style:scale-95 data-ending-style:scale-95";
+  const sdkVariables =
+    "--bits-floating-available-height: var(--available-height); --bits-floating-available-width: var(--available-width); --bits-floating-anchor-width: var(--anchor-width); --bits-floating-anchor-height: var(--anchor-height); --bits-floating-transform-origin: var(--transform-origin);";
+  let positioner: ReturnType<typeof position> | undefined;
+  function positionMenu(element: HTMLElement) {
+    const stop = position(() => anchor?.trigger, element, () => ({
+      side, align, sideOffset: 8, collisionPadding: 0,
+    }));
+    positioner = stop;
+    return () => {
+      stop();
+      if (positioner === stop) positioner = undefined;
+    };
+  }
+  $effect(() => {
+    side;
+    align;
+    positioner?.follow();
+  });
   const Content = sub ? DropdownMenu.SubContent : DropdownMenu.Content;
   let element = $state<HTMLElement | null>(null);
   let resolvedSide = $state<Side | undefined>();
@@ -56,14 +85,31 @@
   });
 </script>
 
-<Content
-  bind:ref={element}
-  {side}
-  {align}
-  sideOffset={offset}
-  alignOffset={alignment}
-  data-kumo-component="DropdownMenu"
-  data-kumo-part="positioner"
-  class={["z-50 outline-hidden origin-(--bits-floating-transform-origin) transition-[scale,opacity] duration-150 motion-reduce:transition-none data-starting-style:opacity-0 data-ending-style:opacity-0 data-starting-style:scale-95 data-ending-style:scale-95", className]}
-  {...rest}>{@render children?.()}</Content
->
+{#if useSDK}
+  <DropdownMenu.ContentStatic
+    data-kumo-component="DropdownMenu"
+    data-kumo-part="positioner"
+    data-kumo-placement="sdk"
+    class={[motion, "origin-(--transform-origin)", className]}
+    style={sdkVariables}
+  >
+    {#snippet child({ props })}
+      <div {...props} {@attach positionMenu}>{@render children?.()}</div>
+    {/snippet}
+  </DropdownMenu.ContentStatic>
+{:else}
+  <Content
+    bind:ref={element}
+    {trapFocus}
+    {side}
+    {align}
+    sideOffset={offset}
+    alignOffset={alignment}
+    data-kumo-component="DropdownMenu"
+    data-kumo-part="positioner"
+    class={[motion, "origin-(--bits-floating-transform-origin)", className]}
+    {...rest}
+  >
+    {@render children?.()}
+  </Content>
+{/if}

@@ -403,6 +403,20 @@
         </DropdownMenu.Positioner>
       </DropdownMenu.Portal>
     </DropdownMenu>
+    <DropdownMenu>
+      <DropdownMenu.Trigger>
+        {#snippet child({ props })}<button type="button" {...props}>Trapped alignment</button>{/snippet}
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content trapFocus><DropdownMenu.Item>Trapped menu item</DropdownMenu.Item></DropdownMenu.Content>
+    </DropdownMenu>
+    <DropdownMenu>
+      <DropdownMenu.Trigger>
+        {#snippet child({ props })}<button type="button" {...props}>Functional offset alignment</button>{/snippet}
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content trapFocus sideOffset={({ side }) => side === 'bottom' ? 19 : 6}>
+        <DropdownMenu.Item>Functional offset menu item</DropdownMenu.Item>
+      </DropdownMenu.Content>
+    </DropdownMenu>
     <div data-port-button>
       <Button disabled title="Team policy" onclick={() => { portActions += 1; }}>Unavailable save</Button>
       <LinkButton disabled title="External policy" href="#port-target">Unavailable link</LinkButton>

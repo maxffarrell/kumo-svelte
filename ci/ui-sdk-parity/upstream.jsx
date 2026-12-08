@@ -199,6 +199,10 @@ function Port220Fixture() {
         </DropdownMenu.Positioner>
       </DropdownMenu.Portal>
     </DropdownMenu>
+    <DropdownMenu modal>
+      <DropdownMenu.Trigger>Trapped alignment</DropdownMenu.Trigger>
+      <DropdownMenu.Content><DropdownMenu.Item>Trapped menu item</DropdownMenu.Item></DropdownMenu.Content>
+    </DropdownMenu>
     <div data-port-button="">
       <Button disabled title="Team policy" onClick={() => setActions(count => count + 1)}>Unavailable save</Button>
       <LinkButton disabled title="External policy" href="#port-target">Unavailable link</LinkButton>

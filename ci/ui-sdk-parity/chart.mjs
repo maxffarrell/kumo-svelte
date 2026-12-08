@@ -32,16 +32,8 @@ try {
       await expect(increase).toBeFocused();
       const initialBox = await canvas.boundingBox();
       assert.deepEqual([initialBox.width, initialBox.height], [360, 180]);
-      const readColor = () => canvas.evaluate(element =>
-        Array.from(element.getContext('2d').getImageData(90, 150, 1, 1).data));
-      await expect.poll(async () => (await readColor())[3]).toBe(255);
-      const baselineColor = await readColor();
-      await canvas.click({ position: { x: 90, y: 150 } });
-      await expect(value).toHaveText('London:3');
-
       // Svelte paints off-screen charts without animation, then reinitializes them at first intersection.
       await chart.scrollIntoViewIfNeeded();
-      await page.mouse.move(page.viewportSize().width - 1, 0);
       await chart.evaluate(element => new Promise(resolve => {
         const observer = new IntersectionObserver(([entry]) => {
           if (entry.intersectionRatio < 0.1) return;
@@ -50,6 +42,15 @@ try {
         }, { threshold: 0.1 });
         observer.observe(element);
       }));
+
+      const readColor = () => canvas.evaluate(element =>
+        Array.from(element.getContext('2d').getImageData(90, 150, 1, 1).data));
+      await expect.poll(async () => (await readColor())[3]).toBe(255);
+      const baselineColor = await readColor();
+      await canvas.click({ position: { x: 90, y: 150 } });
+      await expect(value).toHaveText('London:3');
+
+      await page.mouse.move(page.viewportSize().width - 1, 0);
       await expect.poll(readColor).toEqual(baselineColor);
 
       const sample = await canvas.evaluate(async (element) => {

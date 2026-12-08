@@ -120,6 +120,15 @@ try {
         };
         await expect.poll(() => numericMenu.evaluate(el => el.getAnimations().length)).toBe(0);
         await expect.poll(async () => Math.abs(await gap() - 19)).toBeLessThan(1);
+        const crossGap = async (fraction) => {
+          const [trigger, menu] = await Promise.all([numericTrigger.boundingBox(), numericMenu.boundingBox()]);
+          return menu.x + menu.width * fraction - trigger.x - trigger.width * fraction;
+        };
+        await expect.poll(async () => Math.abs(await crossGap(1) + 11)).toBeLessThan(1);
+        await fixture.locator('[data-center-menu]').evaluate(button => button.click());
+        await expect.poll(async () => Math.abs(await crossGap(0.5) - (svelte ? 0 : 11))).toBeLessThan(1);
+        await fixture.locator('[data-start-menu]').evaluate(button => button.click());
+        await expect.poll(async () => Math.abs(await crossGap(0) - 13)).toBeLessThan(1);
         await fixture.locator('[data-set-menu-offset]').evaluate(button => button.click());
         await expect.poll(async () => Math.abs(await gap())).toBeLessThan(1);
         await fixture.locator('[data-set-menu-callback]').evaluate(button => button.click());

@@ -188,6 +188,8 @@ function DropdownFixture() {
 function Port220Fixture() {
   const [actions, setActions] = useState(0);
   const [menuOffset, setMenuOffset] = useState(19);
+  const [menuAlign, setMenuAlign] = useState('end');
+  const [alignOffset, setAlignOffset] = useState(11);
   const [teams, setTeams] = useState(['Apple']);
   const [active, setActive] = useState(false);
   const [fieldError, setFieldError] = useState(false);
@@ -206,10 +208,15 @@ function Port220Fixture() {
     </DropdownMenu>
     <DropdownMenu modal>
       <DropdownMenu.Trigger>Numeric offset alignment</DropdownMenu.Trigger>
-      <DropdownMenu.Content sideOffset={menuOffset}><DropdownMenu.Item>Numeric offset menu item</DropdownMenu.Item></DropdownMenu.Content>
+      <DropdownMenu.Content sideOffset={menuOffset} align={menuAlign} alignOffset={alignOffset}><DropdownMenu.Item>Numeric offset menu item</DropdownMenu.Item></DropdownMenu.Content>
     </DropdownMenu>
     <button type="button" data-set-menu-offset="" onClick={() => setMenuOffset(0)}>Move menu</button>
     <button type="button" data-set-menu-callback="" onClick={() => setMenuOffset(() => ({ side }) => side === 'top' ? 13 : 7)}>Set offset callback</button>
+    <button type="button" data-center-menu="" onClick={() => setMenuAlign('center')}>Center menu</button>
+    <button type="button" data-start-menu="" onClick={() => {
+      setMenuAlign('start');
+      setAlignOffset(() => ({ align }) => align === 'start' ? 13 : 11);
+    }}>Start menu</button>
     <div data-port-button="">
       <Button disabled title="Team policy" onClick={() => setActions(count => count + 1)}>Unavailable save</Button>
       <LinkButton disabled title="External policy" href="#port-target">Unavailable link</LinkButton>

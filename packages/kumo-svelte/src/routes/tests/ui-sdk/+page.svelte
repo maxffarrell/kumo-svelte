@@ -143,6 +143,8 @@
   let tooltipPlacementTarget = $state<HTMLDivElement>();
   let portActions = $state(0);
   let portMenuOffset = $state<ComponentProps<typeof DropdownMenu.Content>['sideOffset']>(19);
+  let portMenuAlign = $state<'start' | 'end' | 'center'>('end');
+  let portAlignOffset = $state<ComponentProps<typeof DropdownMenu.Content>['alignOffset']>(11);
   let portTeams = $state<unknown>(['Apple']);
   let portSwitch = $state(false);
   let portFieldError = $state(false);
@@ -424,12 +426,17 @@
       <DropdownMenu.Trigger>
         {#snippet child({ props })}<button type="button" {...props}>Numeric offset alignment</button>{/snippet}
       </DropdownMenu.Trigger>
-      <DropdownMenu.Content trapFocus sideOffset={portMenuOffset}>
+      <DropdownMenu.Content trapFocus sideOffset={portMenuOffset} align={portMenuAlign} alignOffset={portAlignOffset}>
         <DropdownMenu.Item>Numeric offset menu item</DropdownMenu.Item>
       </DropdownMenu.Content>
     </DropdownMenu>
     <button type="button" data-set-menu-offset onclick={() => { portMenuOffset = 0; }}>Move menu</button>
     <button type="button" data-set-menu-callback onclick={() => { portMenuOffset = ({ side }) => side === 'top' ? 13 : 7; }}>Set offset callback</button>
+    <button type="button" data-center-menu onclick={() => { portMenuAlign = 'center'; }}>Center menu</button>
+    <button type="button" data-start-menu onclick={() => {
+      portMenuAlign = 'start';
+      portAlignOffset = ({ align }) => align === 'start' ? 13 : 11;
+    }}>Start menu</button>
     <div data-port-button>
       <Button disabled title="Team policy" onclick={() => { portActions += 1; }}>Unavailable save</Button>
       <LinkButton disabled title="External policy" href="#port-target">Unavailable link</LinkButton>

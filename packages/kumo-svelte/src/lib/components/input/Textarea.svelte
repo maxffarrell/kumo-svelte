@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Textarea as SDKTextarea } from "@ui-sdk/svelte/textarea";
   import { getKumoLocale } from "#lib/utils/locale.js";
   const locale = getKumoLocale();
   import type { Snippet } from "svelte";
@@ -32,6 +33,7 @@
     description?: string;
     error?: FieldError;
     value?: string;
+    defaultValue?: string;
     onValueChange?: (value: string) => void;
     oninput?: (event: Event) => void;
     required?: boolean;
@@ -49,6 +51,7 @@
     description,
     error,
     value = $bindable(""),
+    defaultValue,
     onValueChange,
     oninput,
     required,
@@ -86,9 +89,17 @@
   }
 </script>
 
+{#snippet renderWithDefault({ props }: { props: Record<PropertyKey, unknown> })}
+  <textarea {...props} {defaultValue} {value}></textarea>
+{/snippet}
+
 {#snippet control()}
-  <textarea
-    bind:value
+  <SDKTextarea
+    {value}
+    render={defaultValue === undefined ? undefined : renderWithDefault}
+    onValueChange={(next, details) => {
+      if (details.reason === "reset") value = next;
+    }}
     id={textareaId}
     class={cn(
       "h-auto min-h-24 w-full",
@@ -110,7 +121,7 @@
     {required}
     oninput={handleInput}
     {...rest}
-  ></textarea>
+  />
 {/snippet}
 
 {#if hasField}

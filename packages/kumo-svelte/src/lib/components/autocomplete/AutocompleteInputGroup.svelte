@@ -40,7 +40,10 @@
     className
   )}
   {placeholder}
-  aria-invalid={context.invalid || undefined}
+  id={context.fieldInputId}
+    aria-labelledby={rest['aria-label'] === undefined ? context.fieldLabelId : undefined}
+    aria-describedby={context.fieldDescriptionId}
+    aria-invalid={context.invalid || undefined}
   onbeforeinput={(event) => {
     if (isUserTextEdit(event)) {
       context.markInputTyped();

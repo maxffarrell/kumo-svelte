@@ -2,6 +2,13 @@
   import type { Snippet } from 'svelte';
   import CaretUpDown from 'phosphor-svelte/lib/CaretUpDown';
   import Check from 'phosphor-svelte/lib/Check';
+  import {
+    Select as SDKSelect,
+    SelectContent as SDKSelectContent,
+    SelectItem as SDKSelectItem,
+    SelectTrigger as SDKSelectTrigger,
+    type SelectValueChangeReason
+  } from '@ui-sdk/svelte/select';
   import { Select as SelectPrimitive } from 'bits-ui';
   import Field from '#lib/components/field/Field.svelte';
   import Loader from '#lib/components/loader/Loader.svelte';
@@ -44,6 +51,9 @@
     error?: string | { message?: string };
     name?: string;
     required?: boolean;
+    loop?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    onOpenChangeComplete?: (open: boolean) => void;
     children?: Snippet;
     trigger?: Snippet<[{ props: Record<string, unknown>; value: string }]>;
     renderValue?: (value: Value) => unknown;
@@ -88,6 +98,9 @@
     error,
     name,
     required = false,
+    loop,
+    onOpenChange,
+    onOpenChangeComplete,
     children,
     trigger,
     renderValue,
@@ -214,6 +227,46 @@
   function handleMultipleValueChange(nextValue: string[]) {
     setValue(nextValue.map((entry) => deserializePrimitiveValue(entry)));
   }
+
+  const triggerClass = $derived(cn(
+    'inline-flex w-full items-center justify-between gap-2 bg-kumo-control text-left font-normal text-kumo-default shadow-xs outline-none ring ring-kumo-line transition focus:opacity-100 focus:ring-2 focus:ring-kumo-focus/50 focus-visible:ring-inset disabled:cursor-not-allowed disabled:bg-kumo-control/50 disabled:opacity-50 data-[state=open]:bg-kumo-control *:in-focus:opacity-100',
+    sizes[size],
+    !value || (Array.isArray(value) && value.length === 0) ? 'text-kumo-placeholder' : undefined,
+    errorMessage ? 'ring-kumo-danger! focus:ring-kumo-danger/50!' : undefined,
+    className
+  ));
+
+  const sdkAnchor = $derived(
+    typeof customAnchor === 'string' || (customAnchor && !('contextElement' in customAnchor))
+      ? customAnchor : undefined
+  );
+  const sdkCollisionPadding = $derived.by(() => {
+    if (typeof collisionPadding !== 'object') return collisionPadding;
+    const { top = 0, right = 0, bottom = 0, left = 0 } = collisionPadding;
+    return top === right && top === bottom && top === left ? top : undefined;
+  });
+  const useLegacy = $derived(Boolean(
+    children || (customAnchor && !sdkAnchor) || strategy || avoidCollisions === false ||
+    collisionBoundary || (collisionPadding !== undefined && sdkCollisionPadding === undefined) ||
+    sticky || hideWhenDetached !== undefined || updatePositionStrategy || Object.keys(rest).length
+  ));
+  const portalContainer = $derived(
+    typeof container === 'string' ? undefined : container ?? (typeof document === 'undefined' ? undefined : document.body)
+  );
+  let sdkOpen = $state(false);
+  const submissionValues = $derived(
+    Array.isArray(primitiveValue) ? (primitiveValue.length ? primitiveValue : ['']) : [primitiveValue]
+  );
+
+  function handleSDKValueChange(next: string[] | string | null, details: { reason: SelectValueChangeReason; cancel: () => void }) {
+    if (details.reason === 'reset') {
+      details.cancel();
+    } else if (Array.isArray(next)) {
+      handleMultipleValueChange(next);
+    } else {
+      handleSingleValueChange(next ?? '');
+    }
+  }
 </script>
 
 {#snippet customTriggerChild({ props }: { props: Record<string, unknown> })}
@@ -223,13 +276,7 @@
 {#snippet selectContent()}
   <SelectPrimitive.Trigger
       child={trigger ? customTriggerChild : undefined}
-      class={cn(
-        'inline-flex w-full items-center justify-between gap-2 bg-kumo-control text-left font-normal text-kumo-default shadow-xs outline-none ring ring-kumo-line transition focus:opacity-100 focus:ring-2 focus:ring-kumo-focus/50 focus-visible:ring-inset disabled:cursor-not-allowed disabled:bg-kumo-control/50 disabled:opacity-50 data-[state=open]:bg-kumo-control *:in-focus:opacity-100',
-        sizes[size],
-        !value || (Array.isArray(value) && value.length === 0) ? 'text-kumo-placeholder' : undefined,
-        errorMessage ? 'ring-kumo-danger! focus:ring-kumo-danger/50!' : undefined,
-        className
-      )}
+      class={triggerClass}
       id={triggerId}
       aria-label={ariaLabel ?? (!label && !ariaLabelledBy ? placeholder : undefined)}
       aria-labelledby={ariaLabelledBy ?? (!ariaLabel && label ? labelId : undefined)}
@@ -288,6 +335,7 @@
                 value={option.serializedValue}
                 label={option.label}
                 disabled={option.disabled}
+                aria-disabled={option.disabled || undefined}
                 data-kumo-component="Select"
                 data-kumo-part="option"
                 class={cn(
@@ -311,6 +359,73 @@
   </SelectPrimitive.Portal>
 {/snippet}
 
+{#snippet sdkParts()}
+  <SDKSelectTrigger
+    render={trigger ? customTriggerChild : undefined}
+    data-state={sdkOpen ? "open" : "closed"}
+    data-select-trigger=""
+    class={triggerClass}
+    id={triggerId}
+    aria-label={ariaLabel ?? (!label && !ariaLabelledBy ? placeholder : undefined)}
+    aria-labelledby={ariaLabelledBy ?? (!ariaLabel && label ? labelId : undefined)}
+    aria-invalid={Boolean(errorMessage) || undefined}
+    data-kumo-component="Select"
+    data-kumo-part="trigger"
+  >
+    {#if loading}
+      <span class="inline-flex min-w-0 flex-1 items-center">
+        <Loader size="sm" class="w-32" />
+      </span>
+    {:else}
+      <span class={cn('block min-w-0 flex-1 truncate', !selectedLabels && 'text-kumo-placeholder')}>
+        {displayValue(value)}
+      </span>
+    {/if}
+    <CaretUpDown class={cn('shrink-0 text-kumo-subtle', iconSizes[size])} aria-hidden="true" />
+  </SDKSelectTrigger>
+  {#if typeof container === 'string'}
+    <SelectPrimitive.Portal to={container}>
+      {@render sdkContent(document.querySelector(container) ?? undefined)}
+    </SelectPrimitive.Portal>
+  {:else}
+    {@render sdkContent()}
+  {/if}
+{/snippet}
+
+{#snippet sdkContent(target?: Element)}
+  <SDKSelectContent
+    container={target}
+    class={cn(
+      'z-50 flex max-h-[var(--available-height)] max-w-[var(--available-width)] min-w-[var(--anchor-width)] flex-col overflow-hidden rounded-lg bg-kumo-base py-1.5 text-base text-kumo-default shadow-lg ring ring-kumo-line outline-none',
+      contentClass
+    )}
+    {side}
+    {sideOffset}
+    {align}
+    {alignOffset}
+    anchor={sdkAnchor}
+    collisionPadding={sdkCollisionPadding}
+  >
+    <div class={cn('min-h-0 flex-1 overflow-y-auto overscroll-none scroll-pb-2 scroll-pt-2', viewportClass)}>
+      {#each serializedOptions as option (option.serializedValue)}
+        <SDKSelectItem
+          value={option.serializedValue}
+          label={option.label}
+          disabled={option.disabled}
+          data-kumo-component="Select"
+          data-kumo-part="option"
+          class="group mx-1.5 flex cursor-pointer items-center justify-between gap-2 rounded px-2 py-1.5 text-base outline-none focus-visible:outline-hidden focus-visible:z-50 focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset data-[highlighted]:bg-kumo-tint data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+        >
+          <span class="min-w-0 truncate">{option.label}</span>
+          {#if Array.isArray(primitiveValue) ? primitiveValue.includes(option.serializedValue) : primitiveValue === option.serializedValue}
+            <Check class="size-4 shrink-0 text-kumo-default" aria-hidden="true" />
+          {/if}
+        </SDKSelectItem>
+      {/each}
+    </div>
+  </SDKSelectContent>
+{/snippet}
+
 <Field
   class={cn(!label || hideLabel ? 'contents' : undefined)}
   label={!hideLabel ? label : undefined}
@@ -330,7 +445,32 @@
     <span class="sr-only">{labelTooltip}</span>
   {/if}
 
-  {#if multiple}
+  {#if !useLegacy}
+    <SDKSelect
+      bind:open={sdkOpen}
+      onOpenChange={(next) => onOpenChange?.(next)}
+      {onOpenChangeComplete}
+      {multiple}
+      value={primitiveValue}
+      items={selectItems}
+      onValueChange={handleSDKValueChange}
+      disabled={isDisabled}
+      virtualFocus
+      modal="pointer"
+      presentation="popover"
+      container={portalContainer}
+      {required}
+      {loop}
+    >
+      {@render sdkParts()}
+    </SDKSelect>
+    {#if name}
+      <!-- Keep the submitted selection intact during the browser's synchronous reset. -->
+      {#each submissionValues as submitted, index (index)}
+        <input type="hidden" {name} value={submitted} disabled={isDisabled} />
+      {/each}
+    {/if}
+  {:else if multiple}
     <SelectPrimitive.Root
       type="multiple"
       value={Array.isArray(primitiveValue) ? primitiveValue : []}
@@ -339,6 +479,9 @@
       disabled={isDisabled}
       {name}
       {required}
+      {loop}
+      {onOpenChange}
+      {onOpenChangeComplete}
       {...rest}
     >
       {@render (selectContent as Snippet)()}
@@ -352,6 +495,9 @@
       disabled={isDisabled}
       {name}
       {required}
+      {loop}
+      {onOpenChange}
+      {onOpenChangeComplete}
       {...rest}
     >
       {@render (selectContent as Snippet)()}

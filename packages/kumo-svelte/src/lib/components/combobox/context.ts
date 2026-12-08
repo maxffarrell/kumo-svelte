@@ -49,10 +49,15 @@ export type ComboboxContext = {
   set value(value: unknown);
   get open(): boolean;
   set open(value: boolean);
+  get popupElement(): HTMLElement | null;
+  set popupElement(value: HTMLElement | null);
   get multiple(): boolean;
   get disabled(): boolean;
   get size(): ComboboxSize;
   get invalid(): boolean;
+  get fieldInputId(): string;
+  get fieldLabelId(): string | undefined;
+  get fieldDescriptionId(): string | undefined;
   get multipleInputAnchor(): HTMLElement | null;
   set multipleInputAnchor(element: HTMLElement | null);
   isSelected(item: NormalizedComboboxItem): boolean;

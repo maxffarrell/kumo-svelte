@@ -3,7 +3,15 @@
 </script>
 
 <script lang="ts">
-  import { AlertDialog, Dialog as DialogPrimitive } from 'bits-ui';
+  import { AlertDialog } from '@ui-sdk/svelte/alert-dialog';
+  import {
+    Dialog as DialogPrimitive,
+    DialogBackdrop,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+    DialogTrigger
+  } from '@ui-sdk/svelte/dialog';
   import type { Snippet } from 'svelte';
   import { cn } from '#lib/utils/cn.js';
   import { dialogVariants, KUMO_DIALOG_DEFAULT_VARIANTS, KUMO_DIALOG_VARIANTS } from './Dialog.variants';
@@ -82,6 +90,8 @@
     disablePointerDismissal?: boolean;
     style?: string;
     container?: HTMLElement | string;
+    onOpenChange?: (open: boolean) => void;
+    onOpenChangeComplete?: (open: boolean) => void;
     [key: string]: unknown;
   }
 
@@ -97,7 +107,8 @@
     disablePointerDismissal = false,
     style,
     container,
-    ...rest
+    onOpenChange,
+    onOpenChangeComplete
   }: Props = $props();
 
   const backdropClasses =
@@ -111,41 +122,56 @@
     `--tw-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.03), 0 8px 10px -6px rgb(0 0 0 / 0.03);${style ? ` ${style}` : ''}`
   );
 
-  function handleInteractOutside(event: Event) {
-    if (disablePointerDismissal) event.preventDefault();
+  const portalContainer = $derived.by(() => {
+    if (typeof document === 'undefined') return undefined;
+    if (typeof container === 'string') {
+      // Resolve selectors again on opening and keep the target through the exit animation.
+      open;
+      return document.querySelector(container) ?? document.body;
+    }
+    return container ?? document.body;
+  });
+  function handleOpenChange(next: boolean) {
+    open = next;
+    onOpenChange?.(next);
   }
 </script>
 
 {#snippet triggerChild({ props }: { props: Record<string, unknown> })}
-  {@render trigger?.({ ...props, 'data-kumo-component': 'Dialog', 'data-kumo-part': 'trigger' })}
+  {@render trigger?.({
+    ...props,
+    'aria-expanded': open,
+    'data-state': open ? 'open' : 'closed',
+    'data-kumo-component': 'Dialog',
+    'data-kumo-part': 'trigger'
+  })}
+{/snippet}
+
+{#snippet dialogParts()}
+  {#if trigger}
+    <DialogTrigger render={triggerChild} />
+  {/if}
+  <DialogBackdrop class={backdropClasses} />
+  <DialogContent class={contentClasses} style={contentStyle}>
+    {#if title}<DialogTitle class="pr-14 text-2xl font-semibold text-pretty">{title}</DialogTitle>{/if}
+    {#if description}<DialogDescription class="mt-1 text-kumo-subtle">{description}</DialogDescription>{/if}
+    <div class={title || description ? 'mt-4' : undefined}>{@render children?.()}</div>
+  </DialogContent>
 {/snippet}
 
 {#if role === 'alertdialog'}
-  <AlertDialog.Root bind:open {...rest}>
-    {#if trigger}
-      <AlertDialog.Trigger child={triggerChild} />
-    {/if}
-    <AlertDialog.Portal to={container}>
-      <AlertDialog.Overlay class={backdropClasses} />
-      <AlertDialog.Content class={contentClasses} style={contentStyle}>
-        {#if title}<AlertDialog.Title class="pr-14 text-2xl font-semibold text-pretty">{title}</AlertDialog.Title>{/if}
-        {#if description}<AlertDialog.Description class="mt-1 text-kumo-subtle">{description}</AlertDialog.Description>{/if}
-        <div class={title || description ? 'mt-4' : undefined}>{@render children?.()}</div>
-      </AlertDialog.Content>
-    </AlertDialog.Portal>
-  </AlertDialog.Root>
+  <AlertDialog bind:open container={portalContainer} onOpenChange={handleOpenChange} {onOpenChangeComplete}>
+    {@render dialogParts()}
+  </AlertDialog>
 {:else}
-  <DialogPrimitive.Root bind:open {...rest}>
-    {#if trigger}
-      <DialogPrimitive.Trigger child={triggerChild} />
-    {/if}
-    <DialogPrimitive.Portal to={container}>
-      <DialogPrimitive.Overlay class={backdropClasses} />
-      <DialogPrimitive.Content class={contentClasses} style={contentStyle} onInteractOutside={handleInteractOutside}>
-        {#if title}<DialogPrimitive.Title class="pr-14 text-2xl font-semibold text-pretty">{title}</DialogPrimitive.Title>{/if}
-        {#if description}<DialogPrimitive.Description class="mt-1 text-kumo-subtle">{description}</DialogPrimitive.Description>{/if}
-        <div class={title || description ? 'mt-4' : undefined}>{@render children?.()}</div>
-      </DialogPrimitive.Content>
-    </DialogPrimitive.Portal>
-  </DialogPrimitive.Root>
+  <DialogPrimitive
+    bind:open
+    container={portalContainer}
+    presentation="dialog"
+    closeOnOutsidePress={!disablePointerDismissal}
+    onOpenChange={handleOpenChange}
+    {onOpenChangeComplete}
+  >
+    {@render dialogParts()}
+  </DialogPrimitive>
 {/if}

@@ -44,6 +44,7 @@
     size?: KumoLayerDialogSize;
     verticalAlign?: KumoLayerDialogVerticalAlign;
     closeLabel?: string;
+    ref?: HTMLDivElement | null;
     [key: string]: unknown;
   }
 </script>
@@ -68,9 +69,25 @@
     size = KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.size,
     verticalAlign = KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.verticalAlign,
     closeLabel = locale.layerDialog.close,
+    ref = $bindable(null),
     ...rest
   }: LayerDialogContentProps = $props();
   const context = getLayerDialogContext("LayerDialog.Content");
+  $effect(() => {
+    const panel = ref;
+    if (!panel || !context.hasOpenChild) return;
+    // The nested dialog may be portaled into this panel. Keep its ancestors
+    // available, and remove only the outer panel's dialog semantics.
+    const attributes = ["role", "aria-modal"] as const;
+    const original = attributes.map(attribute => panel.getAttribute(attribute));
+    for (const attribute of attributes) panel.removeAttribute(attribute);
+    return () => {
+      attributes.forEach((attribute, index) => {
+        const value = original[index];
+        if (value !== null) panel.setAttribute(attribute, value);
+      });
+    };
+  });
   const backdrop =
     "fixed inset-0 bg-kumo-recessed opacity-80 transition-opacity duration-[450ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none sm:duration-200";
   const viewport = $derived(
@@ -184,6 +201,7 @@
         class={content}
         onEscapeKeydown={preventDismiss}
         {...rest}
+        bind:ref
       >
         {@render innerContent()}
       </AlertDialog.Content>
@@ -200,6 +218,7 @@
         onInteractOutside={preventDismiss}
         onEscapeKeydown={preventDismiss}
         {...rest}
+        bind:ref
       >
         {@render innerContent()}
       </Dialog.Content>

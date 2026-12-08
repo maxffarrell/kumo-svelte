@@ -15,7 +15,7 @@ describe("Radio", () => {
   it("round-trips non-string values through the radio group", async () => {
     render(RadioTypedValueTestHost);
 
-    await fireEvent.click(screen.getByLabelText("25"));
+    await fireEvent.click(screen.getByRole("radio", { name: "25" }));
 
     expect(screen.getByLabelText("Selected page size").textContent).toBe("25");
   });

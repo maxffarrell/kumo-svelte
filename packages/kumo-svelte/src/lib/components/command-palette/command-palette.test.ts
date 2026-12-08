@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { expectNoA11yViolations } from '../../../../tests/a11y';
@@ -65,8 +65,8 @@ describe('CommandPalette', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
       await user.click(trigger);
-      // Dialog content covered by VRT; Bits locks body interaction when open.
-      expect(document.body.style.pointerEvents).toBe('none');
+      const dialog = await screen.findByRole('dialog');
+      expect(dialog).toContainElement(screen.getByPlaceholderText('Search commands...'));
     });
 
     it('filters items when typing', async () => {
@@ -79,8 +79,9 @@ describe('CommandPalette', () => {
       const input = screen.getByPlaceholderText('Search commands...');
       await user.type(input, 'settings');
 
-      expect(screen.getByText('Open Settings')).toBeInTheDocument();
-      expect(screen.queryByText('Create Project')).not.toBeInTheDocument();
+      await waitFor(() => expect(screen.queryByRole('option', { name: 'Create Project' })).not.toBeInTheDocument());
+      expect(screen.getByText('Create Project').closest('[role="option"]')).toHaveAttribute('hidden');
+      expect(screen.getByRole('option', { name: 'Open Settings' })).toBeVisible();
     });
 
     it('supports keyboard focus on the trigger', async () => {

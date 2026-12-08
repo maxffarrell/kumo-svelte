@@ -55,7 +55,7 @@
 
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { Tabs as TabsPrimitive } from 'bits-ui';
+  import { Tabs as SDKTabs, TabsList, TabsTab, TabsPanel } from '@ui-sdk/svelte/tabs';
   import { cn } from '#lib/utils/cn.js';
 
   interface Props {
@@ -140,7 +140,7 @@
   function updateIndicator() {
     if (!listEl) return;
 
-    const activeTab = listEl.querySelector<HTMLElement>('[data-state="active"], [aria-selected="true"]');
+    const activeTab = listEl.querySelector<HTMLElement>('[aria-selected="true"]');
     if (!activeTab) {
       indicatorMeasured = false;
       indicatorRendered = false;
@@ -291,10 +291,12 @@
 </script>
 
 {#if normalizedItems.length > 0}
-  <TabsPrimitive.Root
-    bind:value
-    onValueChange={handleValueChange}
-    {activationMode}
+  <SDKTabs
+    value={value}
+    onValueChange={(next) => {
+      if (next !== null) handleValueChange(next);
+    }}
+    activation={activationMode}
     class={cn(
       'relative isolate min-w-0 font-medium',
       isSegmented && (isSm ? 'rounded-md' : 'rounded-lg') + ' ring ring-kumo-hairline/70',
@@ -306,8 +308,7 @@
     {#if isSegmented}
       <div class={cn('absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 rounded-lg bg-kumo-recessed', isSm ? 'h-6.5' : 'h-9')}></div>
     {/if}
-    <TabsPrimitive.List
-      bind:ref={listEl}
+    <TabsList
       data-overflowing={isOverflowing ? '' : undefined}
       data-overflow-start={canScrollStart ? '' : undefined}
       data-overflow-end={canScrollEnd ? '' : undefined}
@@ -329,8 +330,11 @@
         listClass
       )}
     >
+      {#snippet render({ props, children, state })}
+        <div {...props} bind:this={listEl}>{@render children?.(state)}</div>
+      {/snippet}
       {#each normalizedItems as tab (tab.value)}
-        <TabsPrimitive.Trigger
+        <TabsTab
           value={tab.value}
           disabled={tab.disabled}
           data-kumo-component="Tabs"
@@ -341,10 +345,10 @@
             isOverflowing ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
             isSm ? 'text-xs' : 'text-base',
             isSegmented &&
-              'my-0.5 text-kumo-subtle hover:text-kumo-default data-[state=active]:text-kumo-default focus-visible:ring-inset',
+              'my-0.5 text-kumo-subtle hover:text-kumo-default aria-selected:text-kumo-default focus-visible:ring-inset',
             isSegmented && (isSm ? 'px-2 rounded-sm' : 'px-2.5 rounded-md'),
             isUnderline &&
-              'text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default data-[state=active]:hover:bg-kumo-tint data-[state=active]:font-medium data-[state=active]:text-kumo-default',
+              'text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default aria-selected:hover:bg-kumo-tint aria-selected:font-medium aria-selected:text-kumo-default',
             isUnderline && (isSm ? 'px-1.5 py-2.5' : 'px-2 py-3'),
             tab.className,
             tab.class,
@@ -356,7 +360,7 @@
           {:else}
             {tab.label}
           {/if}
-        </TabsPrimitive.Trigger>
+        </TabsTab>
       {/each}
       <div
         aria-hidden="true"
@@ -373,7 +377,7 @@
         style:width={`${activeWidth}px`}
         style:height={isUnderline ? undefined : `${activeHeight}px`}
       ></div>
-    </TabsPrimitive.List>
+    </TabsList>
 
     {#if isSegmented}
       {#each [
@@ -409,10 +413,10 @@
 
     {#each normalizedItems as tab (tab.value)}
       {#if tab.content}
-        <TabsPrimitive.Content value={tab.value} class={cn('mt-3 outline-none', contentClass)}>
+        <TabsPanel value={tab.value} class={cn('mt-3 outline-none', contentClass)}>
           {@render tab.content()}
-        </TabsPrimitive.Content>
+        </TabsPanel>
       {/if}
     {/each}
-  </TabsPrimitive.Root>
+  </SDKTabs>
 {/if}

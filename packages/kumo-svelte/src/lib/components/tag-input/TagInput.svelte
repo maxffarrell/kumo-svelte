@@ -26,6 +26,7 @@
 <script lang="ts">
   import X from 'phosphor-svelte/lib/X';
   import { Button } from '#lib/components/button/index.js';
+  import { Input as SDKInput } from '@ui-sdk/svelte/input';
   import { inputVariants, type KumoInputVariant } from '#lib/components/input/input-variants.js';
   import { cn } from '#lib/utils/cn.js';
 
@@ -210,7 +211,7 @@
         {#if name}<input type="hidden" {name} {form} {disabled} value={item} />{/if}
       </span>
     {/each}
-    <input
+    <SDKInput
       {...rest}
       id={inputId}
       aria-invalid={Boolean(fieldError) || undefined}
@@ -224,6 +225,9 @@
       {autocomplete}
       {placeholder}
       value={inputValue}
+      onValueChange={(next, details) => {
+        if (details.reason === 'reset') inputValue = next;
+      }}
       onblur={handleBlur}
       oninput={handleInput}
       onkeydown={handleKeydown}

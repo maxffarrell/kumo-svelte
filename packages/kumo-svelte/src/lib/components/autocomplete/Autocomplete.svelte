@@ -56,15 +56,20 @@
     ...rest
   }: Props = $props();
 
+  const fieldId = $props.id();
+  const fieldInputId = fieldId + "-input";
   let query = $state(Array.isArray(value) ? value.join(', ') : String(value ?? ''));
   let hasTypedSinceFocus = $state(false);
   let rootElement: HTMLDivElement;
+  let popupElement: HTMLElement | null = $state(null);
   const { contains } = createKumoFilter();
 
   const normalizedItems = $derived(items.map(normalizeAutocompleteItem));
   const errorMessage = $derived(
     typeof error === 'string' ? error : error?.match === false ? undefined : error?.message
   );
+  const fieldLabelId = $derived(label ? fieldId + "-label" : undefined);
+  const fieldDescriptionId = $derived(description || errorMessage ? fieldId + "-description" : undefined);
   const filteredItems = $derived.by<NormalizedAutocompleteItem[]>(() => {
     const term = query.trim().toLowerCase();
     if (!term) return normalizedItems;
@@ -152,7 +157,8 @@
 
   onMount(() => {
     function handlePointerDown(event: PointerEvent) {
-      if (!rootElement?.contains(event.target as Node)) {
+      if (event.target instanceof Node &&
+          !rootElement?.contains(event.target) && !popupElement?.contains(event.target)) {
         hasTypedSinceFocus = false;
         open = false;
         onOpenChange?.(false);
@@ -192,11 +198,26 @@
       open = nextOpen;
       onOpenChange?.(nextOpen);
     },
+    get popupElement() {
+      return popupElement;
+    },
+    set popupElement(element) {
+      popupElement = element;
+    },
     get hasTypedSinceFocus() {
       return hasTypedSinceFocus;
     },
     get size() {
       return size;
+    },
+    get fieldInputId() {
+      return fieldInputId;
+    },
+    get fieldLabelId() {
+      return fieldLabelId;
+    },
+    get fieldDescriptionId() {
+      return fieldDescriptionId;
     },
     get invalid() {
       return Boolean(errorMessage);
@@ -247,7 +268,8 @@
 {/snippet}
 
 {#if label || description || errorMessage}
-  <Field {label} {labelTooltip} {description} error={errorMessage} {required}>
+  <Field {label} {labelTooltip} {description} error={errorMessage} {required}
+    labelFor={fieldInputId} labelId={fieldLabelId} descriptionId={fieldDescriptionId}>
     {@render control()}
   </Field>
 {:else}

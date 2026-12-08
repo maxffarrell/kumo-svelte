@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { Checkbox as CheckboxPrimitive } from "bits-ui";
+  import CheckboxControl from "./CheckboxControl.svelte";
   import Check from "phosphor-svelte/lib/Check";
   import Minus from "phosphor-svelte/lib/Minus";
   import { getContext, type Snippet } from "svelte";
+  import { checkboxGroupKey, type CheckboxGroupContext } from "./CheckboxGroup.svelte";
   import {
     checkboxControlClasses,
     checkboxInteractiveClasses,
@@ -10,12 +11,6 @@
     type CheckboxVariant,
   } from "./Checkbox.svelte";
   import { cn } from "#lib/utils/cn.js";
-
-  interface CheckboxGroupContext {
-    readonly controlFirst: boolean | undefined;
-    readonly appearance: "default" | "card";
-    readonly orientation: "vertical" | "horizontal";
-  }
 
   interface Props {
     class?: string;
@@ -49,9 +44,7 @@
     onIndeterminateChange,
   }: Props = $props();
 
-  const group = getContext<CheckboxGroupContext | undefined>(
-    "kumo-checkbox-group",
-  );
+  const group = getContext<CheckboxGroupContext | undefined>(checkboxGroupKey);
   const isCard = $derived((appearanceProp ?? group?.appearance) === "card");
   const isJoined = $derived(isCard && group?.appearance === "card");
 </script>
@@ -89,7 +82,7 @@
     className,
   )}
 >
-  <CheckboxPrimitive.Root
+  <CheckboxControl
     bind:checked
     bind:indeterminate
     {value}
@@ -97,8 +90,6 @@
     {disabled}
     data-kumo-component="Checkbox"
     data-kumo-part="item"
-    data-checked={checked ? "" : undefined}
-    data-indeterminate={indeterminate ? "" : undefined}
     {onCheckedChange}
     {onIndeterminateChange}
     class={cn(
@@ -113,20 +104,22 @@
           : checkboxInteractiveClasses),
     )}
   >
-    {#if indeterminate}
-      <Minus
-        class="h-3 w-3 text-kumo-inverse"
-        weight="bold"
-        aria-hidden="true"
-      />
-    {:else if checked}
-      <Check
-        class="h-3 w-3 text-kumo-inverse"
-        weight="bold"
-        aria-hidden="true"
-      />
-    {/if}
-  </CheckboxPrimitive.Root>
+    {#snippet children({ checked, indeterminate })}
+      {#if indeterminate}
+        <Minus
+          class="h-3 w-3 text-kumo-inverse"
+          weight="bold"
+          aria-hidden="true"
+        />
+      {:else if checked}
+        <Check
+          class="h-3 w-3 text-kumo-inverse"
+          weight="bold"
+          aria-hidden="true"
+        />
+      {/if}
+    {/snippet}
+  </CheckboxControl>
   <div class="flex min-w-0 flex-1 flex-col gap-0.5">
     <span class={cn("text-base text-kumo-default", isCard && "font-medium")}
       >{#if typeof label === "string"}{label}{:else}{@render label()}{/if}</span

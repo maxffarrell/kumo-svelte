@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import type { FormEventHandler } from 'svelte/elements';
   import { inputVariants } from '#lib/components/input/input-variants.js';
   import { cn } from '#lib/utils/cn.js';
   import { getComboboxContext, type ComboboxInputSide, type ComboboxSize } from './context';
@@ -9,6 +10,10 @@
     children?: Snippet<[any]>;
     class?: string;
     placeholder?: string;
+    'aria-label'?: string;
+    'aria-labelledby'?: string;
+    'aria-describedby'?: string;
+    oninput?: FormEventHandler<HTMLInputElement>;
     inputSide?: ComboboxInputSide;
     value?: unknown[];
     [key: string]: unknown;
@@ -18,12 +23,22 @@
     children,
     class: className,
     placeholder,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledby,
+    'aria-describedby': ariaDescribedby,
+    oninput,
     inputSide = 'right',
     value,
     ...rest
   }: Props = $props();
 
   const context = getComboboxContext('Combobox.TriggerMultipleWithInput');
+  const handleInput: FormEventHandler<HTMLInputElement> = (event) => {
+    oninput?.(event);
+    if (event.defaultPrevented) return;
+    context.query = event.currentTarget.value;
+    if (!context.open && event instanceof InputEvent && event.inputType) context.open = true;
+  };
   const selectedValues = $derived(value ?? (Array.isArray(context.value) ? context.value : []));
   const sizeToMinHeight: Record<ComboboxSize, string> = {
     xs: 'min-h-5',
@@ -32,6 +47,19 @@
     lg: 'min-h-10'
   };
 </script>
+
+{#snippet input(className: string)}
+  <ComboboxPrimitive.Input
+    class={className}
+    {placeholder}
+    id={context.fieldInputId}
+    aria-label={ariaLabel}
+    aria-labelledby={ariaLabelledby ?? (ariaLabel === undefined ? context.fieldLabelId : undefined)}
+    aria-describedby={ariaDescribedby ?? context.fieldDescriptionId}
+    aria-invalid={context.invalid || undefined}
+    oninput={handleInput}
+  />
+{/snippet}
 
 <div
   bind:this={context.multipleInputAnchor}
@@ -52,22 +80,14 @@
   {...rest}
 >
   {#if inputSide === 'top'}
-    <ComboboxPrimitive.Input
-      class="w-full border-0 bg-transparent px-2 py-1 outline-none placeholder:text-kumo-muted"
-      {placeholder}
-      aria-invalid={context.invalid || undefined}
-    />
+    {@render input('w-full border-0 bg-transparent px-2 py-1 outline-none placeholder:text-kumo-muted')}
   {/if}
   <div class="flex flex-1 flex-wrap items-center gap-1.5">
     {#each selectedValues as selected (typeof selected === 'object' && selected && 'value' in selected ? String(selected.value) : String(selected))}
       {@render children?.(selected)}
     {/each}
     {#if inputSide === 'right'}
-      <ComboboxPrimitive.Input
-        class="min-w-[100px] flex-1 border-0 bg-transparent px-2 py-1 outline-none placeholder:text-kumo-muted"
-        {placeholder}
-        aria-invalid={context.invalid || undefined}
-      />
+      {@render input('min-w-[100px] flex-1 border-0 bg-transparent px-2 py-1 outline-none placeholder:text-kumo-muted')}
     {/if}
   </div>
 </div>

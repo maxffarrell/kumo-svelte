@@ -111,9 +111,19 @@
     );
   }
 
+  const unavailableVariantClasses: Record<Variant, string> = {
+    primary: 'opacity-50',
+    secondary: 'bg-kumo-base/50 !text-kumo-default/70 not-disabled:hover:bg-kumo-base/50',
+    ghost: '',
+    destructive: 'opacity-50',
+    'secondary-destructive': 'bg-kumo-base/50 !text-kumo-danger/70 not-disabled:hover:!text-kumo-danger/70 not-disabled:hover:ring-kumo-line',
+    outline: 'not-disabled:hover:text-kumo-subtle not-disabled:hover:ring-kumo-line'
+  };
+
   interface Props {
     'aria-label'?: string;
     'aria-labelledby'?: string;
+    'aria-describedby'?: string;
     children?: Snippet;
     class?: string;
     icon?: Component;
@@ -146,19 +156,9 @@
     componentName = 'Button',
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledby,
+    'aria-describedby': ariaDescribedby,
     ...rest
   }: Props = $props();
-
-  let classes = $derived(
-    cn(
-      buttonVariants({ variant, size, shape }),
-      shape === 'base' && children && (IconComponent || loading) &&
-        { xs: 'pl-1', sm: 'pl-1.5', base: 'pl-2.5', lg: 'pl-3.5' }[size],
-      disabled && 'cursor-not-allowed opacity-50',
-      href && 'flex items-center no-underline!',
-      className
-    )
-  );
 
   const loaderSize = $derived(size === 'lg' ? 16 : 14);
   const externalProps = $derived(external ? { target: '_blank', rel: 'noopener noreferrer' } : {});
@@ -183,6 +183,28 @@
   const resolvedAriaLabel = $derived(
     ariaLabel ?? (!children && !ariaLabelledby ? titleLabel : undefined)
   );
+  const titleId = $props.id();
+  const unavailable = $derived(titleLabel !== undefined && (disabled || loading));
+  const describesTitle = $derived(unavailable && titleLabel !== resolvedAriaLabel);
+  const inactiveHandlers = {
+    onclick: (event: MouseEvent) => event.preventDefault(),
+    onmousedown: undefined,
+    onpointerdown: undefined,
+    onkeydown: undefined,
+    onkeyup: undefined
+  };
+  const classes = $derived(
+    cn(
+      buttonVariants({ variant, size, shape }),
+      shape === 'base' && children && (IconComponent || loading) &&
+        { xs: 'pl-1', sm: 'pl-1.5', base: 'pl-2.5', lg: 'pl-3.5' }[size],
+      disabled && 'cursor-not-allowed opacity-50',
+      unavailable && ['cursor-not-allowed text-kumo-subtle', unavailableVariantClasses[variant]],
+      href && 'flex items-center no-underline!',
+      className
+    )
+  );
+
   const rendersAsButton = $derived(!href || disabled || loading);
   const renderedExternalProps = $derived(rendersAsButton ? {} : externalProps);
 </script>
@@ -194,7 +216,7 @@
     class={classes}
     href={rendersAsButton ? undefined : href}
     type={rendersAsButton ? type : undefined}
-    disabled={rendersAsButton ? Boolean(sdkProps.disabled) : undefined}
+    disabled={rendersAsButton ? Boolean(sdkProps.disabled) && !unavailable : undefined}
     aria-busy={loading || undefined}
     data-kumo-component={componentName}
     data-kumo-part={rendersAsButton ? 'button' : 'link-button'}
@@ -207,6 +229,12 @@
     {...rest}
     {...renderedExternalProps}
     {...triggerProps}
+    {...(unavailable ? inactiveHandlers : {})}
+    aria-disabled={unavailable || rest['aria-disabled'] as boolean | undefined}
+    aria-describedby={Array.from(new Set([
+      ariaDescribedby,
+      describesTitle ? titleId : triggerProps['aria-describedby']
+    ].filter(Boolean))).join(' ') || undefined}
   >
     {#if emphasisToken}
       <span
@@ -233,6 +261,7 @@
         <span class="contents">{@render children()}</span>
       {/if}
     {/if}
+    {#if describesTitle}<span id={titleId} hidden>{titleLabel}</span>{/if}
   </svelte:element>
 {/snippet}
 
@@ -246,16 +275,7 @@
 
 {#if title}
   <TooltipProvider>
-    {#if rendersAsButton && (href || disabled || loading)}
-      {#snippet disabledTrigger(triggerProps: Record<string, unknown>)}
-        <span {...triggerProps} class="inline-flex">
-          {@render buttonElement({})}
-        </span>
-      {/snippet}
-      <Tooltip trigger={disabledTrigger}>{title}</Tooltip>
-    {:else}
-      <Tooltip trigger={buttonElement}>{title}</Tooltip>
-    {/if}
+    <Tooltip trigger={buttonElement}>{titleLabel}</Tooltip>
   </TooltipProvider>
 {:else}
   {@render buttonElement({})}

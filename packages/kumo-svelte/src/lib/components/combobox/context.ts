@@ -58,6 +58,8 @@ export type ComboboxContext = {
   get fieldInputId(): string;
   get fieldLabelId(): string | undefined;
   get fieldDescriptionId(): string | undefined;
+  get multipleInputAnchor(): HTMLElement | null;
+  set multipleInputAnchor(element: HTMLElement | null);
   isSelected(item: NormalizedComboboxItem): boolean;
   select(item: NormalizedComboboxItem): void;
   remove(item: unknown): void;

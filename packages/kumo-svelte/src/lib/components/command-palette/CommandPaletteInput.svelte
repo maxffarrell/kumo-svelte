@@ -1,8 +1,10 @@
 <script lang="ts">
   import { Command as CommandPrimitive } from 'bits-ui';
+  import type { KeyboardEventHandler } from 'svelte/elements';
   import { untrack, type ComponentProps, type Snippet } from 'svelte';
   import { CommandInput as SDKInput } from '@ui-sdk/svelte/command';
   import { getCommandPaletteContext } from './context';
+  import { stopCompositionKey } from './composition';
   import { cn } from '#lib/utils/cn.js';
 
   interface Props {
@@ -26,6 +28,12 @@
     onkeydown,
     ...rest
   }: Props = $props();
+  const handleKeydown: KeyboardEventHandler<HTMLInputElement> = (event) => {
+    if (stopCompositionKey(event)) return;
+    onkeydown?.(event);
+    if (context?.usesSDK) context.handleKeydown(event);
+  };
+
   const context = getCommandPaletteContext();
   const inputClass = $derived(cn('h-7 min-w-0 flex-1 border-none bg-transparent text-base kumo-input-placeholder outline-none', className));
   $effect(() => {
@@ -53,12 +61,9 @@
   {/if}
     {#if context?.usesSDK}
       <SDKInput render={child ? renderChild : undefined} aria-label={context.label} {placeholder} class={inputClass}
-        {...rest} data-kumo-compound-command-input="" onkeydown={event => {
-          onkeydown?.(event);
-          context.handleKeydown(event);
-        }} />
+        {...rest} data-kumo-compound-command-input="" onkeydown={handleKeydown} />
     {:else}
-      <CommandPrimitive.Input {child} bind:value {placeholder} class={inputClass} {...rest} />
+      <CommandPrimitive.Input {child} bind:value {placeholder} class={inputClass} {...rest} onkeydown={handleKeydown} />
     {/if}
     {@render trailing?.()}
 </div>

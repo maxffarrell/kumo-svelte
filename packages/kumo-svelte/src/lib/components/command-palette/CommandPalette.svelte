@@ -11,6 +11,7 @@
     createCommandController
   } from '@ui-sdk/svelte/command';
   import type { Snippet } from 'svelte';
+  import { isCompositionKey, stopCompositionKey } from './composition';
   import { cn } from '#lib/utils/cn.js';
   import CommandPaletteDialog from './CommandPaletteDialog.svelte';
   import { setCommandPaletteContext } from './context';
@@ -84,7 +85,7 @@
   const inputClasses = $derived(cn('h-11 w-full border-none bg-transparent px-3 text-base text-kumo-default kumo-input-placeholder outline-none', inputClass));
   const listClasses = $derived(cn('relative min-h-0 flex-1 overflow-y-auto rounded-b-lg bg-kumo-base px-2 py-2 scroll-py-2 ring-1 ring-kumo-hairline', listClass));
   const itemClasses = $derived(cn(
-    'group flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-left text-base text-kumo-default transition-colors data-[disabled]:cursor-default data-[disabled]:opacity-50 data-[selected]:bg-kumo-overlay data-highlighted:bg-kumo-overlay',
+    'group flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-left text-base text-kumo-default transition-colors data-[disabled]:cursor-default data-[disabled]:opacity-50 data-[selected]:bg-kumo-fill data-highlighted:bg-kumo-fill',
     itemClass
   ));
   // These props describe the existing input without overriding its editing or focus handlers.
@@ -136,7 +137,7 @@
   const commandController = createCommandController();
 
   function closeOnEscape(event: KeyboardEvent) {
-    if (event.defaultPrevented || event.isComposing || event.key !== 'Escape' || !open) return;
+    if (event.defaultPrevented || isCompositionKey(event) || event.key !== 'Escape' || !open) return;
     event.preventDefault();
     event.stopPropagation();
     open = false;
@@ -147,7 +148,7 @@
 
   function handleCompoundKeydown(event: KeyboardEvent) {
     closeOnEscape(event);
-    if (event.defaultPrevented || event.isComposing || !(event.target instanceof HTMLInputElement)) return;
+    if (event.defaultPrevented || isCompositionKey(event) || !(event.target instanceof HTMLInputElement)) return;
     const arrow = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
     const vim = event.ctrlKey ? vimDirections[event.key] : undefined;
     const direction = vim || arrow;
@@ -218,6 +219,10 @@
     onValueChange={handleValueChange}
     onkeydown={handleKeydown}
     {...rest}
+    onkeydowncapture={(event) => {
+      if (stopCompositionKey(event)) return;
+      if (typeof rest.onkeydowncapture === 'function') rest.onkeydowncapture(event);
+    }}
   >
     {#if children}
       {@render children()}
@@ -273,7 +278,10 @@
     filter={shouldFilter ? 'fuzzy' : false} status={loading ? 'loading' : undefined}
     onValueChange={(next) => handleValueChange(next ?? '')}
     onQueryChange={(next) => updateInput?.(next)}
-    controller={commandController} onkeydowncapture={sdkCompound ? undefined : closeOnEscape}
+    controller={commandController} onkeydowncapture={(event) => {
+      if (stopCompositionKey(event)) return;
+      if (!sdkCompound) closeOnEscape(event);
+    }}
   >
     {#if children}
       <CommandPrimitive.Root {label} {loop} {shouldFilter} {value} onValueChange={handleValueChange}>

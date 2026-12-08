@@ -185,6 +185,53 @@ function DropdownFixture() {
   );
 }
 
+function Port220Fixture() {
+  const [actions, setActions] = useState(0);
+  const [teams, setTeams] = useState(['Apple']);
+  const [active, setActive] = useState(false);
+  const [fieldError, setFieldError] = useState(false);
+  return <section data-case="port-220" style={{ paddingLeft: 160, width: 520 }}>
+    <DropdownMenu>
+      <DropdownMenu.Trigger>Standalone alignment</DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Positioner>
+          <DropdownMenu.Popup><DropdownMenu.Item>Standalone menu item</DropdownMenu.Item></DropdownMenu.Popup>
+        </DropdownMenu.Positioner>
+      </DropdownMenu.Portal>
+    </DropdownMenu>
+    <div data-port-button="">
+      <Button disabled title="Team policy" onClick={() => setActions(count => count + 1)}>Unavailable save</Button>
+      <LinkButton disabled title="External policy" href="#port-target">Unavailable link</LinkButton>
+      <output>{actions}</output>
+      <span id="port-target">Policy destination</span>
+    </div>
+    <div data-port-combobox="">
+      <Combobox multiple items={fruitOptions} value={teams} onValueChange={setTeams}>
+        <Combobox.TriggerMultipleWithInput aria-label="Filter pinned teams" placeholder="Find a pinned team"
+          renderItem={item => <Combobox.Chip key={item} value={item}>{item}</Combobox.Chip>} />
+        <Combobox.Content>
+          <Combobox.List>{item => <Combobox.Item value={item}>{item}</Combobox.Item>}</Combobox.List>
+        </Combobox.Content>
+      </Combobox>
+      <output>{teams.join(',')}</output>
+    </div>
+    <div data-port-field="">
+      <Field controlFirst label="Send updates" description="Updates go to your account inbox."
+        error={fieldError ? { message: 'Choose whether to send updates.', match: true } : undefined}>
+        <Switch checked={active} onCheckedChange={setActive} />
+      </Field>
+      <button type="button" onClick={() => setFieldError(value => !value)}>Toggle field error</button>
+    </div>
+    <Dialog.Root>
+      <Dialog.Trigger>Open wrapping dialog</Dialog.Trigger>
+      <Dialog>
+        <Dialog.Title>Review the selected deployment and confirm the long running update</Dialog.Title>
+        <Dialog.Description>Check the project before proceeding.</Dialog.Description>
+      </Dialog>
+    </Dialog.Root>
+  </section>;
+}
+
 function DateFixture() {
   const [month, setMonth] = useState(new Date(2025, 7, 1));
   const [date, setDate] = useState(new Date(2025, 7, 12));
@@ -851,6 +898,7 @@ function Fixture() {
       <CommandFixture />
       <CompoundCommandFixture />
       <DropdownFixture />
+      <Port220Fixture />
       <DateFixture />
       <LayerFixture />
       <ToastFixture />

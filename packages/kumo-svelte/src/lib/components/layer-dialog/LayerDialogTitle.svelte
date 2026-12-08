@@ -17,7 +17,7 @@
   <AlertDialog.Title
     data-layer-dialog-title
     class={[
-      "shrink-0 px-4 pt-4 pb-4 text-lg font-medium text-kumo-default has-[+_[data-layer-dialog-description]]:pb-0 sm:px-4.5",
+      "shrink-0 px-4 pt-4 pb-4 text-lg font-medium text-pretty text-kumo-default has-[+_[data-layer-dialog-description]]:pb-0 sm:px-4.5",
       className,
     ]}
     {...rest}
@@ -28,7 +28,7 @@
   <Dialog.Title
     data-layer-dialog-title
     class={[
-      "shrink-0 px-4 pt-4 pb-4 text-lg font-medium text-kumo-default has-[+_[data-layer-dialog-description]]:pb-0 sm:px-4.5",
+      "shrink-0 px-4 pt-4 pb-4 text-lg font-medium text-pretty text-kumo-default has-[+_[data-layer-dialog-description]]:pb-0 sm:px-4.5",
       className,
     ]}
     {...rest}

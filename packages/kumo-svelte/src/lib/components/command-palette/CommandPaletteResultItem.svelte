@@ -54,7 +54,7 @@
   onSelect={handleSelect}
   class={cn(
     'group flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors',
-    nonInteractive ? 'cursor-default' : 'cursor-pointer data-[selected]:bg-kumo-overlay',
+    nonInteractive ? 'cursor-default' : 'cursor-pointer data-[selected]:bg-kumo-fill',
     className
   )}
   {...rest}

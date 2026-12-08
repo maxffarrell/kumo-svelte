@@ -113,7 +113,7 @@
   {#if sdk}
     <Menu>
       <MenuTrigger onkeydown={event => { if (event.key === "ArrowUp") event.preventDefault(); }}>{name}</MenuTrigger>
-      <MenuContent container={sdkRoot} align="start" side="bottom" sideOffset={8}
+      <MenuContent container={sdkRoot} align={keepRow && placement !== 'selector' ? 'end' : 'start'} side="bottom" sideOffset={8}
         class={contentClass} onkeydowncapture={guardDisabled}>
         <MenuGroup aria-label="Compound bookmark settings">
           {@render sdkDisabled('Blocked bookmarks', 'menuitemcheckbox', 'mixed')}

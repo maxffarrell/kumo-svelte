@@ -1,6 +1,6 @@
 {
   "name": "kumo-svelte",
-  "version": "0.19.1",
+  "version": "0.20.0",
   "description": "Svelte port of Cloudflare's Kumo UI library using bits-ui primitives.",
   "type": "module",
   "packageManager": "pnpm@12.23.0",
@@ -104,7 +104,7 @@
     "@testing-library/user-event": "14.6.13",
     "@types/d3-geo": "3.1.1",
     "@types/node": "26.6.11",
-    "@typescript/native-preview": "7.0.0-dev.20260705.1",
+    "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "axe-core": "4.14.1",
     "happy-dom": "21.0.4",
     "magic-string": "1.4.5",

@@ -78,6 +78,11 @@ try {
         await page.mouse.click(10, 10);
         await expect(custom.locator('output')).toHaveText('1');
         await expect(customDialog).toBeVisible();
+        const veto = customDialog.getByRole('checkbox', { name: 'Keep custom dialog open' });
+        await veto.check();
+        await customDialog.getByRole('textbox', { name: 'Custom search' }).press('Escape');
+        await expect(customDialog).toBeVisible();
+        await veto.uncheck();
         await page.keyboard.press('Escape');
         await expect(customDialog).toHaveCount(0);
         await expect(launch).toBeFocused();

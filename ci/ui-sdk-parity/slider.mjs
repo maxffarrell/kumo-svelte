@@ -57,6 +57,15 @@ try {
       await expect(rangeRail).toHaveCSS('height', '24px');
       await expect(rail).toHaveCSS('width', '440px');
       await expect(rangeRail).toHaveCSS('width', '440px');
+      if (name === 'svelte') {
+        const indicator = rangeRail.locator('[data-slider-range]');
+        await expect(indicator).toBeVisible();
+        const [fill, start, end] = await Promise.all([
+          indicator.boundingBox(), lower.boundingBox(), upper.boundingBox(),
+        ]);
+        assert.ok(Math.abs(fill.x - start.x) <= 1, JSON.stringify({ fill, start, end }));
+        assert.ok(Math.abs(fill.x + fill.width - end.x - end.width) <= 1, JSON.stringify({ fill, start, end }));
+      }
       for (const thumb of [volume, lower, upper]) {
         const min = await thumb.getAttribute('aria-valuemin') ?? await thumb.getAttribute('min');
         const max = await thumb.getAttribute('aria-valuemax') ?? await thumb.getAttribute('max');

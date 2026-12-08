@@ -6,6 +6,7 @@
     DialogTrigger
   } from '@ui-sdk/svelte/dialog';
   import type { Snippet } from 'svelte';
+  import { isCompositionKey } from './composition';
   import { cn } from '#lib/utils/cn.js';
 
   interface Props {
@@ -14,6 +15,7 @@
     class?: string;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
+    onEscapeKeydown?: (event: KeyboardEvent) => void;
     onBackdropClick?: (event: MouseEvent) => void;
     container?: HTMLElement | string;
     [key: string]: unknown;
@@ -25,6 +27,7 @@
     class: className,
     open = $bindable(false),
     onOpenChange,
+    onEscapeKeydown,
     onBackdropClick,
     container,
     ...rest
@@ -50,7 +53,13 @@
 
 <DialogPrimitive
   bind:open
-  {onOpenChange}
+  onOpenChange={(next, { reason, event, cancel }) => {
+    if (reason === 'escape-key' && event instanceof KeyboardEvent && isCompositionKey(event)) {
+      cancel();
+      return;
+    }
+    onOpenChange?.(next);
+  }}
   container={portalContainer}
   presentation="dialog"
   closeOnOutsidePress={!onBackdropClick}
@@ -70,6 +79,14 @@
       className
     )}
     {...rest}
+    onkeydowncapture={(event) => {
+      if (typeof rest.onkeydowncapture === 'function') rest.onkeydowncapture(event);
+      if (event.key !== 'Escape' || event.defaultPrevented || isCompositionKey(event)) return;
+      if (event.target instanceof Element &&
+          event.target.closest('[role=dialog], [role=alertdialog]') === event.currentTarget) {
+        onEscapeKeydown?.(event);
+      }
+    }}
   >
     {@render children?.()}
   </DialogContent>

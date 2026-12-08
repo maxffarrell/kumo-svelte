@@ -153,7 +153,7 @@
   {/if}
   <DialogBackdrop class={backdropClasses} />
   <DialogContent class={contentClasses} style={contentStyle}>
-    {#if title}<DialogTitle class="pr-14 text-2xl font-semibold">{title}</DialogTitle>{/if}
+    {#if title}<DialogTitle class="pr-14 text-2xl font-semibold text-pretty">{title}</DialogTitle>{/if}
     {#if description}<DialogDescription class="mt-1 text-kumo-subtle">{description}</DialogDescription>{/if}
     <div class={title || description ? 'mt-4' : undefined}>{@render children?.()}</div>
   </DialogContent>

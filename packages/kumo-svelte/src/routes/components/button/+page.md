@@ -168,9 +168,9 @@ For icon-only buttons, use `shape="square"` or `shape="circle"` with the
 ### Title
 
 
-Use the `title` prop to wrap the button in a tooltip. This is useful for
-    icon-only buttons or whenever additional context helps the user understand
-    the action.
+Use `title` to show a tooltip on hover and keyboard focus. For an icon-only button, the title also supplies the accessible name when no name is provided.
+
+A disabled or loading button with a title stays in the tab order with `aria-disabled` and ignores activation. Give an unavailable icon-only button an `aria-label` so its title can describe why the action is unavailable.
 
   <ComponentExample
     demo="ButtonTitleDemo"

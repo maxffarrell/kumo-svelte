@@ -21,7 +21,7 @@
   let { children, class: className, value, keywords, disabled, forceMount, onSelect, onclick, child, ...rest }: Props = $props();
   const context = getCommandPaletteContext();
   const classes = $derived(cn(
-    'group flex w-full cursor-pointer select-none items-center gap-3 rounded-lg px-2 py-1.5 text-left text-base text-kumo-default outline-none transition-colors data-[disabled]:cursor-default data-[disabled]:opacity-50 data-[selected]:bg-kumo-overlay data-[highlighted]:bg-kumo-overlay',
+    'group flex w-full cursor-pointer select-none items-center gap-3 rounded-lg px-2 py-1.5 text-left text-base text-kumo-default outline-none transition-colors data-[disabled]:cursor-default data-[disabled]:opacity-50 data-[selected]:bg-kumo-fill data-[highlighted]:bg-kumo-fill',
     className
   ));
 </script>

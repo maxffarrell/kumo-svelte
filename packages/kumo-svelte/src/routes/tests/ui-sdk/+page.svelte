@@ -138,6 +138,11 @@
   let chartDark = $state(false);
   let lastChartPoint = $state('');
   let menuView = $state('list');
+  let keepCommandDialog = $state(false);
+  let portActions = $state(0);
+  let portTeams = $state<unknown>(['Apple']);
+  let portSwitch = $state(false);
+  let portFieldError = $state(false);
   let stockRegion = $state<string | null>('east');
   let customRegion = $state<unknown>('east');
   let collisionRegion = $state<unknown>('east');
@@ -331,11 +336,13 @@
       aria-label="Custom project dialog"
       container="#palette-target"
       onBackdropClick={() => { customPaletteBackdrop++; }}
+      onEscapeKeydown={(event) => { if (keepCommandDialog) event.preventDefault(); }}
     >
       {#snippet trigger(props)}
         <button type="button" {...props}>Open custom commands</button>
       {/snippet}
       <input aria-label="Custom search" />
+      <label><input type="checkbox" bind:checked={keepCommandDialog} />Keep custom dialog open</label>
     </CommandPalette.Dialog>
     <output>{customPaletteBackdrop}</output>
   </section>
@@ -384,6 +391,48 @@
     <button type="button">After record actions</button>
     <output>{dropdownAction}:{String(dropdownBookmarks)}</output>
     <div id="dropdown-target">Record guide destination</div>
+  </section>
+  <section data-case="port-220" style="padding-left: 160px; width: 520px">
+    <DropdownMenu>
+      <DropdownMenu.Trigger>
+        {#snippet child({ props })}<button type="button" {...props}>Standalone alignment</button>{/snippet}
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Positioner>
+          <DropdownMenu.Popup><DropdownMenu.Item>Standalone menu item</DropdownMenu.Item></DropdownMenu.Popup>
+        </DropdownMenu.Positioner>
+      </DropdownMenu.Portal>
+    </DropdownMenu>
+    <div data-port-button>
+      <Button disabled title="Team policy" onclick={() => { portActions += 1; }}>Unavailable save</Button>
+      <LinkButton disabled title="External policy" href="#port-target">Unavailable link</LinkButton>
+      <output>{portActions}</output>
+      <span id="port-target">Policy destination</span>
+    </div>
+    <div data-port-combobox>
+      <Combobox multiple items={fruitOptions} bind:value={portTeams}>
+        <Combobox.TriggerMultipleWithInput aria-label="Filter pinned teams" placeholder="Find a pinned team">
+          {#snippet children(item)}<Combobox.Chip value={item}>{item}</Combobox.Chip>{/snippet}
+        </Combobox.TriggerMultipleWithInput>
+        <Combobox.Content>
+          <Combobox.List>
+            {#snippet children(item)}<Combobox.Item value={item}>{item}</Combobox.Item>{/snippet}
+          </Combobox.List>
+        </Combobox.Content>
+      </Combobox>
+      <output>{Array.isArray(portTeams) ? portTeams.join(',') : ''}</output>
+    </div>
+    <div data-port-field>
+      <Field controlFirst label="Send updates" labelFor="port-updates" labelId="port-updates-label" descriptionId="port-updates-description"
+        description="Updates go to your account inbox." error={portFieldError ? 'Choose whether to send updates.' : undefined}>
+        <Switch id="port-updates" aria-labelledby="port-updates-label" aria-describedby="port-updates-description" bind:checked={portSwitch} />
+      </Field>
+      <button type="button" onclick={() => { portFieldError = !portFieldError; }}>Toggle field error</button>
+    </div>
+    <Dialog title="Review the selected deployment and confirm the long running update"
+      description="Check the project before proceeding.">
+      {#snippet trigger(props)}<button type="button" {...props}>Open wrapping dialog</button>{/snippet}
+    </Dialog>
   </section>
   <section data-case="date-picker">
     <DatePicker mode="single" bind:month={calendarMonth}

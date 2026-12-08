@@ -37,6 +37,8 @@ async function observe(page, engine, placement) {
   await expect(root).toHaveAttribute('id', await trigger.getAttribute('aria-controls'));
   const rootParent = await portalPlacement(root);
   assert.equal(rootParent, placement === 'default' ? 'body' : `${engine}-compound-${placement}-root`);
+  const rootAlignment = placement !== 'selector' && (engine === 'kumo' || engine === 'stable') ? 'end' : 'start';
+  await expect(root).toHaveAttribute('data-align', rootAlignment);
   await expect.poll(async () => {
     const [menu, button] = await Promise.all([root.boundingBox(), trigger.boundingBox()]);
     return Math.round(menu.y - button.y - button.height);

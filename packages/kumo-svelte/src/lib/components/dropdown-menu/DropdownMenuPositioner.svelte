@@ -33,14 +33,14 @@
   const anchor = getDropdownAnchor();
   // The static menu always traps focus. Match the caller's existing option.
   const useSDK = $derived(!sub && trapFocus === true && Boolean(anchor?.trigger) &&
-    !("sideOffset" in props) && !("alignOffset" in props) && Object.keys(rest).length === 0);
+    !("alignOffset" in props) && Object.keys(rest).length === 0);
   const motion = "z-50 outline-hidden transition-[scale,opacity] duration-150 motion-reduce:transition-none data-starting-style:opacity-0 data-ending-style:opacity-0 data-starting-style:scale-95 data-ending-style:scale-95";
   const sdkVariables =
     "--bits-floating-available-height: var(--available-height); --bits-floating-available-width: var(--available-width); --bits-floating-anchor-width: var(--anchor-width); --bits-floating-anchor-height: var(--anchor-height); --bits-floating-transform-origin: var(--transform-origin);";
   let positioner: ReturnType<typeof position> | undefined;
   function positionMenu(element: HTMLElement) {
     const stop = position(() => anchor?.trigger, element, () => ({
-      side, align, sideOffset: 8, collisionPadding: 0,
+      side, align, sideOffset: offset, collisionPadding: 0,
     }));
     positioner = stop;
     return () => {
@@ -51,6 +51,7 @@
   $effect(() => {
     side;
     align;
+    offset;
     positioner?.follow();
   });
   const Content = sub ? DropdownMenu.SubContent : DropdownMenu.Content;
@@ -87,6 +88,7 @@
 
 {#if useSDK}
   <DropdownMenu.ContentStatic
+    bind:ref={element}
     data-kumo-component="DropdownMenu"
     data-kumo-part="positioner"
     data-kumo-placement="sdk"

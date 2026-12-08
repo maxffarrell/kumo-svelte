@@ -104,22 +104,55 @@ try {
       }
       await page.keyboard.press('Escape');
       await expect(trappedTrigger).toBeFocused();
+      if (implementation !== '2.19.1') {
+        const numericTrigger = fixture.getByRole('button', { name: 'Numeric offset alignment' });
+        await numericTrigger.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await numericTrigger.press('ArrowDown');
+        const numericItem = page.getByRole('menuitem', { name: 'Numeric offset menu item' });
+        const numericMenu = page.getByRole('menu').filter({ has: numericItem });
+        await expect(numericItem).toBeFocused();
+        const originalMenu = await numericMenu.elementHandle();
+        await expect(numericMenu).toHaveAttribute('id', await numericTrigger.getAttribute('aria-controls'));
+        if (svelte) await expect(numericMenu).toHaveAttribute('data-kumo-placement', 'sdk');
+        const gap = async () => {
+          const [trigger, menu] = await Promise.all([numericTrigger.boundingBox(), numericMenu.boundingBox()]);
+          return menu.y - trigger.y - trigger.height;
+        };
+        await expect.poll(() => numericMenu.evaluate(el => el.getAnimations().length)).toBe(0);
+        await expect.poll(async () => Math.abs(await gap() - 19)).toBeLessThan(1);
+        await fixture.locator('[data-set-menu-offset]').evaluate(button => button.click());
+        await expect.poll(async () => Math.abs(await gap())).toBeLessThan(1);
+        await fixture.locator('[data-set-menu-callback]').evaluate(button => button.click());
+        await expect.poll(async () => Math.abs(await gap() - 7)).toBeLessThan(1);
+        assert.ok(await numericMenu.evaluate((element, original) => element === original, originalMenu));
+        await expect(numericItem).toBeFocused();
+        await expect(numericMenu).toHaveAttribute('id', await numericTrigger.getAttribute('aria-controls'));
+        if (svelte) await expect(numericMenu).toHaveAttribute('data-kumo-placement', 'sdk');
+        await page.keyboard.press('Escape');
+        await expect(numericTrigger).toBeFocused();
+      }
       if (svelte) {
-        const legacyTrigger = fixture.getByRole('button', { name: 'Functional offset alignment' });
-        await legacyTrigger.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-        await legacyTrigger.press('ArrowDown');
-        const legacyItem = page.getByRole('menuitem', { name: 'Functional offset menu item' });
-        const legacyMenu = page.getByRole('menu').filter({ has: legacyItem });
-        await expect(legacyItem).toBeFocused();
-        await expect(legacyMenu).not.toHaveAttribute('data-kumo-placement', 'sdk');
+        const callbackTrigger = fixture.getByRole('button', { name: 'Functional offset alignment' });
+        await callbackTrigger.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await callbackTrigger.press('ArrowDown');
+        const callbackItem = page.getByRole('menuitem', { name: 'Functional offset menu item' });
+        const callbackMenu = page.getByRole('menu').filter({ has: callbackItem });
+        await expect(callbackItem).toBeFocused();
+        await expect(callbackMenu).toHaveAttribute('data-kumo-placement', 'sdk');
         await stand.focus();
-        await expect(legacyItem).toBeFocused();
+        await expect(callbackItem).toBeFocused();
         await expect.poll(async () => {
-          const [trigger, menu] = await Promise.all([legacyTrigger.boundingBox(), legacyMenu.boundingBox()]);
+          const [trigger, menu] = await Promise.all([callbackTrigger.boundingBox(), callbackMenu.boundingBox()]);
           return Math.round(menu.y - trigger.y - trigger.height);
         }).toBe(19);
+        await callbackTrigger.evaluate(el => Object.assign(el.style, { position: 'fixed', bottom: '4px' }));
+        await expect.poll(() => callbackMenu.getAttribute('data-side')).toBe('top');
+        await expect.poll(async () => {
+          const [trigger, menu] = await Promise.all([callbackTrigger.boundingBox(), callbackMenu.boundingBox()]);
+          return Math.round(trigger.y - menu.y - menu.height);
+        }).toBe(6);
         await page.keyboard.press('Escape');
-        await expect(legacyTrigger).toBeFocused();
+        await expect(callbackTrigger).toBeFocused();
       }
 
       if (implementation === '2.19.1') {

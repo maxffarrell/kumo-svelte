@@ -705,6 +705,19 @@ function TooltipProvidersFixture() {
   );
 }
 
+function TooltipPlacementFixture() {
+  const [target, setTarget] = useState(null);
+  return <section data-case="tooltip-placement" style={{ width: 560, paddingInline: 130 }}>
+    <div data-tooltip-placement-target="" ref={setTarget} />
+    {['top', 'right', 'bottom', 'left'].map(side => (
+      <TooltipProvider key={side}>
+        <Tooltip side={side} delay={0} container={side === 'right' || side === 'left' ? target : undefined}
+          content={`Place ${side}`} render={<button type="button" />}>{`Hint ${side}`}</Tooltip>
+      </TooltipProvider>
+    ))}
+  </section>;
+}
+
 function ButtonFixture() {
   const [actions, setActions] = useState(0);
   const [submissions, setSubmissions] = useState(0);
@@ -837,6 +850,7 @@ function Fixture() {
         <button type="button">After tooltip</button>
       </section>
       <TooltipProvidersFixture />
+      <TooltipPlacementFixture />
       <TableFixture />
       <TextControlsFixture />
       <InputGroupFixture />

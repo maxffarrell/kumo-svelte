@@ -13,7 +13,7 @@ const families = new Set(files.filter((p) => p.split('/').length > 5).map((p) =>
 const coverage = new Set(['switch', 'tabs']);
 const packages = (source) => {
   const bits = /from\s*['"]bits-ui['"]/.test(source);
-  const sdk = /from\s*['"]@ui-sdk\/svelte(?:\/[^'"]*)?['"]/.test(source);
+  const sdk = /from\s*['"]@ui-sdk\/(?:core|svelte)(?:\/[^'"]*)?['"]/.test(source);
   return bits && sdk ? 'Mixed' : bits ? 'Bits UI' : sdk ? 'UI SDK' : 'No direct import';
 };
 const notes = {
@@ -31,7 +31,7 @@ const notes = {
   'date-picker': 'SDK grids and month state, plus single, ordered multiple and completed-range selection; paired limited ranges, multi-month geometry, motion and local-date checks',
   'date-range-picker': 'SDK Gregorian date and local and zoned DateTime grids, DST offsets; paired selection, segment ARIA and form reset',
   dialog: 'Paired modal and alert names and relationships, focus, dismissal, portal and running motion',
-  dropdown: 'Paired menu and nested focus, checkbox, links and motion; compound disabled states and portal targets; native-row adapter replaces an item on live disabling',
+  dropdown: 'SDK placement for trapped root menus; paired 2.20 placement and nested focus; stable disabled rows, groups and portal targets',
   empty: 'Paired heading, clipboard effect and feedback motion differences',
   field: 'Paired label association, descriptions, focus and layout; Svelte Field description is not automatically associated',
   'input-group': 'Paired group and field names, suffix focus, sibling action, canceled reset and data',
@@ -62,7 +62,7 @@ const notes = {
   toolbar: 'Paired toolbar names, actions, caret and arrow focus; stock SDK has one Tab stop',
   popover: 'Paired named dialog, compound close and veto, delayed hover, motion, and focus restoration',
   toast: 'Paired named notifications, Undo and Close focus, pointer hit target, deduplication and actual entrance/exit motion',
-  tooltip: 'Paired scoped timing and disable; controller probe needs geometry-aware pointer exit after delayed open',
+  tooltip: 'SDK placement with paired arrows, portals and collision flip; Bits UI scoped timing, disabled state and hover transit',
   radio: 'Paired controls, RTL, layout and immediate reset with native submission compatibility',
   logo: 'Svelte-only; browser-verified names, dimensions and decorative paths'
 };

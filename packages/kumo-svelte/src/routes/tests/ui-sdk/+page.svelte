@@ -139,6 +139,7 @@
   let lastChartPoint = $state('');
   let menuView = $state('list');
   let keepCommandDialog = $state(false);
+  let tooltipPlacementTarget = $state<HTMLDivElement>();
   let portActions = $state(0);
   let portTeams = $state<unknown>(['Apple']);
   let portSwitch = $state(false);
@@ -447,6 +448,18 @@
       description="Check the project before proceeding.">
       {#snippet trigger(props)}<button type="button" {...props}>Open wrapping dialog</button>{/snippet}
     </Dialog>
+  </section>
+  <section data-case="tooltip-placement" style="width: 560px; padding-inline: 130px">
+    <div data-tooltip-placement-target id="tooltip-placement-target" bind:this={tooltipPlacementTarget}></div>
+    {#each ['top', 'right', 'bottom', 'left'] as const as side (side)}
+      <TooltipProvider>
+        <Tooltip {side} delay={0}
+          container={side === 'right' ? tooltipPlacementTarget : side === 'left' ? '#tooltip-placement-target' : undefined}
+          content={`Place ${side}`}>
+          {#snippet trigger(props)}<button type="button" {...props}>Hint {side}</button>{/snippet}
+        </Tooltip>
+      </TooltipProvider>
+    {/each}
   </section>
   <section data-case="date-picker">
     <DatePicker mode="single" bind:month={calendarMonth}

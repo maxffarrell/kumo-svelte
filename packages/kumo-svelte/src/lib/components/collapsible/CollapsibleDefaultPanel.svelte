@@ -24,7 +24,7 @@
 
 <CollapsiblePanel
   class={cn(
-    'h-[var(--bits-collapsible-content-height)] overflow-hidden transition-[height,opacity] duration-100 ease-out data-[state=closed]:h-0 data-[state=closed]:opacity-0',
+    'h-[var(--collapsible-panel-height)] overflow-hidden transition-[height,opacity] duration-100 ease-out data-ending-style:h-0 data-ending-style:opacity-0 data-starting-style:h-0 data-starting-style:opacity-0 [&[hidden]]:opacity-0 [&[hidden]:not([hidden=\'until-found\'])]:hidden',
     className
   )}
   {keepMounted}

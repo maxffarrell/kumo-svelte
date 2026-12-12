@@ -125,8 +125,12 @@
   });
 
   function setOpen(nextOpen: boolean) {
-    if (isMobile) openMobile = nextOpen;
-    else open = nextOpen;
+    if (isMobile) {
+      setOpenMobile(nextOpen);
+      return;
+    }
+
+    open = nextOpen;
     if (nextOpen) isPeeking = false;
     onOpenChange?.(nextOpen);
   }

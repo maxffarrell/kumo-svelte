@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Collapsible as CollapsiblePrimitive } from 'bits-ui';
-  import type { Snippet } from 'svelte';
+  import { Collapsible as SDKCollapsible, createCollapsibleController } from '@ui-sdk/svelte/collapsible';
+  import { untrack, type Snippet } from 'svelte';
 
   interface Props {
     children?: Snippet;
@@ -21,14 +21,30 @@
     onOpenChange,
     onOpenChangeComplete
   }: Props = $props();
+
+  const controller = createCollapsibleController();
+  const initiallyOpen = untrack(() => open);
+
+  // Use the SDK controller for external state changes. Passing a controlled SDK
+  // open prop bypasses the initial expand transition on a findable panel.
+  $effect(() => {
+    controller.setOpen(open);
+  });
+
+  function handleOpenChange(next: boolean, { reason }: { reason: string }) {
+    if (reason === 'imperative') return;
+    open = next;
+    onOpenChange?.(next);
+  }
 </script>
 
-<CollapsiblePrimitive.Root
-  bind:open
+<SDKCollapsible
+  defaultOpen={initiallyOpen}
+  {controller}
   class={className}
   {disabled}
-  {onOpenChange}
+  onOpenChange={handleOpenChange}
   {onOpenChangeComplete}
 >
   {@render children?.()}
-</CollapsiblePrimitive.Root>
+</SDKCollapsible>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Collapsible as CollapsiblePrimitive } from 'bits-ui';
+  import { CollapsiblePanel as SDKPanel } from '@ui-sdk/svelte/collapsible';
   import type { Snippet } from 'svelte';
 
   interface Props {
@@ -23,11 +23,11 @@
   let shouldForceMount = $derived(forceMount || keepMounted);
 </script>
 
-<CollapsiblePrimitive.Content
+<SDKPanel
   class={className}
-  forceMount={shouldForceMount}
+  keepMounted={shouldForceMount}
   {hiddenUntilFound}
   {...rest}
 >
   {@render children?.()}
-</CollapsiblePrimitive.Content>
+</SDKPanel>

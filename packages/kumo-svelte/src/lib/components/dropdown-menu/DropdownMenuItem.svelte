@@ -73,26 +73,37 @@
   );
 </script>
 
-<DropdownMenuPrimitive.Item class={itemClasses} {disabled} data-kumo-component="DropdownMenu" data-kumo-part="item" {...rest}>
-  {#if href}
-    {#snippet child({ props }: { props: Record<string, unknown> })}
-      <a
-        {...props}
-        {href}
-        {target}
-        rel={rel ?? (target === '_blank' ? 'noreferrer' : undefined)}
-        data-kumo-component="DropdownMenu"
-        data-kumo-part="link-item"
-        class={cn('flex w-full items-center text-inherit no-underline', props.class as string | undefined)}
-      >
-        {#if iconSnippet || Icon}<span data-kumo-part="icon" class="inline-flex shrink-0 items-center">{#if iconSnippet}{@render iconSnippet({ class: "h-4 w-4" })}{:else if Icon}<Icon class="h-4 w-4" />{/if}</span>{/if}
-        {@render children?.()}
-        {#if selected}<span class="inline-flex"><Check class="h-4 w-4" /></span>{/if}
-      </a>
-    {/snippet}
-  {:else}
-    {#if iconSnippet || Icon}<span data-kumo-part="icon" class="inline-flex shrink-0 items-center">{#if iconSnippet}{@render iconSnippet({ class: "h-4 w-4" })}{:else if Icon}<Icon class="h-4 w-4" />{/if}</span>{/if}
-    {@render children?.()}
-    {#if selected}<span class="inline-flex"><Check class="h-4 w-4" /></span>{/if}
+{#snippet itemContents()}
+  {#if iconSnippet || Icon}
+    <span data-kumo-part="icon" class="inline-flex shrink-0 items-center">
+      {#if iconSnippet}{@render iconSnippet({ class: "h-4 w-4" })}{:else if Icon}<Icon class="h-4 w-4" />{/if}
+    </span>
   {/if}
+  {@render children?.()}
+  {#if selected}<span class="inline-flex"><Check class="h-4 w-4" /></span>{/if}
+{/snippet}
+
+{#snippet linkChild({ props }: { props: Record<string, unknown> })}
+  <a
+    {...props}
+    {href}
+    {target}
+    rel={rel ?? (target === '_blank' ? 'noreferrer' : undefined)}
+    data-kumo-component="DropdownMenu"
+    data-kumo-part="link-item"
+    class={cn('flex w-full items-center text-inherit no-underline', props.class as string | undefined)}
+  >
+    {@render itemContents()}
+  </a>
+{/snippet}
+
+<DropdownMenuPrimitive.Item
+  class={itemClasses}
+  {disabled}
+  child={href ? linkChild : undefined}
+  data-kumo-component="DropdownMenu"
+  data-kumo-part="item"
+  {...rest}
+>
+  {@render itemContents()}
 </DropdownMenuPrimitive.Item>

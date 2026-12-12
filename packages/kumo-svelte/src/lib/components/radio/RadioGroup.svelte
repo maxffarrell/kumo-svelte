@@ -1,5 +1,5 @@
 <script lang="ts" generics="Value = string">
-  import { RadioGroup as RadioGroupPrimitive } from "bits-ui";
+  import { RadioGroup as SDKRadioGroup } from "@ui-sdk/svelte/radio";
   import { setContext } from "svelte";
   import type { Snippet } from "svelte";
   import { cn } from "#lib/utils/cn.js";
@@ -68,7 +68,8 @@
   const primitiveValue = $derived(
     value === undefined ? undefined : serializeValue(value),
   );
-  function handleValueChange(nextValue: string, eventDetails?: unknown) {
+  function handleValueChange(nextValue: string | null, eventDetails?: unknown) {
+    if (nextValue === null) return;
     const deserializedValue = deserializeValue(nextValue) as Value;
     value = deserializedValue;
     onValueChange?.(deserializedValue, eventDetails);
@@ -89,17 +90,17 @@
   });
 </script>
 
-<RadioGroupPrimitive.Root
-  value={primitiveValue}
-  orientation={appearance === "segmented" ? "horizontal" : orientation}
+<SDKRadioGroup
+  value={primitiveValue ?? null}
   {disabled}
   {required}
   {name}
   onValueChange={handleValueChange}
 >
-  {#snippet child({ props })}
+  {#snippet render({ props })}
     <fieldset
       {...props}
+      data-orientation={appearance === "segmented" ? "horizontal" : orientation}
       aria-labelledby={legendId}
       class={cn(
         "flex flex-col p-0",
@@ -140,4 +141,4 @@
       {/if}
     </fieldset>
   {/snippet}
-</RadioGroupPrimitive.Root>
+</SDKRadioGroup>

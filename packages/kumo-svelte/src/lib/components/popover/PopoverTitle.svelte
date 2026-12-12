@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { PopoverTitle as SDKPopoverTitle } from '@ui-sdk/svelte/popover';
   import type { Snippet } from 'svelte';
+  import { getPopoverContext } from './context';
   import { cn } from '#lib/utils/cn.js';
 
   interface Props {
@@ -9,8 +11,12 @@
   }
 
   let { children, class: className, ...rest }: Props = $props();
+  const context = getPopoverContext();
+  const classes = $derived(cn('m-0 text-base leading-6 font-medium', className));
 </script>
 
-<h2 class={cn('m-0 text-base leading-6 font-medium', className)} {...rest}>
-  {@render children?.()}
-</h2>
+{#if context?.usesSDK}
+  <SDKPopoverTitle class={classes} {...rest}>{@render children?.()}</SDKPopoverTitle>
+{:else}
+  <h2 class={classes} {...rest}>{@render children?.()}</h2>
+{/if}

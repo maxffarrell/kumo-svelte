@@ -1,5 +1,19 @@
+<script module lang="ts">
+  export const checkboxGroupKey = Symbol("kumo-checkbox-group");
+
+  export interface CheckboxGroupContext {
+    readonly value: string[];
+    readonly name?: string;
+    readonly required?: boolean;
+    readonly disabled: boolean;
+    readonly controlFirst?: boolean;
+    readonly appearance: "default" | "card";
+    readonly orientation: "vertical" | "horizontal";
+    setChecked: (item: string, checked: boolean) => void;
+  }
+</script>
+
 <script lang="ts">
-  import { Checkbox as CheckboxPrimitive } from "bits-ui";
   import { setContext } from "svelte";
   import type { Snippet } from "svelte";
   import { cn } from "#lib/utils/cn.js";
@@ -36,7 +50,17 @@
     onValueChange,
   }: Props = $props();
 
-  setContext("kumo-checkbox-group", {
+  setContext<CheckboxGroupContext>(checkboxGroupKey, {
+    get value() { return value; },
+    get name() { return name; },
+    get disabled() { return disabled; },
+    get required() { return required; },
+    setChecked(item, checked) {
+      if (!item || value.includes(item) === checked) return;
+      const next = checked ? [...value, item] : value.filter((member) => member !== item);
+      value = next;
+      onValueChange?.(next);
+    },
     get controlFirst() {
       return controlFirst;
     },
@@ -49,47 +73,39 @@
   });
 </script>
 
-<CheckboxPrimitive.Group
-  bind:value
+<fieldset
+  class={cn(
+    "flex flex-col p-0",
+    appearance === "card" ? "gap-2" : "gap-4",
+    className,
+  )}
   {disabled}
-  {required}
-  {name}
-  {onValueChange}
 >
-  <fieldset
+  {#if legend}
+    <legend class="text-base font-medium text-kumo-default">{legend}</legend>
+  {/if}
+  <div
     class={cn(
-      "flex flex-col p-0",
-      appearance === "card" ? "gap-2" : "gap-4",
-      className,
+      appearance === "card"
+        ? cn(
+            "overflow-hidden rounded-lg bg-kumo-base ring ring-kumo-line",
+            orientation === "horizontal"
+              ? "grid grid-cols-2"
+              : "flex flex-col",
+          )
+        : cn(
+            "flex gap-2",
+            orientation === "horizontal" ? "flex-row flex-wrap" : "flex-col",
+          ),
     )}
-    {disabled}
   >
-    {#if legend}
-      <legend class="text-base font-medium text-kumo-default">{legend}</legend>
-    {/if}
-    <div
-      class={cn(
-        appearance === "card"
-          ? cn(
-              "overflow-hidden rounded-lg bg-kumo-base ring ring-kumo-line",
-              orientation === "horizontal"
-                ? "grid grid-cols-2"
-                : "flex flex-col",
-            )
-          : cn(
-              "flex gap-2",
-              orientation === "horizontal" ? "flex-row flex-wrap" : "flex-col",
-            ),
-      )}
-    >
-      {@render children?.()}
-    </div>
-    {#if error}
-      <p class="text-sm text-kumo-danger">{error}</p>
-    {:else if description}
-      <p class="text-sm text-kumo-subtle">
-        {#if typeof description === "string"}{description}{:else}{@render description()}{/if}
-      </p>
-    {/if}
-  </fieldset>
-</CheckboxPrimitive.Group>
+    {@render children?.()}
+  </div>
+  {#if error}
+    <p class="text-sm text-kumo-danger">{error}</p>
+  {:else if description}
+    <p class="text-sm text-kumo-subtle">
+      {#if typeof description === "string"}{description}{:else}{@render description()}{/if}
+    </p>
+  {/if}
+</fieldset>

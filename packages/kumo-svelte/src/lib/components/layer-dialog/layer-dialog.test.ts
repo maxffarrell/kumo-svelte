@@ -31,11 +31,15 @@ describe('LayerDialog', () => {
     expect(screen.getByRole('button', { name: 'Delete' })).toBeTruthy();
   });
 
-  it('keeps nested dialogs distinct and renders a backdrop for each layer', () => {
+  it('exposes the nested alert while keeping both panels and backdrops mounted', async () => {
     const initialBackdropCount = document.querySelectorAll('[data-layer-dialog-backdrop]').length;
     render(LayerDialogNestedTestHost);
-    expect(screen.getByRole('dialog', { hidden: true })).toBeTruthy();
-    expect(screen.getByRole('alertdialog', { hidden: true })).toBeTruthy();
+    expect(screen.getByText('Outer dialog')).toBeTruthy();
+    expect(screen.queryByRole('dialog', { hidden: true })).toBeNull();
+    expect(screen.getByRole('alertdialog', { name: 'Nested alert' })).toBeTruthy();
     expect(document.querySelectorAll('[data-layer-dialog-backdrop]')).toHaveLength(initialBackdropCount + 2);
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(await screen.findByRole('dialog', { name: 'Outer dialog' })).toBeTruthy();
   });
 });

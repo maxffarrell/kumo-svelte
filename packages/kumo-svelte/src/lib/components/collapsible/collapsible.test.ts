@@ -42,7 +42,7 @@ describe("Collapsible", () => {
 
       const caret = container.querySelector("button svg");
       expect(caret?.getAttribute("class")).toContain(
-        "[[data-panel-open]_&]:rotate-180",
+        "[[aria-expanded=true]_&]:rotate-180",
       );
     });
   });

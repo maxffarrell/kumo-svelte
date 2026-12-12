@@ -84,14 +84,20 @@
       : rootElement?.closest("form");
     if (!(owner instanceof HTMLFormElement)) return;
     let active = true;
-    const reset = (event: Event) =>
-      queueMicrotask(() => {
+    const reset = (event: Event) => {
+      const restore = () => {
         if (!active || event.defaultPrevented) return;
         value = Array.isArray(initialValue)
           ? ([...initialValue] as unknown as Value)
           : initialValue;
         onValueChange?.(value);
+      };
+      queueMicrotask(() => {
+        // A trusted click can run microtasks between reset listeners.
+        if (event.eventPhase !== Event.NONE) setTimeout(restore, 0);
+        else restore();
       });
+    };
     owner.addEventListener("reset", reset);
     return () => {
       active = false;

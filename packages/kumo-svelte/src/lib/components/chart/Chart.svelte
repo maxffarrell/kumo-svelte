@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import type { EChartsOption, SetOptionOpts, TooltipComponentOption } from 'echarts';
   import type { EChartsType } from 'echarts/core';
   import { cn } from '#lib/utils/cn.js';
@@ -127,6 +127,7 @@
   const initChart = () => {
     if (!el) return;
     chart?.dispose();
+    boundEvents.clear();
     const nextChart = echarts.init(el, effectiveDarkMode ? 'dark' : undefined, { renderer: 'canvas' });
     chart = nextChart;
     updateOptions();
@@ -199,7 +200,7 @@
 
   $effect(() => {
     effectiveDarkMode;
-    if (chart) initChart();
+    if (chart) untrack(initChart);
   });
 </script>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button as SDKButton } from '@ui-sdk/svelte/button';
   import type { Component, Snippet } from 'svelte';
   import { cn } from '#lib/utils/cn.js';
   import { Loader } from '#lib/components/loader/index.js';
@@ -208,13 +209,14 @@
   const renderedExternalProps = $derived(rendersAsButton ? {} : externalProps);
 </script>
 
-{#snippet buttonElement(triggerProps: Record<string, unknown> = {})}
+{#snippet renderElement(sdkProps: Record<string, unknown>, triggerProps: Record<string, unknown>)}
   <svelte:element
     this={rendersAsButton ? 'button' : 'a'}
+    {...sdkProps}
     class={classes}
     href={rendersAsButton ? undefined : href}
     type={rendersAsButton ? type : undefined}
-    disabled={rendersAsButton ? (disabled || loading) && !unavailable : undefined}
+    disabled={rendersAsButton ? Boolean(sdkProps.disabled) && !unavailable : undefined}
     aria-busy={loading || undefined}
     data-kumo-component={componentName}
     data-kumo-part={rendersAsButton ? 'button' : 'link-button'}
@@ -231,8 +233,7 @@
     aria-disabled={unavailable || rest['aria-disabled'] as boolean | undefined}
     aria-describedby={Array.from(new Set([
       ariaDescribedby,
-      describesTitle ? titleId : undefined,
-      triggerProps['aria-describedby']
+      describesTitle ? titleId : triggerProps['aria-describedby']
     ].filter(Boolean))).join(' ') || undefined}
   >
     {#if emphasisToken}
@@ -264,7 +265,15 @@
   </svelte:element>
 {/snippet}
 
-{#if titleLabel !== undefined}
+{#snippet buttonElement(triggerProps: Record<string, unknown> = {})}
+  <SDKButton disabled={disabled || loading} {type}>
+    {#snippet render({ props })}
+      {@render renderElement(props, triggerProps)}
+    {/snippet}
+  </SDKButton>
+{/snippet}
+
+{#if title}
   <TooltipProvider>
     <Tooltip trigger={buttonElement}>{titleLabel}</Tooltip>
   </TooltipProvider>

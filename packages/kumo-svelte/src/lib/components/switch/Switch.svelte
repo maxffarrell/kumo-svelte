@@ -45,6 +45,16 @@
       : 'bg-neutral-200 dark:bg-neutral-700 ring-neutral-300 dark:ring-neutral-600';
   };
 
+  // Kumo renders native buttons. UI SDK uses Enter to submit a form on its
+  // built-in switch, so route that key through the same press handler as click.
+  export function handleSwitchEnter(event: KeyboardEvent) {
+    if (event.defaultPrevented || event.key !== "Enter" || event.isComposing) return;
+    event.preventDefault();
+    if (!event.repeat && event.currentTarget instanceof HTMLButtonElement) {
+      event.currentTarget.click();
+    }
+  }
+
   export const switchThumbColors = (variant: SwitchVariant, checked: boolean) => {
     if (variant === 'neutral') {
       return checked ? 'bg-kumo-base dark:bg-neutral-400' : 'bg-kumo-base dark:bg-neutral-850';
@@ -55,7 +65,7 @@
 </script>
 
 <script lang="ts">
-  import { Switch as SwitchPrimitive } from 'bits-ui';
+  import { Switch as SDKSwitch, SwitchThumb } from '@ui-sdk/svelte/switch';
   import type { Snippet } from 'svelte';
   import Info from 'phosphor-svelte/lib/Info';
 
@@ -72,6 +82,8 @@
     transitioning?: boolean;
     id?: string;
     'aria-label'?: string;
+    onkeydown?: (event: KeyboardEvent) => void;
+    role?: string;
     children?: Snippet;
     onchange?: (checked: boolean) => void;
     onCheckedChange?: (checked: boolean) => void;
@@ -91,9 +103,11 @@
     transitioning,
     id,
     'aria-label': ariaLabel,
+    role = 'switch',
     children,
     onchange,
     onCheckedChange,
+    onkeydown,
     ...rest
   }: Props = $props();
 
@@ -109,11 +123,18 @@
   }
 </script>
 
+{#snippet renderButton({ props, children: content, state }: Parameters<NonNullable<import("svelte").ComponentProps<typeof SDKSwitch>["render"]>>[0])}
+  <button {...props} {role} aria-checked={role === "switch" ? state.checked : undefined} aria-pressed={role === "switch" ? undefined : state.checked}>
+    {@render content?.(state)}
+  </button>
+{/snippet}
+
 {#snippet control()}
-  <SwitchPrimitive.Root
+  <SDKSwitch
     bind:checked
     {disabled}
     id={controlId}
+    render={role === "switch" ? undefined : renderButton}
     aria-label={controlLabel}
     aria-busy={transitioning || undefined}
     data-kumo-component="Switch"
@@ -129,8 +150,12 @@
       className
     )}
     {...rest}
+    onkeydown={(event) => {
+      onkeydown?.(event);
+      handleSwitchEnter(event);
+    }}
   >
-    <SwitchPrimitive.Thumb
+    <SwitchThumb
       class={cn(
         'absolute top-0 bottom-0 shadow-[0_0_1px_0.5px_var(--color-kumo-shadow-edge),0_1px_2px_var(--color-kumo-shadow-drop)]',
         s.thumb,
@@ -140,7 +165,7 @@
         checked ? s.slide : 'left-0'
       )}
     />
-  </SwitchPrimitive.Root>
+  </SDKSwitch>
 {/snippet}
 
 {#if label || children}

@@ -41,6 +41,7 @@
 {#if context.open && context.hasTypedSinceFocus && context.filteredItems.length}
   <ComboboxPrimitive.Portal>
     <ComboboxPrimitive.Content
+      bind:ref={context.popupElement}
       class={cn(
         'z-50 flex max-h-[min(var(--bits-combobox-content-available-height),24rem)] max-w-(--bits-combobox-content-available-width) min-w-(--bits-combobox-anchor-width) flex-col overflow-hidden rounded-lg bg-kumo-control py-1.5 text-kumo-default shadow-lg ring ring-kumo-line outline-none',
         className

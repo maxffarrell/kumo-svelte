@@ -1,4 +1,6 @@
-import { Command as CommandPrimitive } from 'bits-ui';
+import CommandPaletteLinkItem from './CommandPaletteLinkItem.svelte';
+import CommandPaletteSeparator from './CommandPaletteSeparator.svelte';
+import CommandPaletteViewport from './CommandPaletteViewport.svelte';
 import CommandPaletteRoot from './CommandPalette.svelte';
 import CommandPaletteDialog from './CommandPaletteDialog.svelte';
 import CommandPalettePanel from './CommandPalettePanel.svelte';
@@ -36,19 +38,19 @@ export const CommandPalette = Object.assign(CommandPaletteRoot, {
   Panel: CommandPalettePanel,
   Input: CommandPaletteInput,
   List: CommandPaletteList,
-  Viewport: CommandPrimitive.Viewport,
+  Viewport: CommandPaletteViewport,
   Results: CommandPaletteList,
   Group: CommandPaletteGroup,
   GroupLabel: CommandPaletteGroupLabel,
   GroupHeading: CommandPaletteGroupLabel,
   Items: CommandPaletteItems,
   Item: CommandPaletteItem,
-  LinkItem: CommandPrimitive.LinkItem,
+  LinkItem: CommandPaletteLinkItem,
   ResultItem: CommandPaletteResultItem,
   HighlightedText: CommandPaletteHighlightedText,
   Empty: CommandPaletteEmpty,
   Loading: CommandPaletteLoading,
-  Separator: CommandPrimitive.Separator,
+  Separator: CommandPaletteSeparator,
   Footer: CommandPaletteFooter
 }) as typeof CommandPaletteRoot & {
   Root: typeof CommandPaletteRoot;
@@ -56,19 +58,19 @@ export const CommandPalette = Object.assign(CommandPaletteRoot, {
   Panel: typeof CommandPalettePanel;
   Input: typeof CommandPaletteInput;
   List: typeof CommandPaletteList;
-  Viewport: typeof CommandPrimitive.Viewport;
+  Viewport: typeof CommandPaletteViewport;
   Results: typeof CommandPaletteList;
   Group: typeof CommandPaletteGroup;
   GroupLabel: typeof CommandPaletteGroupLabel;
   GroupHeading: typeof CommandPaletteGroupLabel;
   Items: typeof CommandPaletteItems;
   Item: typeof CommandPaletteItem;
-  LinkItem: typeof CommandPrimitive.LinkItem;
+  LinkItem: typeof CommandPaletteLinkItem;
   ResultItem: typeof CommandPaletteResultItem;
   HighlightedText: typeof CommandPaletteHighlightedText;
   Empty: typeof CommandPaletteEmpty;
   Loading: typeof CommandPaletteLoading;
-  Separator: typeof CommandPrimitive.Separator;
+  Separator: typeof CommandPaletteSeparator;
   Footer: typeof CommandPaletteFooter;
 };
 

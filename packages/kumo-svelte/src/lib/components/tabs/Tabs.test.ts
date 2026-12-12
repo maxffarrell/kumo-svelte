@@ -99,7 +99,7 @@ describe('Tabs', () => {
     });
 
     const list = screen.getByRole('tablist');
-    const activeTab = list.querySelector<HTMLElement>('[data-state="active"]');
+    const activeTab = list.querySelector<HTMLElement>('[aria-selected="true"]');
     expect(activeTab).not.toBeNull();
     if (!activeTab) return;
 

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Collapsible as CollapsiblePrimitive } from 'bits-ui';
-  import type { Snippet } from 'svelte';
+  import { CollapsibleTrigger as SDKTrigger } from '@ui-sdk/svelte/collapsible';
+  import type { ComponentProps, Snippet } from 'svelte';
   import { cn } from '#lib/utils/cn.js';
 
   interface Props {
@@ -20,13 +20,17 @@
   }: Props = $props();
 </script>
 
-<CollapsiblePrimitive.Trigger
+{#snippet renderTrigger({ props, state }: Parameters<NonNullable<ComponentProps<typeof SDKTrigger>['render']>>[0])}
+  <button {...props} disabled={disabled || state.disabled}>
+    {@render children?.()}
+  </button>
+{/snippet}
+
+<SDKTrigger
   data-kumo-component="Collapsible"
   data-kumo-part="trigger"
   class={cn('cursor-pointer', className)}
-  {disabled}
+  render={renderTrigger}
   {type}
   {...rest}
->
-  {@render children?.()}
-</CollapsiblePrimitive.Trigger>
+/>

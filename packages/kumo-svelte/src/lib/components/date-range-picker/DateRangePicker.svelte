@@ -46,7 +46,8 @@
 </script>
 
 <script lang="ts">
-  import type { DateValue } from '@internationalized/date';
+  import { CalendarDate, CalendarDateTime, ZonedDateTime, getDayOfWeek, parseDate, type DateValue } from '@internationalized/date';
+  import { Calendar, CalendarGrid } from '@ui-sdk/svelte/calendar';
   import type { DateRange } from 'bits-ui';
   import type { Snippet } from 'svelte';
   import CalendarIcon from 'phosphor-svelte/lib/Calendar';
@@ -103,6 +104,40 @@
     onValueChange?.(nextValue);
   }
 
+  function supportsSDKGrid(month: DateValue | undefined) {
+    return (month instanceof CalendarDate || month instanceof CalendarDateTime || month instanceof ZonedDateTime) &&
+      month.calendar.identifier === 'gregory' &&
+      month.era === 'AD' && month.year > 100 && month.year < 9999;
+  }
+
+  function gridDate(iso: string, month: DateValue) {
+    const day = parseDate(iso);
+    // The SDK grid owns the civil date. The segmented editor supplies the clock.
+    return month instanceof CalendarDateTime
+      ? month.set({ year: day.year, month: day.month, day: day.day })
+      : day;
+  }
+
+  function gridWeeks(sdkWeeks: readonly (readonly { date: string }[])[], nativeWeeks: DateValue[][], month: DateValue) {
+    if (!(month instanceof ZonedDateTime)) {
+      return sdkWeeks.map(week => week.map(cell => gridDate(cell.date, month)));
+    }
+
+    // Keep the original zoned values, including their offsets and any civil days skipped by the time zone.
+    const nativeDays = new Map(nativeWeeks.flat().map(date => [date.toString().slice(0, 10), date]));
+    const weeks: DateValue[][] = [];
+    for (const week of sdkWeeks) {
+      const days: DateValue[] = [];
+      for (const cell of week) {
+        const date = nativeDays.get(cell.date);
+        if (!date) return nativeWeeks;
+        days.push(date);
+      }
+      weeks.push(days);
+    }
+    return weeks.length === nativeWeeks.length ? weeks : nativeWeeks;
+  }
+
   const rootClass = $derived(cn('inline-flex flex-col gap-2', className));
 </script>
 
@@ -122,6 +157,77 @@
       {/each}
     {/snippet}
   </DateRangePickerPrimitive.Input>
+{/snippet}
+
+{#snippet rangeGrid(month: DateValue, weeks: DateValue[][], weekdays: string[])}
+  <DateRangePickerPrimitive.Grid class="w-full border-separate border-spacing-1">
+    <DateRangePickerPrimitive.GridHead>
+      <DateRangePickerPrimitive.GridRow>
+        {#each weekdays as day (day)}
+          <DateRangePickerPrimitive.HeadCell class="size-8 text-center text-xs font-medium text-kumo-subtle">
+            {day}
+          </DateRangePickerPrimitive.HeadCell>
+        {/each}
+      </DateRangePickerPrimitive.GridRow>
+    </DateRangePickerPrimitive.GridHead>
+    <DateRangePickerPrimitive.GridBody>
+      {#each weeks as week, weekIndex (weekIndex)}
+        <DateRangePickerPrimitive.GridRow>
+          {#each week as date (date.toString())}
+            <DateRangePickerPrimitive.Cell {date} {month} class="p-0">
+              <DateRangePickerPrimitive.Day
+                class={cn(
+                  'inline-flex size-8 items-center justify-center rounded-md text-sm outline-none transition',
+                  'hover:bg-kumo-tint focus-visible:ring-2 focus-visible:ring-kumo-brand',
+                  'data-[selected]:bg-kumo-brand data-[selected]:text-white',
+                  'data-[highlighted]:bg-kumo-tint data-[highlighted]:text-kumo-default',
+                  'data-[selection-start]:rounded-l-md data-[selection-end]:rounded-r-md',
+                  'data-[disabled]:pointer-events-none data-[disabled]:text-kumo-subtle/50',
+                  'data-[unavailable]:line-through data-[unavailable]:opacity-60',
+                  'data-[outside-month]:text-kumo-subtle/50'
+                )}
+              />
+            </DateRangePickerPrimitive.Cell>
+          {/each}
+        </DateRangePickerPrimitive.GridRow>
+      {/each}
+    </DateRangePickerPrimitive.GridBody>
+  </DateRangePickerPrimitive.Grid>
+{/snippet}
+
+{#snippet grids(months: { value: DateValue; weeks: DateValue[][] }[], weekdays: string[])}
+  {@const firstMonth = months[0]}
+  {@const lastMonth = months[months.length - 1]}
+  {#snippet gridLayout(useSDK: boolean)}
+    <div class="grid gap-4" style={`grid-template-columns: repeat(${months.length}, minmax(0, 1fr));`}>
+      {#each months as month, offset (month.value.toString())}
+        {#if useSDK}
+          <CalendarGrid {offset}>
+            {#snippet render({ state })}
+              {@render rangeGrid(month.value, gridWeeks(state.weeks, month.weeks, month.value), weekdays)}
+            {/snippet}
+          </CalendarGrid>
+        {:else}
+          {@render rangeGrid(month.value, month.weeks, weekdays)}
+        {/if}
+      {/each}
+    </div>
+  {/snippet}
+  {#if supportsSDKGrid(firstMonth?.value) && supportsSDKGrid(lastMonth?.value)}
+    <Calendar
+      mode="range"
+      month={firstMonth.value.toString().slice(0, 7)}
+      months={months.length}
+      weekStartsOn={getDayOfWeek(firstMonth.weeks[0][0], 'en-US')}
+      {fixedWeeks}
+      {locale}
+      class="contents"
+    >
+      {@render gridLayout(true)}
+    </Calendar>
+  {:else}
+    {@render gridLayout(false)}
+  {/if}
 {/snippet}
 
 <DateRangePickerPrimitive.Root
@@ -177,43 +283,7 @@
             </DateRangePickerPrimitive.NextButton>
           </DateRangePickerPrimitive.Header>
 
-          <div class="grid gap-4" style={`grid-template-columns: repeat(${months.length}, minmax(0, 1fr));`}>
-            {#each months as month (month.value.toString())}
-              <DateRangePickerPrimitive.Grid class="w-full border-separate border-spacing-1">
-                <DateRangePickerPrimitive.GridHead>
-                  <DateRangePickerPrimitive.GridRow>
-                    {#each weekdays as day (day)}
-                      <DateRangePickerPrimitive.HeadCell class="size-8 text-center text-xs font-medium text-kumo-subtle">
-                        {day}
-                      </DateRangePickerPrimitive.HeadCell>
-                    {/each}
-                  </DateRangePickerPrimitive.GridRow>
-                </DateRangePickerPrimitive.GridHead>
-                <DateRangePickerPrimitive.GridBody>
-                  {#each month.weeks as week, weekIndex (weekIndex)}
-                    <DateRangePickerPrimitive.GridRow>
-                      {#each week as date (date.toString())}
-                        <DateRangePickerPrimitive.Cell {date} month={month.value} class="p-0">
-                          <DateRangePickerPrimitive.Day
-                            class={cn(
-                              'inline-flex size-8 items-center justify-center rounded-md text-sm outline-none transition',
-                              'hover:bg-kumo-tint focus-visible:ring-2 focus-visible:ring-kumo-brand',
-                              'data-[selected]:bg-kumo-brand data-[selected]:text-white',
-                              'data-[highlighted]:bg-kumo-tint data-[highlighted]:text-kumo-default',
-                              'data-[selection-start]:rounded-l-md data-[selection-end]:rounded-r-md',
-                              'data-[disabled]:pointer-events-none data-[disabled]:text-kumo-subtle/50',
-                              'data-[unavailable]:line-through data-[unavailable]:opacity-60',
-                              'data-[outside-month]:text-kumo-subtle/50'
-                            )}
-                          />
-                        </DateRangePickerPrimitive.Cell>
-                      {/each}
-                    </DateRangePickerPrimitive.GridRow>
-                  {/each}
-                </DateRangePickerPrimitive.GridBody>
-              </DateRangePickerPrimitive.Grid>
-            {/each}
-          </div>
+          {@render grids(months, weekdays)}
         {/snippet}
       </DateRangePickerPrimitive.Calendar>
 

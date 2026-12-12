@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Input as SDKInput } from "@ui-sdk/svelte/input";
   import { getKumoLocale } from "#lib/utils/locale.js";
   const locale = getKumoLocale();
   import type { Snippet } from "svelte";
@@ -33,6 +34,7 @@
     error?: FieldError;
     passwordManagerIgnore?: boolean;
     value?: string | number;
+    defaultValue?: string | number;
     onValueChange?: (value: string) => void;
     oninput?: (event: Event) => void;
     required?: boolean;
@@ -51,6 +53,7 @@
     error,
     passwordManagerIgnore = false,
     value = $bindable(""),
+    defaultValue,
     onValueChange,
     oninput,
     required,
@@ -88,11 +91,14 @@
   }
 </script>
 
+{#snippet renderWithDefault({ props }: { props: Record<PropertyKey, unknown> })}
+  <input {...props} {defaultValue} />
+{/snippet}
+
 {#snippet control()}
-  <input
-    bind:value
-    id={inputId}
-    class={cn(
+  {@const attributes = {
+    id: inputId,
+    class: cn(
       "block w-full",
       inputVariants({
         size: size as KumoInputSize,
@@ -105,18 +111,29 @@
         : "focus:ring-kumo-focus/50 focus:ring-[1.5px]",
       passwordManagerIgnore && "keeper-ignore",
       className,
-    )}
-    aria-invalid={Boolean(showError || invalid) || undefined}
-    aria-describedby={[descriptionId, errorId].filter(Boolean).join(" ") ||
-      undefined}
-    data-1p-ignore={passwordManagerIgnore ? "true" : undefined}
-    data-bwignore={passwordManagerIgnore ? "true" : undefined}
-    data-form-type={passwordManagerIgnore ? "other" : undefined}
-    data-lpignore={passwordManagerIgnore ? "true" : undefined}
-    {required}
-    oninput={handleInput}
-    {...rest}
-  />
+    ),
+    "aria-invalid": Boolean(showError || invalid) || undefined,
+    "aria-describedby": [descriptionId, errorId].filter(Boolean).join(" ") || undefined,
+    "data-1p-ignore": passwordManagerIgnore ? "true" : undefined,
+    "data-bwignore": passwordManagerIgnore ? "true" : undefined,
+    "data-form-type": passwordManagerIgnore ? "other" : undefined,
+    "data-lpignore": passwordManagerIgnore ? "true" : undefined,
+    required,
+    oninput: handleInput,
+    ...rest,
+  }}
+  {#if rest.type === "number" || rest.type === "range"}
+    <input {...attributes} {defaultValue} bind:value />
+  {:else}
+    <SDKInput
+      {...attributes}
+      value={String(value ?? "")}
+      render={defaultValue === undefined ? undefined : renderWithDefault}
+      onValueChange={(next, details) => {
+        if (details.reason === "reset") value = next;
+      }}
+    />
+  {/if}
 {/snippet}
 
 {#if hasField}

@@ -62,8 +62,11 @@
     ...rest
   }: Props = $props();
 
+  const fieldId = $props.id();
+  const fieldInputId = fieldId + "-input";
   let query = $state('');
   let rootElement: HTMLDivElement | null = $state(null);
+  let popupElement: HTMLElement | null = $state(null);
   const { contains } = createKumoFilter();
 
   const sourceItems = $derived(items ?? options);
@@ -82,6 +85,8 @@
   const errorMessage = $derived(
     typeof error === 'string' ? error : error?.match === false ? undefined : error?.message
   );
+  const fieldLabelId = $derived(label ? fieldId + "-label" : undefined);
+  const fieldDescriptionId = $derived(description || errorMessage ? fieldId + "-description" : undefined);
   const filteredItems = $derived.by<NormalizedComboboxItem[]>(() => {
     const term = query.trim().toLowerCase();
     if (!term) return normalizedItems;
@@ -210,13 +215,14 @@
 
   function handleDocumentPointerDown(event: PointerEvent) {
     if (!rootElement || !open || !(event.target instanceof Node)) return;
-    if (!rootElement.contains(event.target)) close();
+    if (!rootElement.contains(event.target) && !popupElement?.contains(event.target)) close();
   }
 
   function handleFocusOut(event: FocusEvent) {
     if (!rootElement || !open) return;
     const nextTarget = event.relatedTarget;
-    if (nextTarget instanceof Node && rootElement.contains(nextTarget)) return;
+    if (nextTarget instanceof Node &&
+        (rootElement.contains(nextTarget) || popupElement?.contains(nextTarget))) return;
     close();
   }
 
@@ -263,6 +269,12 @@
       if (!nextOpen) query = '';
       onOpenChange?.(nextOpen);
     },
+    get popupElement() {
+      return popupElement;
+    },
+    set popupElement(element) {
+      popupElement = element;
+    },
     get multiple() {
       return multiple;
     },
@@ -271,6 +283,15 @@
     },
     get size() {
       return size;
+    },
+    get fieldInputId() {
+      return fieldInputId;
+    },
+    get fieldLabelId() {
+      return fieldLabelId;
+    },
+    get fieldDescriptionId() {
+      return fieldDescriptionId;
     },
     get invalid() {
       return Boolean(errorMessage);
@@ -322,7 +343,8 @@
 {/snippet}
 
 {#if label || description || errorMessage}
-  <Field {label} {labelTooltip} {description} error={errorMessage} {required}>
+  <Field {label} {labelTooltip} {description} error={errorMessage} {required}
+    labelFor={fieldInputId} labelId={fieldLabelId} descriptionId={fieldDescriptionId}>
     {@render control()}
   </Field>
 {:else}

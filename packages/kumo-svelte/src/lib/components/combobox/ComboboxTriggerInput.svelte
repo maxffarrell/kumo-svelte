@@ -1,6 +1,7 @@
 <script lang="ts">
   import CaretUpDown from 'phosphor-svelte/lib/CaretUpDown';
   import type { Snippet } from 'svelte';
+  import type { FormEventHandler } from 'svelte/elements';
   import X from 'phosphor-svelte/lib/X';
   import { cn } from '#lib/utils/cn.js';
   import { embeddedInputStyles, getComboboxContext, iconSizes, inputStyles, type ComboboxSize } from './context';
@@ -13,6 +14,7 @@
     'aria-label'?: string;
     'aria-labelledby'?: string;
     'aria-describedby'?: string;
+    oninput?: FormEventHandler<HTMLInputElement>;
     clearLabel?: string;
     showOptionsLabel?: string;
     child?: Snippet<[{ props: Record<string, unknown> }]>;
@@ -26,6 +28,7 @@
     clearLabel = 'Clear selection',
     showOptionsLabel = 'Show options',
     child,
+    oninput,
     ...rest
   }: Props = $props();
 
@@ -74,7 +77,16 @@
       iconPadding[resolvedSize]
     )}
     {placeholder}
+    id={context.fieldInputId}
+    aria-labelledby={rest['aria-label'] === undefined ? context.fieldLabelId : undefined}
+    aria-describedby={context.fieldDescriptionId}
     aria-invalid={context.invalid || undefined}
+    oninput={(event) => {
+      oninput?.(event);
+      if (event.defaultPrevented) return;
+      context.query = event.currentTarget.value;
+      if (!context.open && event instanceof InputEvent && event.inputType) context.open = true;
+    }}
     {...Object.fromEntries(Object.entries(rest).filter(([, value]) => value !== undefined))}
   />
 

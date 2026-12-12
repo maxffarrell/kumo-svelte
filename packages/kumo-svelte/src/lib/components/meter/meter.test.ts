@@ -8,7 +8,7 @@ describe('Meter', () => {
   it('renders meter with label and percentage', () => {
     render(Meter, { label: 'Storage used', value: 65 });
 
-    const meter = screen.getByRole('meter');
+    const meter = screen.getByRole('meter', { name: 'Storage used' });
     expect(meter.getAttribute('aria-valuenow')).toBe('65');
     expect(screen.getByText('Storage used')).toBeTruthy();
     expect(screen.getByText('65%')).toBeTruthy();
@@ -18,6 +18,7 @@ describe('Meter', () => {
     render(Meter, { label: 'API requests', value: 75, customValue: '750 / 1,000' });
     expect(screen.getByText('750 / 1,000')).toBeTruthy();
     expect(screen.queryByText('75%')).toBeNull();
+    expect(screen.getByRole('meter', { name: 'API requests' }).getAttribute('aria-valuetext')).toBe('750 / 1,000');
   });
 
   it('hides value when showValue is false', () => {
@@ -56,8 +57,7 @@ describe('Meter', () => {
   describe('accessibility', () => {
     it('has no axe violations (default)', async () => {
       const { container } = render(Meter, { label: 'Storage', value: 45 });
-      // Visual label is adjacent text; upstream meter has no aria-labelledby API.
-      await expectNoA11yViolations(container, ['aria-meter-name']);
+        await expectNoA11yViolations(container);
     });
 
     it('has no axe violations (custom value)', async () => {
@@ -66,7 +66,7 @@ describe('Meter', () => {
         value: 75,
         customValue: '750 / 1,000'
       });
-      await expectNoA11yViolations(container, ['aria-meter-name']);
+      await expectNoA11yViolations(container);
     });
   });
 });

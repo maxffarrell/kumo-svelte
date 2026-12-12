@@ -60,6 +60,7 @@
     labelId?: string;
     labelFor?: string;
     description?: FieldText;
+    descriptionId?: string;
     error?: FieldError;
     required?: boolean;
     labelTooltip?: FieldText;
@@ -74,6 +75,7 @@
     labelId,
     labelFor,
     description,
+    descriptionId,
     error,
     required,
     labelTooltip,
@@ -96,11 +98,11 @@
   {/if}
   {@render children?.()}
   {#if normalizedError}
-    <div class="col-span-full basis-full text-sm leading-snug text-kumo-danger">
+    <div id={descriptionId} class="col-span-full basis-full text-sm leading-snug text-kumo-danger">
       {#if typeof normalizedError.message === 'function'}{@render normalizedError.message()}{:else}{normalizedError.message}{/if}
     </div>
   {:else if description}
-    <div class="col-span-full basis-full text-sm leading-snug text-kumo-subtle">
+    <div id={descriptionId} class="col-span-full basis-full text-sm leading-snug text-kumo-subtle">
       {#if typeof description === 'function'}{@render description()}{:else}{description}{/if}
     </div>
   {/if}

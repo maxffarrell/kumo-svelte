@@ -10,9 +10,9 @@
 </script>
 
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { untrack } from 'svelte';
   import { AlertDialog, Dialog } from 'bits-ui';
-  import { setLayerDialogContext } from './context';
+  import { getOptionalLayerDialogContext, setLayerDialogContext } from './context';
 
   let {
     children,
@@ -23,9 +23,22 @@
     ...rest
   }: LayerDialogRootProps = $props();
 
+  const parent = getOptionalLayerDialogContext();
+  let openChildren = $state(0);
+
+  $effect(() => {
+    // Registration follows this dialog, independently of its siblings.
+    if (open && parent) return untrack(parent.registerOpenChild);
+  });
+
   setLayerDialogContext({
     get alert() { return alert; },
-    get dismissDisabled() { return dismissDisabled; }
+    get dismissDisabled() { return dismissDisabled; },
+    get hasOpenChild() { return openChildren > 0; },
+    registerOpenChild() {
+      openChildren++;
+      return () => { openChildren--; };
+    }
   });
 </script>
 

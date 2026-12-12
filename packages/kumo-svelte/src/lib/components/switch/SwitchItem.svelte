@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { Switch as SwitchPrimitive } from 'bits-ui';
+  import { Switch as SDKSwitch, SwitchThumb } from '@ui-sdk/svelte/switch';
   import { getContext } from 'svelte';
   import {
+    handleSwitchEnter,
     switchSizeStyles,
     switchSquircleRadius,
     switchThumbColors,
@@ -50,7 +51,7 @@
     className
   )}
 >
-  <SwitchPrimitive.Root
+  <SDKSwitch
     bind:checked
     id={controlId}
     {disabled}
@@ -59,6 +60,7 @@
     data-kumo-component="Switch"
     data-kumo-part="item"
     onCheckedChange={handleCheckedChange}
+    onkeydown={handleSwitchEnter}
     class={cn(
       'relative inline-flex items-center ring cursor-pointer border-none p-0',
       'focus:outline-hidden focus:ring-kumo-focus/50 focus-visible:ring-2 focus-visible:ring-kumo-brand',
@@ -69,7 +71,7 @@
       switchTrackColors(variant, checked)
     )}
   >
-    <SwitchPrimitive.Thumb
+    <SwitchThumb
       class={cn(
         'absolute top-0 bottom-0 shadow-[0_0_1px_0.5px_var(--color-kumo-shadow-edge),0_1px_2px_var(--color-kumo-shadow-drop)]',
         s.thumb,
@@ -79,6 +81,6 @@
         checked ? s.slide : 'left-0'
       )}
     />
-  </SwitchPrimitive.Root>
+  </SDKSwitch>
   <label for={controlId} class={cn('text-base font-medium text-kumo-default', disabled ? 'cursor-not-allowed' : 'cursor-pointer')}>{label}</label>
 </span>

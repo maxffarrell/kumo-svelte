@@ -23,6 +23,7 @@
 
 <script lang="ts">
  import { createCopyFeedback } from '#lib/utils/copy-feedback.svelte.js';
+  import { PasswordInput, PasswordInputControl } from '@ui-sdk/svelte/password-input';
   import Eye from 'phosphor-svelte/lib/Eye';
   import EyeSlash from 'phosphor-svelte/lib/EyeSlash';
   import type { Snippet } from 'svelte';
@@ -132,10 +133,6 @@
     }
   }
 
-  function handleInput(event: Event) {
-    setValue((event.currentTarget as HTMLInputElement).value, event);
-  }
-
   function handleBlur(event: FocusEvent) {
     if (containerElement && event.relatedTarget instanceof Node && containerElement.contains(event.relatedTarget)) {
       return;
@@ -239,31 +236,40 @@
       onclick={handleContainerClick}
       onkeydown={handleContainerKeydown}
     >
-      <input
-        bind:this={inputElement}
-        id={inputId}
-        type={mode === 'revealed' ? 'text' : 'password'}
+      <PasswordInput
         value={currentValue}
-        disabled={disabled}
+        visible={mode === 'revealed'}
+        {disabled}
         {required}
-        readonly={isReadOnly || isMaskedWithValue}
-        autocomplete={(autocomplete ?? autoComplete) as never}
-        tabindex={isMaskedWithValue ? -1 : 0}
-        class={cn(
-          'kumo-input-placeholder w-full border-0 bg-transparent p-0 text-kumo-default ring-0 outline-none disabled:cursor-not-allowed disabled:text-kumo-subtle',
-          size === 'xs' && 'pr-5',
-          size === 'sm' && 'pr-6',
-          size === 'base' && 'pr-8',
-          size === 'lg' && 'pr-10',
-          isMaskedWithValue && 'pointer-events-none text-transparent'
-        )}
-        aria-hidden={isMaskedWithValue}
-        aria-invalid={Boolean(error) || undefined}
-        oninput={handleInput}
-        onblur={handleBlur}
-        onkeydown={handleInputKeydown}
-        {...inputProps}
-      />
+        readOnly={isReadOnly || isMaskedWithValue}
+        autoComplete={autocomplete ?? autoComplete}
+        class="contents"
+        onValueChange={(next, details) => {
+          if (details.event?.type === 'input') setValue(next, details.event);
+        }}
+      >
+        <PasswordInputControl
+          id={inputId}
+          tabindex={isMaskedWithValue ? -1 : 0}
+          class={cn(
+            'kumo-input-placeholder w-full border-0 bg-transparent p-0 text-kumo-default ring-0 outline-none disabled:cursor-not-allowed disabled:text-kumo-subtle',
+            size === 'xs' && 'pr-5',
+            size === 'sm' && 'pr-6',
+            size === 'base' && 'pr-8',
+            size === 'lg' && 'pr-10',
+            isMaskedWithValue && 'pointer-events-none text-transparent'
+          )}
+          aria-hidden={isMaskedWithValue}
+          aria-invalid={Boolean(error) || undefined}
+          onblur={handleBlur}
+          onkeydown={handleInputKeydown}
+          {...inputProps}
+        >
+          {#snippet render({ props })}
+            <input bind:this={inputElement} {...props} defaultValue={currentValue} />
+          {/snippet}
+        </PasswordInputControl>
+      </PasswordInput>
 
       <span
         class={cn(

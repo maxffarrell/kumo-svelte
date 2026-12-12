@@ -3,7 +3,7 @@
   "version": "0.20.0",
   "description": "Svelte port of Cloudflare's Kumo UI library using bits-ui primitives.",
   "type": "module",
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.28.0",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -96,15 +96,15 @@
     "svelte-sonner": "^1.2.3"
   },
   "devDependencies": {
-    "@fontsource-variable/inter": "5.3.0",
-    "@sveltejs/adapter-cloudflare": "9.0.1",
-    "@sveltejs/kit": "3.4.1",
+    "@fontsource-variable/inter": "5.3.1",
+    "@sveltejs/adapter-cloudflare": "9.1.0",
+    "@sveltejs/kit": "3.5.2",
     "@sveltejs/package": "3.0.3",
-    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/svelte": "5.4.2",
-    "@testing-library/user-event": "14.6.13",
+    "@testing-library/user-event": "14.6.14",
     "@types/d3-geo": "3.1.1",
     "@types/node": "26.6.11",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
@@ -113,14 +113,14 @@
     "magic-string": "1.4.5",
     "match-sorter": "8.3.2",
     "mdsx": "0.0.7",
-    "svelte": "5.59.2",
-    "svelte-check-native": "1.12.2",
+    "svelte": "5.60.2",
+    "svelte-check-native": "1.17.0",
     "tailwindcss": "4.3.5",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
-    "vite": "8.4.0",
+    "vite": "8.4.2",
     "vitest": "5.1.2",
-    "wrangler": "4.168.0"
+    "wrangler": "4.172.1"
   },
   "imports": {
     "#lib": "./dist/index.js",

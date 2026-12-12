@@ -1,5 +1,11 @@
 # kumo-svelte
 
+## 0.20.1
+
+### Patch Changes
+
+- 86babf7: Add `kumo-svelte/styles-no-preflight.css` for apps that manage their own base styles.
+
 ## 0.20.0
 
 ### Minor Changes

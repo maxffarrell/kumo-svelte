@@ -34,6 +34,10 @@
       "types": "./dist/styles.css.d.ts",
       "default": "./dist/styles.css"
     },
+    "./styles-no-preflight.css": {
+      "types": "./dist/styles.css.d.ts",
+      "default": "./dist/styles-no-preflight.css"
+    },
     "./ai/component-registry.json": {
       "default": "./ai/component-registry.json"
     },

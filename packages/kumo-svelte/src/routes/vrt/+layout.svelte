@@ -1,6 +1,6 @@
 <script lang="ts">
   import '@fontsource-variable/inter';
-  import '#lib/styles.css';
+  import '../../styles-with-preflight.css';
   import { page } from '$app/state';
   import type { Snippet } from 'svelte';
   import { TooltipProvider } from '#lib/components/tooltip/index.js';

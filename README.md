@@ -31,6 +31,8 @@ pnpm add svelte bits-ui
 </script>
 ```
 
+`kumo-svelte/styles.css` includes Tailwind Preflight, which resets global browser defaults. If your app manages its own base styles, use `kumo-svelte/styles-no-preflight.css`.
+
 ### Granular Imports (Tree-Shaking)
 
 ```svelte

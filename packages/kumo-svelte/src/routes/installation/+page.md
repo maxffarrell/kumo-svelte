@@ -82,6 +82,18 @@ If your application uses Tailwind CSS, add Kumo Svelte's source files and import
 
 Adjust the `@source` path if your CSS file lives in a different directory.
 
+### Keep Your App’s Base Styles
+
+`kumo-svelte/styles.css` includes Tailwind Preflight, a global reset that affects elements such as headings, form controls, and dialogs. To keep your app’s existing base styles, import this precompiled stylesheet in your root layout or app entry point.
+
+```svelte
+<script lang="ts">
+  import 'kumo-svelte/styles-no-preflight.css';
+</script>
+```
+
+The stylesheet includes Kumo’s theme and utility classes. Any Preflight imported by your app’s own Tailwind setup still applies.
+
 ## Isolate Your App Root
 
 Kumo's floating components (`Select`, `Combobox`, `Dropdown`, `Popover`, `Tooltip`, `Dialog`, and others) render their popups in a portal at the end of `document.body`. Because Kumo does not apply a `z-index` to these popups, a positive `z-index` in your layout can paint above an open popup.

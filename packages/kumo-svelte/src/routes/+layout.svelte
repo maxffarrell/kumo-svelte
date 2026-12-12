@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import '../lib/styles.css';
+  import '../styles-with-preflight.css';
   import SidebarNav from '#lib/docs/SidebarNav.svelte';
   import { TooltipProvider } from '#lib/components/tooltip/index.js';
   import { provideKumoRandom } from '#lib/utils/random.js';

@@ -30,6 +30,22 @@ describe.skipIf(!isBuilt)('export path validation', () => {
     expect(existsSync(join(packageRoot, 'ai/component-registry.json'))).toBe(true);
   });
 
+  it('exports built Kumo styles with and without Tailwind Preflight', async () => {
+    const withPreflightPath = new URL(import.meta.resolve('kumo-svelte/styles.css'));
+    const withoutPreflightPath = new URL(import.meta.resolve('kumo-svelte/styles-no-preflight.css'));
+    const [withPreflight, withoutPreflight] = await Promise.all([
+      readFile(withPreflightPath, 'utf-8'),
+      readFile(withoutPreflightPath, 'utf-8')
+    ]);
+    const headingReset = /h1,\s*h2,\s*h3,\s*h4,\s*h5,\s*h6\s*\{[^}]*font-size:\s*inherit/;
+
+    expect(withPreflight).toMatch(headingReset);
+    expect(withoutPreflight).not.toMatch(headingReset);
+    expect(withoutPreflight).toContain('--color-kumo-base:');
+    expect(withoutPreflight).toContain('.bg-kumo-base');
+    expect(withoutPreflight).toContain('.rdp-root');
+  });
+
   it('builds every source component index exposed by the wildcard component export', async () => {
     const builtComponents = await discoverBuiltComponents();
 

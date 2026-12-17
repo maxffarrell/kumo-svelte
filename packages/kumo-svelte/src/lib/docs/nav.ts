@@ -80,6 +80,7 @@ export const chartItems: NavItem[] = [
 ];
 
 export const blockItems: NavItem[] = [
+  { label: 'Artifacts', href: '/blocks/artifacts' },
   { label: 'Page Header', href: '/blocks/page-header' },
   { label: 'Resource List', href: '/blocks/resource-list' },
   { label: 'Delete Resource', href: '/blocks/delete-resource' }

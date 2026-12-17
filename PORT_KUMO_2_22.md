@@ -20,3 +20,4 @@
 - `f7c62989` Stage the 0.21.0 changelog locally as the intermediate version without publishing it.
 - `f15c991f` Upstream contributor prose only. There is no corresponding root AGENTS.md.
 - `90786cd9` Use default installation path and relative barrel imports for multi-file blocks. Scope tab scrolling and observers to the active list and enlarge mobile close targets with safe-area padding.
+- `855030e3` Installable Svelte Artifacts block with the upstream diff engine, tree model, types, search, previews, loaders, optional actions, docs and tests. The Svelte UI uses native controls and a compact Markdown renderer.

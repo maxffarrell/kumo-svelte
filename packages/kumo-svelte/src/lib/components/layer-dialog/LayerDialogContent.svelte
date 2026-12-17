@@ -150,12 +150,11 @@
     >
       {#if context.alert}
         <AlertDialog.Cancel
-          class="absolute top-2.5 right-2.5 z-20 group-has-[[data-layer-dialog-actions]]/layer-dialog:hidden"
+          class="absolute top-2.5 right-2.5 z-20 max-sm:size-11 group-has-[[data-layer-dialog-actions]]/layer-dialog:hidden"
           disabled={context.dismissDisabled}
         >
           {#snippet child({ props })}<Button
               {...props}
-              class="max-sm:size-11"
               aria-label={closeLabel}
               icon={X}
               shape="square"
@@ -165,12 +164,11 @@
         </AlertDialog.Cancel>
       {:else}
         <Dialog.Close
-          class="absolute top-2.5 right-2.5 z-20 group-has-[[data-layer-dialog-actions]]/layer-dialog:hidden"
+          class="absolute top-2.5 right-2.5 z-20 max-sm:size-11 group-has-[[data-layer-dialog-actions]]/layer-dialog:hidden"
           disabled={context.dismissDisabled}
         >
           {#snippet child({ props })}<Button
               {...props}
-              class="max-sm:size-11"
               aria-label={closeLabel}
               icon={X}
               shape="square"

@@ -297,7 +297,7 @@
 
 {#if normalizedItems.length > 0}
   <TabsPrimitive.Root
-    bind:value
+    value={value ?? selectedValue ?? normalizedItems[0]?.value}
     onValueChange={handleValueChange}
     {activationMode}
     class={cn(

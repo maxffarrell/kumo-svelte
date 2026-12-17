@@ -99,6 +99,15 @@
   {disabled}
   {required}
   aria-readonly={readOnly || undefined}
+    onclickcapture={(event) => {
+      if (readOnly) { event.preventDefault(); event.stopPropagation(); }
+    }}
+    onkeydowncapture={(event) => {
+      if (readOnly && [' ', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }}
   onValueChange={handleValueChange}
 >
   {#snippet child({ props })}

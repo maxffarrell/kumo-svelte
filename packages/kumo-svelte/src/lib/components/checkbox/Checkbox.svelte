@@ -78,6 +78,15 @@
   <CheckboxPrimitive.Root
     {checked}
     aria-readonly={readOnly || undefined}
+    onclickcapture={(event) => {
+      if (readOnly) { event.preventDefault(); event.stopPropagation(); }
+    }}
+    onkeydowncapture={(event) => {
+      if (readOnly && [' ', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }}
     aria-required={required || undefined}
     bind:indeterminate
     {disabled}

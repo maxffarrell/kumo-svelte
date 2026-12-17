@@ -5,12 +5,13 @@
 
   export interface Props {
     class?: string;
+    autoFocus?: boolean;
     placeholder?: string;
     size?: AutocompleteSize;
     [key: string]: unknown;
   }
 
-  let { class: className, placeholder, size, ...rest }: Props = $props();
+  let { class: className, placeholder, size, autoFocus, ...rest }: Props = $props();
   const context = getAutocompleteContext('Autocomplete.InputGroup');
 
   const sizes: Record<AutocompleteSize, string> = {
@@ -30,6 +31,8 @@
 </script>
 
 <ComboboxPrimitive.Input
+  {...rest}
+  autofocus={autoFocus ?? rest.autofocus as boolean | undefined}
   class={cn(
     'w-full border-0 bg-kumo-control text-kumo-default shadow-xs ring ring-kumo-line outline-none focus:outline-none',
     'placeholder:text-kumo-placeholder disabled:text-kumo-disabled',
@@ -61,5 +64,4 @@
     }
     if (event.key === 'Escape') context.open = false;
   }}
-  {...rest}
 />

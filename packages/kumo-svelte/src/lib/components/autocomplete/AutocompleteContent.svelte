@@ -15,6 +15,15 @@
     alignOffset?: Offset;
     side?: AutocompleteContentSide;
     sideOffset?: Offset;
+    customAnchor?: ComboboxPrimitive.ContentProps['customAnchor'];
+    strategy?: ComboboxPrimitive.ContentProps['strategy'];
+    avoidCollisions?: ComboboxPrimitive.ContentProps['avoidCollisions'];
+    collisionBoundary?: ComboboxPrimitive.ContentProps['collisionBoundary'];
+    collisionPadding?: ComboboxPrimitive.ContentProps['collisionPadding'];
+    sticky?: ComboboxPrimitive.ContentProps['sticky'];
+    anchor?: ComboboxPrimitive.ContentProps['customAnchor'];
+    positionMethod?: ComboboxPrimitive.ContentProps['strategy'];
+    disableAnchorTracking?: boolean;
     style?: string;
     [key: string]: unknown;
   }
@@ -26,7 +35,7 @@
     alignOffset = 0,
     side = 'bottom',
     sideOffset = 4,
-    style,
+    anchor, positionMethod, disableAnchorTracking, style,
     ...rest
   }: Props = $props();
   const context = getAutocompleteContext('Autocomplete.Content');
@@ -49,6 +58,9 @@
       sideOffset={toNumberOffset(sideOffset)}
       align={align}
       alignOffset={toNumberOffset(alignOffset)}
+      customAnchor={anchor}
+      strategy={positionMethod ?? 'fixed'}
+      updatePositionStrategy={disableAnchorTracking ? 'optimized' : 'always'}
       style={style}
       {...rest}
     >

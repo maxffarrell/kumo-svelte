@@ -17,3 +17,4 @@
 - `046fab7f` Expose the guides and document migrate and ai.
 - `79245fbd` Mark Dialog deprecated and point to LayerDialog.
 - `35a940d6` Clip doubled disabled seams in both directions. Svelte menu snippets expose menuDisabled for split actions.
+- `f7c62989` Stage the 0.21.0 changelog locally as the intermediate version without publishing it.

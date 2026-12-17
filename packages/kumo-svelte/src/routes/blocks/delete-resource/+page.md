@@ -11,7 +11,7 @@ sourceFile: "blocks/delete-resource"
   import PropsTable from '#lib/docs/PropsTable.svelte';
 </script>
 
-<!-- Hero Demo -->
+Install this block with `npx kumo-svelte add DeleteResource`. Import the named `DeleteResource` export from the installed delete-resource directory.
 
 <ComponentSection>
 

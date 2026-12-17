@@ -12,3 +12,4 @@
 - `48e136e1` Place compound legends before grouped items and forward Switch.Item form props.
 - `7a0fa149` Check accessible meter values for custom and hidden display text.
 - `4d0dbb24` Prerender the full reference and publish a Svelte skill with discovery links and digest.
+- `769ebc4f` Document the DeleteResource block export and group Field in the component index.

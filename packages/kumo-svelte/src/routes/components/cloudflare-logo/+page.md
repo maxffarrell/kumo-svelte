@@ -5,6 +5,7 @@ sourceFile: "components/cloudflare-logo"
 ---
 
 <script>
+  import PropsTable from '#lib/docs/PropsTable.svelte';
   import ComponentExample from '#lib/docs/ComponentExample.svelte';
   import ComponentSection from '#lib/docs/ComponentSection.svelte';
 </script>
@@ -155,68 +156,12 @@ await navigator.clipboard.writeText(
   
 CloudflareLogo extends <code>SVGSVGElement</code> and accepts all standard SVG attributes.
 
-  <div class="overflow-x-auto">
-    <table class="w-full text-left text-sm">
-      <thead>
-        <tr class="border-b border-kumo-hairline">
-          <th class="py-3 pr-4 font-medium">Prop</th>
-          <th class="py-3 pr-4 font-medium">Type</th>
-          <th class="py-3 pr-4 font-medium">Default</th>
-          <th class="py-3 font-medium">Description</th>
-        </tr>
-      </thead>
-      <tbody class="text-kumo-subtle">
-        <tr class="border-b border-kumo-hairline">
-          <td class="py-3 pr-4 font-mono text-kumo-default">variant</td>
-          <td class="py-3 pr-4 font-mono">"glyph" | "full"</td>
-          <td class="py-3 pr-4 font-mono">"full"</td>
-          <td class="py-3">Logo variant. <code>glyph</code> shows just the cloud icon, <code>full</code> includes the wordmark.</td>
-        </tr>
-        <tr class="border-b border-kumo-hairline">
-          <td class="py-3 pr-4 font-mono text-kumo-default">color</td>
-          <td class="py-3 pr-4 font-mono">"color" | "black" | "white"</td>
-          <td class="py-3 pr-4 font-mono">"color"</td>
-          <td class="py-3">Color scheme. <code>color</code> uses brand colors, <code>black</code> and <code>white</code> are solid.</td>
-        </tr>
-        <tr>
-          <td class="py-3 pr-4 font-mono text-kumo-default">class</td>
-          <td class="py-3 pr-4 font-mono">string</td>
-          <td class="py-3 pr-4 font-mono">-</td>
-          <td class="py-3">CSS classes for sizing (e.g., <code>w-36</code>). Height adjusts automatically.</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <PropsTable component="CloudflareLogo" />
 
 ### CloudflareLogo.PoweredByCloudflare
 
   
 Extends <code>HTMLAnchorElement</code> and accepts all standard anchor attributes.
 
-  <div class="overflow-x-auto">
-    <table class="w-full text-left text-sm">
-      <thead>
-        <tr class="border-b border-kumo-hairline">
-          <th class="py-3 pr-4 font-medium">Prop</th>
-          <th class="py-3 pr-4 font-medium">Type</th>
-          <th class="py-3 pr-4 font-medium">Default</th>
-          <th class="py-3 font-medium">Description</th>
-        </tr>
-      </thead>
-      <tbody class="text-kumo-subtle">
-        <tr class="border-b border-kumo-hairline">
-          <td class="py-3 pr-4 font-mono text-kumo-default">color</td>
-          <td class="py-3 pr-4 font-mono">"color" | "black" | "white"</td>
-          <td class="py-3 pr-4 font-mono">"color"</td>
-          <td class="py-3">Color scheme for the logo and text.</td>
-        </tr>
-        <tr>
-          <td class="py-3 pr-4 font-mono text-kumo-default">href</td>
-          <td class="py-3 pr-4 font-mono">string</td>
-          <td class="py-3 pr-4 font-mono">"https://www.cloudflare.com"</td>
-          <td class="py-3">Link destination. Opens in a new tab by default.</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <PropsTable component="CloudflareLogo.PoweredByCloudflare" />
 </ComponentSection>

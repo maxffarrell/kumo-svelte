@@ -13,3 +13,4 @@
 - `7a0fa149` Check accessible meter values for custom and hidden display text.
 - `4d0dbb24` Prerender the full reference and publish a Svelte skill with discovery links and digest.
 - `769ebc4f` Document the DeleteResource block export and group Field in the component index.
+- `326f95a2` Use shared API tables for the logo and Field.

@@ -4,6 +4,50 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="%sveltekit.assets%/favicon.svg" />
+    <script>
+      // During a Workers rollout, HTML and its immutable modules can briefly
+      // come from different deployments. This must run before modulepreload.
+      (() => {
+        const key = 'kumo:startup-recovery';
+        const mounted = () => document.documentElement.hasAttribute('data-hydrated');
+        let scheduled = false;
+
+        function recover() {
+          if (scheduled || mounted()) return;
+          scheduled = true;
+          setTimeout(() => {
+            if (mounted()) return;
+            try {
+              // Respect disabled storage and never loop on a broken build.
+              if (Date.now() - Number(sessionStorage.getItem(key)) > 60000) {
+                sessionStorage.setItem(key, String(Date.now()));
+                location.reload();
+                return;
+              }
+            } catch {}
+            const message = document.createElement('p');
+            message.role = 'alert';
+            message.textContent = 'The interactive examples could not load. ';
+            const reload = document.createElement('button');
+            reload.textContent = 'Reload page';
+            reload.onclick = () => location.reload();
+            message.append(reload);
+            document.body.prepend(message);
+          }, 2000);
+        }
+
+        window.addEventListener('error', (event) => {
+          const link = event.target;
+          if (link instanceof HTMLLinkElement && link.rel === 'modulepreload' &&
+              link.href.startsWith(location.origin + '/_app/immutable/')) recover();
+        }, true);
+        window.addEventListener('vite:preloadError', recover);
+        window.addEventListener('unhandledrejection', (event) => {
+          if (event.reason instanceof TypeError &&
+              /importing a module script failed|failed to fetch dynamically imported module|error loading dynamically imported module/i.test(event.reason.message)) recover();
+        });
+      })();
+    </script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">

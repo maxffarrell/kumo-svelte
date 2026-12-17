@@ -31,6 +31,15 @@
     info: 'text-kumo-info'
   };
 
+  const accent = $derived(toast.variant && closeClasses[toast.variant]);
+  const primary = {
+    success: '[--color-kumo-brand:var(--color-kumo-success)]',
+    info: '[--color-kumo-brand:var(--color-kumo-info)]',
+    warning: '[--color-kumo-brand:var(--color-kumo-warning)]',
+    error: '[--color-kumo-brand:var(--color-kumo-danger)]',
+    default: ''
+  };
+
   function iconForVariant(variant: KumoToastVariant = 'default') {
     if (variant === 'success') return CheckCircle;
     if (variant === 'error') return WarningOctagon;
@@ -57,17 +66,17 @@
       {/if}
       <div class="flex min-w-0 flex-col gap-1 overflow-hidden">
         {#if toast.title}
-          <div data-toast-title class="text-[0.975rem] leading-5 font-medium text-kumo-default">
+          <div data-toast-title class={cn('text-base font-semibold text-kumo-default', accent)}>
             {toast.title}
           </div>
         {/if}
         {#if toast.description}
-          <div class="text-[0.925rem] leading-5 text-kumo-subtle">{toast.description}</div>
+          <div class={cn('text-sm text-kumo-subtle', accent)}>{toast.description}</div>
         {/if}
         {#if toast.actions}
           <div class="mt-2 flex min-w-0 flex-nowrap gap-2 overflow-x-auto p-px">
             {#each toast.actions as action, actionIndex (actionIndex)}
-              <Button size="sm" variant={action.variant ?? 'secondary'} onclick={action.onClick}>
+              <Button size={action.size ?? 'sm'} class={action.variant === 'primary' ? primary[toast.variant ?? 'default'] : !action.variant || action.variant === 'secondary' ? accent : undefined} variant={action.variant ?? 'secondary'} onclick={action.onClick}>
                 {action.children}
               </Button>
             {/each}

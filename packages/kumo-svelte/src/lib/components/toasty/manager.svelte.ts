@@ -16,6 +16,7 @@ function nextFrame(callback: () => void) {
 }
 
 export interface KumoToastAction {
+  size?: 'xs' | 'sm' | 'base' | 'lg';
   children: string;
   variant?: 'primary' | 'secondary' | 'ghost' | 'destructive' | 'secondary-destructive' | 'outline';
   onClick?: () => void;

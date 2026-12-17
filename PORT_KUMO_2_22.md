@@ -1,0 +1,3 @@
+# Kumo 2.20.0 → 2.22.0
+
+- `98d6f33d` Tint Toast actions and copy and allow action sizes.

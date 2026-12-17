@@ -10,3 +10,4 @@
 - `a3bf2729` CloudflareLogo already lists its own props. Remove unused generic table import.
 - `9743e26b` Document Field and recommend CodeHighlighted.
 - `48e136e1` Place compound legends before grouped items and forward Switch.Item form props.
+- `7a0fa149` Check accessible meter values for custom and hidden display text.

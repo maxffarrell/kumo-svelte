@@ -17,12 +17,14 @@ describe('Meter', () => {
   it('renders custom value text instead of percentage', () => {
     render(Meter, { label: 'API requests', value: 75, customValue: '750 / 1,000' });
     expect(screen.getByText('750 / 1,000')).toBeTruthy();
+    expect(screen.getByRole('meter').getAttribute('aria-valuenow')).toBe('75');
     expect(screen.queryByText('75%')).toBeNull();
   });
 
   it('hides value when showValue is false', () => {
     render(Meter, { label: 'Background sync', value: 40, showValue: false });
     expect(screen.getByText('Background sync')).toBeTruthy();
+    expect(screen.getByRole('meter').getAttribute('aria-valuenow')).toBe('40');
     expect(screen.queryByText('40%')).toBeNull();
   });
 

@@ -20,6 +20,10 @@
   let busy = $state(false);
   let error = $state('');
   let token = $state<ArtifactsNewToken>();
+  $effect(() => {
+    const current = view;
+    if (current) token = undefined;
+  });
   const tabs = $derived<ArtifactsTab[]>(['files', 'commits', ...(props.compare ? ['compare' as const] : []), ...(props.tokens ? ['tokens' as const] : [])]);
 
   function navigate(next: ArtifactsLocation | null) {
@@ -31,8 +35,11 @@
     cursor = undefined;
     props.onLocationChange?.(next, { replace: false });
   }
+  function destination(patch: Partial<ArtifactsRepoLocation>): ArtifactsRepoLocation {
+    return { ...(location?.repo ? location : { repo: '' }), ...patch };
+  }
   function change(patch: Partial<ArtifactsRepoLocation>) {
-    if (location?.repo) navigate({ ...location, ...patch });
+    if (location?.repo) navigate(destination(patch));
   }
   function openFile(file: string) {
     change({ file, path: parentPath(file), tab: 'files', commit: null });
@@ -94,6 +101,18 @@
   });
 </script>
 
+ {#snippet link(next: ArtifactsLocation | null, label: string, active?: boolean)}
+  {#if props.getHref}
+    <a href={props.getHref(next)} aria-current={active ? 'page' : undefined} onclick={event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      navigate(next);
+    }}>{label}</a>
+  {:else}
+    <button aria-pressed={active} onclick={() => navigate(next)}>{label}</button>
+  {/if}
+{/snippet}
+
 <section class={props.className} data-kumo-block="Artifacts" aria-label="Artifacts">
   {#if error}<p role="alert" class="text-kumo-danger">{error}</p>{/if}
   {#if location?.view === 'create'}
@@ -115,7 +134,7 @@
     </form>
   {:else}
     <header class="flex flex-wrap items-center gap-2 py-3">
-      <button onclick={() => navigate(null)}>Repositories</button>
+      {@render link(null, 'Repositories')}
       {#if view}
         <span>/</span><strong>{view.repo}</strong>
       {:else}
@@ -130,7 +149,7 @@
       {#if data?.kind === 'repos'}
         {#each data.list.items as repo (JSON.stringify([repo.namespace,repo.name]))}
           <div class="flex items-center justify-between border-t border-kumo-line py-3">
-            <button onclick={() => navigate({ repo:repo.name, namespace:repo.namespace ?? namespace })}>{repo.name}</button>
+            {@render link({ repo: repo.name, namespace: repo.namespace ?? namespace }, repo.name)}
             <span class="text-kumo-subtle">{repo.description}</span>
             {#if repo.last_push_at}{timeAgo(repo.last_push_at)}{/if}
           </div>
@@ -139,7 +158,7 @@
         {@const remote = httpsRemote(data.repo.remote)}
         <div class="mb-3 flex flex-wrap items-center gap-2 border-b border-kumo-line pb-3">
           {#each tabs as tab (tab)}
-            <button aria-pressed={view.tab === tab} class="capitalize" onclick={() => change({tab, commit:null})}>{tab[0].toUpperCase() + tab.slice(1)}</button>
+            {@render link(destination({tab, commit:null}), tab[0].toUpperCase() + tab.slice(1), view.tab === tab)}
           {/each}
           <select class="ms-auto" aria-label="Branch or tag" value={data.ref} onchange={e => change({ref:e.currentTarget.value, file:null, path:'', commit:null})}>
             <optgroup label="Branches">{#each data.refs.branches as branch (branch.name)}<option>{branch.name}</option>{/each}</optgroup>
@@ -163,14 +182,18 @@
         {#if data.kind === 'files'}
           <div class="mb-3 flex flex-wrap items-center gap-2">
             <button aria-expanded={sidebar} onclick={() => sidebar = !sidebar}>Files sidebar</button>
-            <button onclick={() => change({file:null,path:''})}>{view.repo}</button>
+            {@render link(destination({file:null,path:''}), view.repo)}
             {#each view.path.split('/').filter(Boolean) as part,i (i)}
               / <button onclick={() => change({file:null,path:view?.path.split('/').slice(0,i+1).join('/')})}>{part}</button>
             {/each}
             <input class="ms-auto" placeholder="Find file" aria-label="Find file" bind:value={finder} />
           </div>
           {#if finder}
-            {#each findPaths(data.paths,finder) as path (path)}<button class="block" onclick={() => openFile(path)}>{path}</button>
+            {@const matches = findPaths(data.paths, finder)}
+            {#if props.filterTreeOnSearch && sidebar}
+              <FileTree paths={matches} select={openFile} icon={props.renderFileIcon} />
+            {/if}
+            {#each matches as path (path)}<div>{@render link(destination({file:path}), path)}</div>
             {:else}No matching files{/each}
           {:else}
             <div class="flex flex-col gap-3 md:flex-row">
@@ -187,7 +210,7 @@
                   {#if view.path}<button onclick={() => change({path:parentPath(view?.path ?? '')})}>..</button>{/if}
                   {#each data.entries as entry (entry.name)}
                     {@const path = joinPath(view.path,entry.name)}
-                    <div class="border-t border-kumo-line py-1"><button onclick={() => entry.type === 'tree' ? change({path}) : openFile(path)}>{entry.type === 'tree' ? '▸' : '▤'} {entry.name}</button></div>
+                    <div class="border-t border-kumo-line py-1">{@render link(destination(entry.type === 'tree' ? {path} : {file:path}), (entry.type === 'tree' ? '▸ ' : '▤ ') + entry.name)}</div>
                   {:else}Empty directory{/each}
                 {/if}
               </div>
@@ -195,7 +218,7 @@
           {/if}
         {:else if data.kind === 'commits'}
           {#each data.list.items as item (item.hash)}
-            <div class="border-b border-kumo-line py-2"><button onclick={() => change({commit:item.hash})}>{item.hash.slice(0,7)} {item.message}</button> {item.author.name} · {timeAgo(item.committedAt)}</div>
+            <div class="border-b border-kumo-line py-2">{@render link(destination({commit:item.hash}), item.hash.slice(0,7) + ' ' + item.message)} {item.author.name} · {timeAgo(item.committedAt)}</div>
           {:else}No commits{/each}
         {:else if data.kind === 'commit'}
           <button onclick={() => change({commit:null})}>All commits</button>
@@ -216,7 +239,9 @@
         {:else if data.kind === 'tokens'}
           {#if props.onCreateToken}
             {#each (props.allowWriteTokens ? ['read','write'] : ['read']) as scope (scope)}
-              <button disabled={busy} onclick={() => action(async () => { token = await props.onCreateToken?.(scope === 'write' ? 'write' : 'read',data.target); })}>Create {scope} token</button>
+              <button disabled={busy} onclick={() => action(async () => { const current = view;
+                const issued = await props.onCreateToken?.(scope === 'write' ? 'write' : 'read',data.target);
+                if (current === view) token = issued; })}>Create {scope} token</button>
             {/each}
           {/if}
           {#if token}<p>Copy this token now. <code>{token.plaintext}</code> <button onclick={() => token = undefined}>Dismiss</button></p>{/if}
@@ -242,9 +267,9 @@
 
 <style>
   section { color: var(--color-kumo-default); font-size: .875rem; }
-  button, input, select { padding: .375rem .625rem; border-radius: .375rem; }
+  a, button, input, select { padding: .375rem .625rem; border-radius: .375rem; }
   input, select { border: 1px solid var(--color-kumo-line); background: var(--color-kumo-control); }
   button { cursor: pointer; font-weight: 500; }
-  button:hover, button[aria-pressed=true] { background: var(--color-kumo-tint); }
+  a:hover, a[aria-current], button:hover, button[aria-pressed=true] { background: var(--color-kumo-tint); }
   button:disabled { cursor: default; opacity: .5; }
 </style>

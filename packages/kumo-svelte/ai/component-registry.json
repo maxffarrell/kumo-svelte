@@ -2043,6 +2043,16 @@
         "Content": {
           "description": "Combobox.Content",
           "props": {
+            "finalFocus": {
+              "type": "FocusTarget",
+              "optional": true,
+              "description": "Element or callback to focus when closing."
+            },
+            "initialFocus": {
+              "type": "FocusTarget",
+              "optional": true,
+              "description": "Element or callback to focus when opening."
+            },
             "children": {
               "type": "Snippet",
               "optional": true,
@@ -2654,6 +2664,16 @@
       "importPath": "kumo-svelte/components/dialog",
       "sourceFile": "components/dialog",
       "props": {
+        "finalFocus": {
+          "type": "FocusTarget",
+          "optional": true,
+          "description": "Element or callback to focus when closing."
+        },
+        "initialFocus": {
+          "type": "FocusTarget",
+          "optional": true,
+          "description": "Element or callback to focus when opening."
+        },
         "class": {
           "type": "string",
           "optional": true,
@@ -6322,6 +6342,16 @@
       "importPath": "kumo-svelte/components/tabs",
       "sourceFile": "components/tabs",
       "props": {
+        "aria-labelledby": {
+          "type": "string",
+          "optional": true,
+          "description": "ID of the tab list label."
+        },
+        "aria-label": {
+          "type": "string",
+          "optional": true,
+          "description": "Accessible name of the tab list."
+        },
         "tabs": {
           "type": "TabsItem[]",
           "optional": true,

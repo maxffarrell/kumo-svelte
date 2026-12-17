@@ -30,6 +30,10 @@ baseUIComponent: "dialog"
 </Dialog>`;
 </script>
 
+> **Deprecated.** Use [LayerDialog](/components/layer-dialog) for new work. Dialog will be removed in a future major release.
+
+Move the trigger into `LayerDialog.Trigger` and the title, body and actions into `LayerDialog.Content`. Use `LayerDialog.Alert` for an alert dialog.
+
 <!-- Hero Demo -->
 
 <ComponentSection>

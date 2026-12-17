@@ -54,7 +54,7 @@
 </script>
 
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { tick } from 'svelte';
   import { Tabs as TabsPrimitive } from 'bits-ui';
   import { cn } from '#lib/utils/cn.js';
 
@@ -239,11 +239,11 @@
     const trigger = event.currentTarget;
     if (!(trigger instanceof HTMLElement)) return;
 
-    trigger.scrollIntoView({
-      behavior: 'smooth',
-      block: 'nearest',
-      inline: 'nearest'
-    });
+    if (!listEl) return;
+    const bounds = listEl.getBoundingClientRect();
+    const tab = trigger.getBoundingClientRect();
+    const left = tab.left < bounds.left ? tab.left - bounds.left : Math.max(0, tab.right - bounds.right);
+    if (left) listEl.scrollBy({ left, behavior: 'smooth' });
   }
 
   function scrollTabs(direction: 'start' | 'end') {
@@ -272,7 +272,8 @@
     void syncMeasurements();
   });
 
-  onMount(() => {
+  $effect(() => {
+    if (!listEl) return;
     const resizeObserver = new ResizeObserver(() => {
       updateOverflow();
       updateIndicator();

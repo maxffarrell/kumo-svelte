@@ -85,7 +85,7 @@
   );
   const content = $derived(
     cn(
-      "group/layer-dialog pointer-events-auto fixed inset-x-0 bottom-0 flex max-h-[85dvh] min-h-0 w-full max-w-none overflow-visible bg-kumo-elevated p-1.5 outline-none max-sm:border-t max-sm:border-kumo-hairline max-sm:shadow-xs max-sm:ring-0 shadow-[0_20px_25px_-5px_rgb(0_0_0/0.03),0_8px_10px_-6px_rgb(0_0_0/0.03)] ring-1 ring-kumo-hairline transition-[translate,opacity] duration-[450ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:translate-y-full data-starting-style:translate-y-full motion-reduce:transition-none sm:static sm:max-h-full sm:translate-y-0 sm:rounded-xl sm:duration-200 sm:data-ending-style:translate-y-2 sm:data-ending-style:opacity-0 sm:data-starting-style:translate-y-2 sm:data-starting-style:opacity-0",
+      "group/layer-dialog pointer-events-auto fixed inset-x-0 bottom-0 flex max-h-[85dvh] min-h-0 w-full max-w-none overflow-visible bg-kumo-elevated p-1.5 max-sm:pb-[calc(0.375rem+env(safe-area-inset-bottom))] outline-none max-sm:border-t max-sm:border-kumo-hairline max-sm:shadow-xs max-sm:ring-0 shadow-[0_20px_25px_-5px_rgb(0_0_0/0.03),0_8px_10px_-6px_rgb(0_0_0/0.03)] ring-1 ring-kumo-hairline transition-[translate,opacity] duration-[450ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:translate-y-full data-starting-style:translate-y-full motion-reduce:transition-none sm:static sm:max-h-full sm:translate-y-0 sm:rounded-xl sm:duration-200 sm:data-ending-style:translate-y-2 sm:data-ending-style:opacity-0 sm:data-starting-style:translate-y-2 sm:data-starting-style:opacity-0",
       KUMO_LAYER_DIALOG_VARIANTS.size[size].classes,
       className,
     ),
@@ -155,6 +155,7 @@
         >
           {#snippet child({ props })}<Button
               {...props}
+              class="max-sm:size-11"
               aria-label={closeLabel}
               icon={X}
               shape="square"
@@ -169,6 +170,7 @@
         >
           {#snippet child({ props })}<Button
               {...props}
+              class="max-sm:size-11"
               aria-label={closeLabel}
               icon={X}
               shape="square"

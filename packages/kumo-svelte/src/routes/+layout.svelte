@@ -20,9 +20,6 @@
   <meta name="build-date" content={__BUILD_DATE__} />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=optional" />
   <script>
     (function () {
       const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -98,5 +95,11 @@
     :global(body:has(aside[data-sidebar-open='false']) .main-content) {
       margin-left: 48px;
     }
+  }
+  @font-face {
+    font-family: Inter;
+    font-weight: 100 900;
+    font-display: optional;
+    src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
   }
 </style>

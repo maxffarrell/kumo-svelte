@@ -16,3 +16,4 @@
 - `326f95a2` Use shared API tables for the logo and Field.
 - `046fab7f` Expose the guides and document migrate and ai.
 - `79245fbd` Mark Dialog deprecated and point to LayerDialog.
+- `35a940d6` Clip doubled disabled seams in both directions. Svelte menu snippets expose menuDisabled for split actions.

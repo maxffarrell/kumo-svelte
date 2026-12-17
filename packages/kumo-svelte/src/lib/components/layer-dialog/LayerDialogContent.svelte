@@ -43,6 +43,8 @@
     container?: HTMLElement | string;
     size?: KumoLayerDialogSize;
     verticalAlign?: KumoLayerDialogVerticalAlign;
+    initialFocus?: import('#lib/utils/focus.js').FocusTarget;
+    finalFocus?: import('#lib/utils/focus.js').FocusTarget;
     closeLabel?: string;
     [key: string]: unknown;
   }
@@ -67,6 +69,7 @@
     container,
     size = KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.size,
     verticalAlign = KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.verticalAlign,
+    initialFocus, finalFocus,
     closeLabel = locale.layerDialog.close,
     ...rest
   }: LayerDialogContentProps = $props();
@@ -115,7 +118,10 @@
     }
   }
 
+  import { applyFocus } from '#lib/utils/focus.js';
+
   function focusDialog(event: Event) {
+    if (applyFocus(initialFocus, event)) return;
     const popup = layout?.closest<HTMLElement>("[data-dialog-content]");
     if (!popup) return;
     event.preventDefault();
@@ -181,6 +187,8 @@
     <AlertDialog.Overlay data-layer-dialog-backdrop class={backdrop} />
     <div class={viewport} bind:this={portalElement}>
       <AlertDialog.Content
+        onOpenAutoFocus={(event) => { applyFocus(initialFocus, event); }}
+        onCloseAutoFocus={(event) => { applyFocus(finalFocus, event); }}
         class={content}
         onEscapeKeydown={preventDismiss}
         {...rest}
@@ -194,6 +202,7 @@
     <Dialog.Overlay data-layer-dialog-backdrop class={backdrop} />
     <div class={viewport} bind:this={portalElement}>
       <Dialog.Content
+        onCloseAutoFocus={(event) => { applyFocus(finalFocus, event); }}
         class={content}
         tabindex={-1}
         onOpenAutoFocus={focusDialog}

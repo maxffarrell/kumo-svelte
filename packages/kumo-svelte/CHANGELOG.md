@@ -1,5 +1,11 @@
 # kumo-svelte
 
+## 0.22.1
+
+### Patch Changes
+
+- bb0cc96: Recover docs interactivity when a deployment briefly serves mismatched HTML and JavaScript.
+
 ## 0.22.0
 
 ### Minor Changes

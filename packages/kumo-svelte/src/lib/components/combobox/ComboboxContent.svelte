@@ -8,7 +8,11 @@
   type ComboboxContentSide = 'top' | 'right' | 'bottom' | 'left';
   type Offset = number | string;
 
+  import { applyFocus } from '#lib/utils/focus.js';
   export interface Props {
+    initialFocus?: import('#lib/utils/focus.js').FocusTarget;
+    finalFocus?: import('#lib/utils/focus.js').FocusTarget;
+
     children?: Snippet;
     class?: string;
     align?: ComboboxContentAlign;
@@ -38,9 +42,21 @@
     container,
     customAnchor,
     style,
+    initialFocus, finalFocus,
     ...rest
   }: Props = $props();
   const context = getComboboxContext('Combobox.Content');
+
+  import { tick, untrack } from 'svelte';
+  $effect(() => {
+    if (!context.open) return;
+    let active = true;
+    void tick().then(() => { if (active) applyFocus(initialFocus); });
+    return () => {
+      active = false;
+      untrack(() => applyFocus(finalFocus));
+    };
+  });
 
   function toNumberOffset(val: Offset): number {
     if (typeof val === 'number') return val;

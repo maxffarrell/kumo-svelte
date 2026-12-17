@@ -82,6 +82,7 @@ export type {
   DateRange,
 } from "./components/date-picker";
 export { DateRangePicker } from "./components/date-range-picker";
+/** @deprecated Use LayerDialog or LayerDialog.Alert. */
 export { Dialog } from "./components/dialog";
 export {
   DropdownMenu,

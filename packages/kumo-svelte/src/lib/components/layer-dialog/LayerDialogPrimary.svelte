@@ -2,6 +2,7 @@
   export interface LayerDialogActionProps {
     children?: import("svelte").Snippet;
     menu?: import("svelte").Snippet;
+    menuDisabled?: boolean;
     menuLabel?: string;
     loading?: boolean;
     disabled?: boolean;
@@ -22,9 +23,10 @@
   let {
     children,
     menu,
+    disabled = false,
+    menuDisabled = disabled,
     menuLabel = "More actions",
     loading = false,
-    disabled = false,
     variant = "primary",
     ...rest
   }: LayerDialogActionProps = $props();
@@ -37,11 +39,11 @@
   <ButtonGroup aria-label={menuLabel}>
     {@render primary()}
     <DropdownMenu
-      ><DropdownMenu.Trigger
+      ><DropdownMenu.Trigger disabled={disabled && menuDisabled}
         >{#snippet child({ props })}<Button
             {...props}
             {variant}
-            {disabled}
+            disabled={disabled && menuDisabled}
             aria-label={menuLabel}
             shape="square"
             icon={CaretDown}

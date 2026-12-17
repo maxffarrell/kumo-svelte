@@ -16,6 +16,9 @@
     defaultValue?: Value;
     disabled?: boolean;
     required?: boolean;
+    form?: string;
+    readOnly?: boolean;
+    inputRef?: HTMLInputElement | null;
     controlPosition?: RadioControlPosition;
     name?: string;
     class?: string;
@@ -32,7 +35,7 @@
     defaultValue,
     value = $bindable(defaultValue),
     disabled = false,
-    required,
+    required, form, readOnly, inputRef = $bindable(null),
     controlPosition,
     name,
     class: className,
@@ -69,6 +72,7 @@
     value === undefined ? undefined : serializeValue(value),
   );
   function handleValueChange(nextValue: string, eventDetails?: unknown) {
+    if (readOnly) return;
     const deserializedValue = deserializeValue(nextValue) as Value;
     value = deserializedValue;
     onValueChange?.(deserializedValue, eventDetails);
@@ -94,7 +98,16 @@
   orientation={appearance === "segmented" ? "horizontal" : orientation}
   {disabled}
   {required}
-  {name}
+  aria-readonly={readOnly || undefined}
+    onclickcapture={(event) => {
+      if (readOnly) { event.preventDefault(); event.stopPropagation(); }
+    }}
+    onkeydowncapture={(event) => {
+      if (readOnly && [' ', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }}
   onValueChange={handleValueChange}
 >
   {#snippet child({ props })}
@@ -108,6 +121,9 @@
       )}
       {disabled}
     >
+        <input bind:this={inputRef} type="radio" class="sr-only" aria-hidden="true" tabindex="-1"
+          {name} {required} {disabled} {form} value={primitiveValue} checked={primitiveValue !== undefined}
+          onclick={(event) => event.preventDefault()} />
       {#if legend}
         <legend id={legendId} class="text-base font-medium text-kumo-default">
           {legend}

@@ -75,6 +75,7 @@ const categoryByName: Record<string, string> = {
   Toasty: 'Feedback',
   Autocomplete: 'Input',
   Checkbox: 'Input',
+  Field: 'Input',
   Combobox: 'Input',
   DatePicker: 'Input',
   Input: 'Input',

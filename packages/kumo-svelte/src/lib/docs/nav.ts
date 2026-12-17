@@ -12,6 +12,8 @@ export const staticPages: NavItem[] = [
   { label: 'Colors', href: CANONICAL_DOCS.colors },
   { label: 'Accessibility', href: '/accessibility' },
   { label: 'Figma Resources', href: CANONICAL_DOCS.figma },
+  { label: 'Components vs Blocks', href: '/components-vs-blocks' },
+  { label: 'Streaming UI', href: '/streaming' },
   { label: 'CLI', href: '/cli' },
   { label: 'Design skill', href: CANONICAL_DOCS.skill },
   { label: 'Registry', href: '/registry' },
@@ -36,6 +38,7 @@ export const componentItems: NavItem[] = [
   { label: 'Dialog', href: '/components/dialog' },
   { label: 'Dropdown', href: '/components/dropdown' },
   { label: 'Empty', href: '/components/empty' },
+  { label: 'Field', href: '/components/field' },
   { label: 'Flow', href: '/components/flow' },
   { label: 'Grid', href: '/components/grid' },
   { label: 'Inline Copy Text', href: '/components/inline-copy-text' },
@@ -77,6 +80,7 @@ export const chartItems: NavItem[] = [
 ];
 
 export const blockItems: NavItem[] = [
+  { label: 'Artifacts', href: '/blocks/artifacts' },
   { label: 'Page Header', href: '/blocks/page-header' },
   { label: 'Resource List', href: '/blocks/resource-list' },
   { label: 'Delete Resource', href: '/blocks/delete-resource' }

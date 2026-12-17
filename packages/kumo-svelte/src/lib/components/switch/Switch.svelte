@@ -61,7 +61,14 @@
 
   interface Props {
     class?: string;
+    defaultChecked?: boolean;
+    readOnly?: boolean;
+    form?: string;
+    uncheckedValue?: string;
+    inputRef?: HTMLInputElement | null;
     checked?: boolean;
+    name?: string;
+    value?: string;
     disabled?: boolean;
     size?: SwitchSize;
     variant?: SwitchVariant;
@@ -80,7 +87,10 @@
 
   let {
     class: className,
-    checked = $bindable(false),
+    defaultChecked = false,
+    checked = $bindable(defaultChecked),
+    form, uncheckedValue, inputRef = $bindable(null), readOnly = false,
+    name, value = 'on',
     disabled = false,
     size = 'base',
     variant = 'default',
@@ -111,13 +121,24 @@
 
 {#snippet control()}
   <SwitchPrimitive.Root
-    bind:checked
+    {checked}
+    aria-readonly={readOnly || undefined}
+    onclickcapture={(event) => {
+      if (readOnly) { event.preventDefault(); event.stopPropagation(); }
+    }}
+    onkeydowncapture={(event) => {
+      if (readOnly && [' ', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }}
+    aria-required={required || undefined}
     {disabled}
     id={controlId}
     aria-label={controlLabel}
     aria-busy={transitioning || undefined}
     data-kumo-component="Switch"
-    onCheckedChange={handleCheckedChange}
+    onCheckedChange={(next) => { if (!readOnly) { checked = next; handleCheckedChange(next); } }}
     class={cn(
       'relative inline-flex items-center ring cursor-pointer border-none p-0',
       'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-kumo-brand',
@@ -141,6 +162,12 @@
       )}
     />
   </SwitchPrimitive.Root>
+    <input type="checkbox" class="sr-only" tabindex="-1" aria-hidden="true"
+      bind:this={inputRef} {checked} {disabled} {form} {name} {required} value={value ?? 'on'}
+      onclick={(event) => event.preventDefault()} />
+    {#if name && !checked && uncheckedValue !== undefined}
+      <input type="hidden" {form} {name} {disabled} value={uncheckedValue} />
+    {/if}
 {/snippet}
 
 {#if label || children}

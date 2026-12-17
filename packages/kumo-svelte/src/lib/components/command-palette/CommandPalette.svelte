@@ -20,6 +20,9 @@
   }
 
   interface Props {
+    finalFocus?: import('#lib/utils/focus.js').FocusTarget;
+    onOpenChangeComplete?: (open: boolean) => void;
+
     children?: Snippet;
     class?: string;
     open?: boolean;
@@ -66,6 +69,7 @@
     listClass,
     itemClass,
     inputProps,
+    finalFocus, onOpenChangeComplete,
     ...rest
   }: Props = $props();
 
@@ -182,7 +186,7 @@
 {/snippet}
 
 {#if typeof open === 'boolean'}
-  <CommandPaletteDialog bind:open {onOpenChange} {onBackdropClick} {container}>
+  <CommandPaletteDialog {finalFocus} {onOpenChangeComplete} bind:open {onOpenChange} {onBackdropClick} {container}>
     {@render commandRoot()}
   </CommandPaletteDialog>
 {:else}

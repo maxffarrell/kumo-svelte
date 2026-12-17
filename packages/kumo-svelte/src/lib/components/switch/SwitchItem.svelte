@@ -17,6 +17,10 @@
 
   interface Props {
     class?: string;
+    defaultChecked?: boolean;
+    required?: boolean;
+    name?: string;
+    value?: string;
     checked?: boolean;
     disabled?: boolean;
     size?: SwitchSize;
@@ -27,7 +31,7 @@
     onCheckedChange?: (checked: boolean) => void;
   }
 
-  let { class: className, checked = $bindable(false), disabled = false, size = 'base', variant = 'default', label, transitioning, onchange, onCheckedChange }: Props = $props();
+  let { class: className, defaultChecked = false, required, name, value, checked = $bindable(defaultChecked), disabled = false, size = 'base', variant = 'default', label, transitioning, onchange, onCheckedChange }: Props = $props();
   const group = getContext<SwitchGroupContext | undefined>('kumo-switch-group');
   const generatedId = $props.id();
   const controlId = `${generatedId}-control`;
@@ -52,6 +56,7 @@
 >
   <SwitchPrimitive.Root
     bind:checked
+    {required} {name} {value}
     id={controlId}
     {disabled}
     aria-busy={transitioning || undefined}

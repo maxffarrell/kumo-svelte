@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { readConfig } from '../utils/config.js';
+import { readConfig, DEFAULT_CONFIG } from '../utils/config.js';
 import { findPackageFile, packageRootFrom } from '../utils/paths.js';
 import { loadRegistry } from '../utils/registry.js';
 import { transformImports } from '../utils/transformer.js';
@@ -43,12 +43,7 @@ export async function add(blockName?: string): Promise<void> {
     process.exit(1);
   }
 
-  const config = readConfig();
-  if (!config) {
-    console.error('Error: kumo.json not found. Run "kumo-svelte init" first to initialize the configuration.');
-    process.exit(1);
-  }
-
+  const config = readConfig() ?? DEFAULT_CONFIG;
   const registry = loadRegistry(import.meta.url);
   const block =
     registry.blocks?.[blockName] ??
@@ -115,8 +110,9 @@ export async function add(blockName?: string): Promise<void> {
   console.log(`\nSuccessfully installed ${block.name}!`);
   console.log('\nYou can now import it in your project:\n');
 
-  const blockFile = block.files[0].replace(/\.(?:svelte|tsx?)$/, '');
-  const importPath = join(config.blocksDir, blockFile).replace(/\\/g, '/');
-
+  const entry = block.files.find((file) => file.endsWith('/index.ts')) ?? block.files[0];
+  const path = relative(join(projectRoot, 'src'), join(targetDir, entry))
+    .replace(/\\/g, '/').replace(/\/index\.ts$/, '');
+  const importPath = path.startsWith('.') ? path : './' + path;
   console.log(`  import { ${block.name} } from "${importPath}";`);
 }

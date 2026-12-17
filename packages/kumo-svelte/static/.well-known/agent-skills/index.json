@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "kumo-svelte",
+      "type": "skill-md",
+      "description": "Build Svelte 5 interfaces using Kumo Svelte components and blocks.",
+      "url": "/skill.md",
+      "digest": "sha256:6a0fed5ca1a3361a8d52f002744f84f8aded3ecb5f78e9f8522665713b5a4d24"
+    }
+  ]
+}

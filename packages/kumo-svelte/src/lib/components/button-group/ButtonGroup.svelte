@@ -11,6 +11,10 @@
       '[&>*:is(button,a):has(~_:is(button,a))]:rounded-e-none',
       '[&>*:not(:first-child)>:is(button,a)]:rounded-s-none',
       '[&>*:not(:last-child)>:is(button,a)]:rounded-e-none',
+    "[&>:is(button,a):has(+button:disabled,+*>button:disabled):not(:focus-visible)]:[clip-path:inset(-1px_1px_-1px_-1px)]",
+    "[&>*:has(+button:disabled,+*>button:disabled)>:is(button,a):not(:focus-visible)]:[clip-path:inset(-1px_1px_-1px_-1px)]",
+    "rtl:[&>:is(button,a):has(+button:disabled,+*>button:disabled):not(:focus-visible)]:[clip-path:inset(-1px_-1px_-1px_1px)]",
+    "rtl:[&>*:has(+button:disabled,+*>button:disabled)>:is(button,a):not(:focus-visible)]:[clip-path:inset(-1px_-1px_-1px_1px)]",
       '[&>*:not(:first-child)]:-ms-px'
     )
   } as const;

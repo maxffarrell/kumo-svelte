@@ -1,6 +1,6 @@
 # Kumo Svelte Component Registry
 
-Version: 0.17.0
+Version: 0.21.0
 
 ## Autocomplete
 
@@ -169,6 +169,14 @@ A component to display when there's no content or data to show, with optional co
 - Category: Feedback
 - Import: `import { Empty } from "kumo-svelte/components/empty";`
 - Source: `components/empty`
+
+## Field
+
+Associate a label, description and validation feedback with a form control.
+
+- Category: Input
+- Import: `import { Field } from "kumo-svelte/components/field";`
+- Source: `components/field`
 
 ## Flow
 
@@ -348,7 +356,7 @@ A skeleton loading placeholder for text content.
 
 ## Slider
 
-Pick a number or range by dragging a thumb along a horizontal track.
+An input for picking a number, or a range between two numbers, by dragging a thumb along a track.
 
 - Category: Input
 - Import: `import { Slider } from "kumo-svelte/components/slider";`

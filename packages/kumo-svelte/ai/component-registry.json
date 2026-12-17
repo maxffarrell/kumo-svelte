@@ -1,5 +1,5 @@
 {
-  "version": "0.17.0",
+  "version": "0.21.0",
   "components": {
     "Autocomplete": {
       "name": "Autocomplete",
@@ -363,11 +363,11 @@
         "bg-kumo-badge-orange",
         "bg-kumo-badge-purple",
         "bg-kumo-badge-red",
+        "bg-kumo-badge-secondary",
         "bg-kumo-badge-teal",
         "bg-kumo-badge-teal-subtle",
         "bg-kumo-base",
         "bg-kumo-danger-tint",
-        "bg-kumo-fill",
         "bg-kumo-info-tint",
         "bg-kumo-success",
         "bg-kumo-success-tint",
@@ -2043,6 +2043,16 @@
         "Content": {
           "description": "Combobox.Content",
           "props": {
+            "finalFocus": {
+              "type": "FocusTarget",
+              "optional": true,
+              "description": "Element or callback to focus when closing."
+            },
+            "initialFocus": {
+              "type": "FocusTarget",
+              "optional": true,
+              "description": "Element or callback to focus when opening."
+            },
             "children": {
               "type": "Snippet",
               "optional": true,
@@ -2250,6 +2260,7 @@
       "colors": [
         "bg-kumo-base",
         "bg-kumo-elevated",
+        "bg-kumo-fill",
         "bg-kumo-overlay",
         "bg-kumo-warning",
         "ring-kumo-brand",
@@ -2653,6 +2664,16 @@
       "importPath": "kumo-svelte/components/dialog",
       "sourceFile": "components/dialog",
       "props": {
+        "finalFocus": {
+          "type": "FocusTarget",
+          "optional": true,
+          "description": "Element or callback to focus when closing."
+        },
+        "initialFocus": {
+          "type": "FocusTarget",
+          "optional": true,
+          "description": "Element or callback to focus when opening."
+        },
         "class": {
           "type": "string",
           "optional": true,
@@ -3204,6 +3225,41 @@
         "text-kumo-default",
         "text-kumo-subtle",
         "text-kumo-success"
+      ]
+    },
+    "Field": {
+      "name": "Field",
+      "type": "component",
+      "category": "Input",
+      "description": "Associate a label, description and validation feedback with a form control.",
+      "importPath": "kumo-svelte/components/field",
+      "sourceFile": "components/field",
+      "props": {
+        "label": {
+          "type": "string | Snippet",
+          "optional": true,
+          "description": "Visible label for the control."
+        },
+        "labelFor": {
+          "type": "string",
+          "optional": true,
+          "description": "ID of the associated control."
+        },
+        "description": {
+          "type": "string | Snippet",
+          "optional": true,
+          "description": "Help text below the control."
+        },
+        "error": {
+          "type": "string | { message, match }",
+          "optional": true,
+          "description": "Validation message and optional validity condition."
+        }
+      },
+      "colors": [
+        "text-kumo-danger",
+        "text-kumo-default",
+        "text-kumo-subtle"
       ]
     },
     "Flow": {
@@ -3942,7 +3998,6 @@
       "sourceFile": "components/layer-dialog",
       "props": {},
       "colors": [
-        "bg-kumo-base",
         "bg-kumo-contrast",
         "bg-kumo-elevated",
         "bg-kumo-fill",
@@ -5536,7 +5591,7 @@
       "name": "Slider",
       "type": "component",
       "category": "Input",
-      "description": "Pick a number or range by dragging a thumb along a horizontal track.",
+      "description": "An input for picking a number, or a range between two numbers, by dragging a thumb along a track.",
       "importPath": "kumo-svelte/components/slider",
       "sourceFile": "components/slider",
       "props": {
@@ -6287,6 +6342,16 @@
       "importPath": "kumo-svelte/components/tabs",
       "sourceFile": "components/tabs",
       "props": {
+        "aria-labelledby": {
+          "type": "string",
+          "optional": true,
+          "description": "ID of the tab list label."
+        },
+        "aria-label": {
+          "type": "string",
+          "optional": true,
+          "description": "Accessible name of the tab list."
+        },
         "tabs": {
           "type": "TabsItem[]",
           "optional": true,
@@ -6939,6 +7004,28 @@
         "Dialog",
         "Input"
       ]
+    },
+    "Artifacts": {
+      "name": "Artifacts",
+      "type": "block",
+      "category": "Data Display",
+      "description": "Repository browser with file previews and revision comparisons.",
+      "files": [
+        "artifacts/Artifacts.svelte",
+        "artifacts/ArtifactsDiff.svelte",
+        "artifacts/ArtifactsDiffList.svelte",
+        "artifacts/FileTree.svelte",
+        "artifacts/Preview.svelte",
+        "artifacts/artifacts-diff.ts",
+        "artifacts/artifacts-types.ts",
+        "artifacts/artifacts-utils.ts",
+        "artifacts/file-tree-model.ts",
+        "artifacts/index.ts",
+        "artifacts/previews.ts"
+      ],
+      "dependencies": [
+        "CodeHighlighted"
+      ]
     }
   },
   "search": {
@@ -6964,6 +7051,7 @@
       "Dialog",
       "DropdownMenu",
       "Empty",
+      "Field",
       "Flow",
       "GlobeMap",
       "Grid",
@@ -7033,6 +7121,7 @@
         "Checkbox",
         "Combobox",
         "DatePicker",
+        "Field",
         "Input",
         "InputArea",
         "InputGroup",
@@ -7095,6 +7184,7 @@
         "Dialog",
         "DropdownMenu",
         "Empty",
+        "Field",
         "Flow",
         "GlobeMap",
         "Grid",
@@ -7130,6 +7220,7 @@
         "Tooltip"
       ],
       "block": [
+        "Artifacts",
         "DeleteResource",
         "PageHeader",
         "ResourceListPage"

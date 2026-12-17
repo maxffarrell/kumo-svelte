@@ -43,6 +43,8 @@
     container?: HTMLElement | string;
     size?: KumoLayerDialogSize;
     verticalAlign?: KumoLayerDialogVerticalAlign;
+    initialFocus?: import('#lib/utils/focus.js').FocusTarget;
+    finalFocus?: import('#lib/utils/focus.js').FocusTarget;
     closeLabel?: string;
     [key: string]: unknown;
   }
@@ -67,6 +69,7 @@
     container,
     size = KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.size,
     verticalAlign = KUMO_LAYER_DIALOG_DEFAULT_VARIANTS.verticalAlign,
+    initialFocus, finalFocus,
     closeLabel = locale.layerDialog.close,
     ...rest
   }: LayerDialogContentProps = $props();
@@ -82,7 +85,7 @@
   );
   const content = $derived(
     cn(
-      "group/layer-dialog pointer-events-auto fixed inset-x-0 bottom-0 flex max-h-[85dvh] min-h-0 w-full max-w-none overflow-visible bg-kumo-elevated p-1.5 outline-none max-sm:border-t max-sm:border-kumo-hairline max-sm:shadow-xs max-sm:ring-0 shadow-[0_20px_25px_-5px_rgb(0_0_0/0.03),0_8px_10px_-6px_rgb(0_0_0/0.03)] ring-1 ring-kumo-hairline transition-[translate,opacity] duration-[450ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:translate-y-full data-starting-style:translate-y-full motion-reduce:transition-none sm:static sm:max-h-full sm:translate-y-0 sm:rounded-xl sm:duration-200 sm:data-ending-style:translate-y-2 sm:data-ending-style:opacity-0 sm:data-starting-style:translate-y-2 sm:data-starting-style:opacity-0",
+      "group/layer-dialog pointer-events-auto fixed inset-x-0 bottom-0 flex max-h-[85dvh] min-h-0 w-full max-w-none overflow-visible bg-kumo-elevated p-1.5 max-sm:pb-[calc(0.375rem+env(safe-area-inset-bottom))] outline-none max-sm:border-t max-sm:border-kumo-hairline max-sm:shadow-xs max-sm:ring-0 shadow-[0_20px_25px_-5px_rgb(0_0_0/0.03),0_8px_10px_-6px_rgb(0_0_0/0.03)] ring-1 ring-kumo-hairline transition-[translate,opacity] duration-[450ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:translate-y-full data-starting-style:translate-y-full motion-reduce:transition-none sm:static sm:max-h-full sm:translate-y-0 sm:rounded-xl sm:duration-200 sm:data-ending-style:translate-y-2 sm:data-ending-style:opacity-0 sm:data-starting-style:translate-y-2 sm:data-starting-style:opacity-0",
       KUMO_LAYER_DIALOG_VARIANTS.size[size].classes,
       className,
     ),
@@ -115,7 +118,10 @@
     }
   }
 
+  import { applyFocus } from '#lib/utils/focus.js';
+
   function focusDialog(event: Event) {
+    if (applyFocus(initialFocus, event)) return;
     const popup = layout?.closest<HTMLElement>("[data-dialog-content]");
     if (!popup) return;
     event.preventDefault();
@@ -144,7 +150,7 @@
     >
       {#if context.alert}
         <AlertDialog.Cancel
-          class="absolute top-2.5 right-2.5 z-20 group-has-[[data-layer-dialog-actions]]/layer-dialog:hidden"
+          class="absolute top-2.5 right-2.5 z-20 max-sm:size-11 group-has-[[data-layer-dialog-actions]]/layer-dialog:hidden"
           disabled={context.dismissDisabled}
         >
           {#snippet child({ props })}<Button
@@ -158,7 +164,7 @@
         </AlertDialog.Cancel>
       {:else}
         <Dialog.Close
-          class="absolute top-2.5 right-2.5 z-20 group-has-[[data-layer-dialog-actions]]/layer-dialog:hidden"
+          class="absolute top-2.5 right-2.5 z-20 max-sm:size-11 group-has-[[data-layer-dialog-actions]]/layer-dialog:hidden"
           disabled={context.dismissDisabled}
         >
           {#snippet child({ props })}<Button
@@ -181,6 +187,8 @@
     <AlertDialog.Overlay data-layer-dialog-backdrop class={backdrop} />
     <div class={viewport} bind:this={portalElement}>
       <AlertDialog.Content
+        onOpenAutoFocus={(event) => { applyFocus(initialFocus, event); }}
+        onCloseAutoFocus={(event) => { applyFocus(finalFocus, event); }}
         class={content}
         onEscapeKeydown={preventDismiss}
         {...rest}
@@ -194,6 +202,7 @@
     <Dialog.Overlay data-layer-dialog-backdrop class={backdrop} />
     <div class={viewport} bind:this={portalElement}>
       <Dialog.Content
+        onCloseAutoFocus={(event) => { applyFocus(finalFocus, event); }}
         class={content}
         tabindex={-1}
         onOpenAutoFocus={focusDialog}

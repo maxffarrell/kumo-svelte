@@ -24,6 +24,11 @@
   interface Props {
     children?: Snippet;
     class?: string;
+    defaultChecked?: boolean;
+    readOnly?: boolean;
+    form?: string;
+    uncheckedValue?: string;
+    inputRef?: HTMLInputElement | null;
     checked?: boolean;
     indeterminate?: boolean;
     disabled?: boolean;
@@ -45,7 +50,9 @@
   let {
     children,
     class: className,
-    checked = $bindable(false),
+    defaultChecked = false,
+    checked = $bindable(defaultChecked),
+    form, uncheckedValue, inputRef = $bindable(null), readOnly = false,
     indeterminate = $bindable(false),
     disabled = false,
     variant = 'default',
@@ -69,16 +76,25 @@
 
 {#snippet control()}
   <CheckboxPrimitive.Root
-    bind:checked
+    {checked}
+    aria-readonly={readOnly || undefined}
+    onclickcapture={(event) => {
+      if (readOnly) { event.preventDefault(); event.stopPropagation(); }
+    }}
+    onkeydowncapture={(event) => {
+      if (readOnly && [' ', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }}
+    aria-required={required || undefined}
     bind:indeterminate
     {disabled}
-    {name}
-    {value}
     {id}
     aria-label={controlLabel}
     aria-labelledby={ariaLabelledBy}
     data-kumo-component="Checkbox"
-    {onCheckedChange}
+    onCheckedChange={(next) => { if (!readOnly) { checked = next; onCheckedChange?.(next); } }}
     {onIndeterminateChange}
     class={cn(
       checkboxControlClasses,
@@ -95,6 +111,12 @@
       <Check class="h-3 w-3 text-kumo-inverse" weight="bold" aria-hidden="true" />
     {/if}
   </CheckboxPrimitive.Root>
+    <input type="checkbox" class="sr-only" tabindex="-1" aria-hidden="true"
+      bind:this={inputRef} {checked} {disabled} {form} {name} {required} value={value ?? 'on'}
+      onclick={(event) => event.preventDefault()} />
+    {#if name && !checked && uncheckedValue !== undefined}
+      <input type="hidden" {form} {name} {disabled} value={uncheckedValue} />
+    {/if}
 {/snippet}
 
 {#if label || children}

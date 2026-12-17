@@ -1,5 +1,16 @@
 # kumo-svelte
 
+## 0.21.0
+
+### Minor Changes
+
+- Port Kumo 2.21 with variant-aware toast actions, dialog focus targets, accessible segmented tabs, autocomplete positioning, form controls, and Field documentation. Prefer LayerDialog for new dialogs.
+
+### Patch Changes
+
+- e873bd6: Serve Inter locally so slow external stylesheets cannot block docs hydration.
+- 86babf7: Add `kumo-svelte/styles-no-preflight.css` for apps that manage their own base styles.
+
 ## 0.20.0
 
 ### Minor Changes

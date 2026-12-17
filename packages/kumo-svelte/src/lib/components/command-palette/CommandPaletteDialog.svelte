@@ -3,7 +3,11 @@
   import type { Snippet } from 'svelte';
   import { cn } from '#lib/utils/cn.js';
 
+  import { applyFocus } from '#lib/utils/focus.js';
   interface Props {
+    finalFocus?: import('#lib/utils/focus.js').FocusTarget;
+    onOpenChangeComplete?: (open: boolean) => void;
+
     children?: Snippet;
     trigger?: Snippet<[Record<string, unknown>]>;
     class?: string;
@@ -24,6 +28,7 @@
     onBackdropClick,
     onEscapeKeydown,
     container,
+    finalFocus, onOpenChangeComplete,
     ...rest
   }: Props = $props();
 
@@ -45,7 +50,7 @@
   }
 </script>
 
-<DialogPrimitive.Root bind:open {onOpenChange}>
+<DialogPrimitive.Root bind:open {onOpenChange} {onOpenChangeComplete}>
   {#if trigger}
     <DialogPrimitive.Trigger>
       {#snippet child({ props })}
@@ -59,6 +64,7 @@
       onclick={handleBackdropClick}
     />
     <DialogPrimitive.Content
+      onCloseAutoFocus={(event) => { applyFocus(finalFocus, event); }}
       onEscapeKeydown={handleEscapeKeydown}
       class={cn(
         'fixed top-[10vh] left-1/2 w-full max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-hidden rounded-lg bg-kumo-base text-kumo-default shadow-lg ring ring-kumo-hairline outline-none transition-[scale,opacity] duration-150 motion-reduce:transition-none data-ending-style:scale-90 data-ending-style:opacity-0 data-starting-style:scale-90 data-starting-style:opacity-0 sm:max-w-2xl',

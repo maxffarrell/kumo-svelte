@@ -70,7 +70,11 @@
   type DialogSize = keyof typeof KUMO_DIALOG_VARIANTS.size;
   type DialogRole = keyof typeof KUMO_DIALOG_VARIANTS.role;
 
+  import { applyFocus } from '#lib/utils/focus.js';
   interface Props {
+    initialFocus?: import('#lib/utils/focus.js').FocusTarget;
+    finalFocus?: import('#lib/utils/focus.js').FocusTarget;
+
     trigger?: Snippet<[Record<string, unknown>]>;
     children?: Snippet;
     title?: string;
@@ -97,6 +101,7 @@
     disablePointerDismissal = false,
     style,
     container,
+    initialFocus, finalFocus,
     ...rest
   }: Props = $props();
 
@@ -127,7 +132,10 @@
     {/if}
     <AlertDialog.Portal to={container}>
       <AlertDialog.Overlay class={backdropClasses} />
-      <AlertDialog.Content class={contentClasses} style={contentStyle}>
+      <AlertDialog.Content
+        onOpenAutoFocus={(event) => { applyFocus(initialFocus, event); }}
+        onCloseAutoFocus={(event) => { applyFocus(finalFocus, event); }}
+        class={contentClasses} style={contentStyle}>
         {#if title}<AlertDialog.Title class="pr-14 text-2xl font-semibold text-pretty">{title}</AlertDialog.Title>{/if}
         {#if description}<AlertDialog.Description class="mt-1 text-kumo-subtle">{description}</AlertDialog.Description>{/if}
         <div class={title || description ? 'mt-4' : undefined}>{@render children?.()}</div>
@@ -141,7 +149,10 @@
     {/if}
     <DialogPrimitive.Portal to={container}>
       <DialogPrimitive.Overlay class={backdropClasses} />
-      <DialogPrimitive.Content class={contentClasses} style={contentStyle} onInteractOutside={handleInteractOutside}>
+      <DialogPrimitive.Content
+        onOpenAutoFocus={(event) => { applyFocus(initialFocus, event); }}
+        onCloseAutoFocus={(event) => { applyFocus(finalFocus, event); }}
+        class={contentClasses} style={contentStyle} onInteractOutside={handleInteractOutside}>
         {#if title}<DialogPrimitive.Title class="pr-14 text-2xl font-semibold text-pretty">{title}</DialogPrimitive.Title>{/if}
         {#if description}<DialogPrimitive.Description class="mt-1 text-kumo-subtle">{description}</DialogPrimitive.Description>{/if}
         <div class={title || description ? 'mt-4' : undefined}>{@render children?.()}</div>

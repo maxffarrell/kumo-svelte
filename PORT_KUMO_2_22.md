@@ -4,3 +4,4 @@
 - `828ef2f1` LayerDialog.Content accepts initial and return focus targets.
 - `e4122bb8` Label the tab list. Disabled items already forward to Bits UI.
 - `ec005457` Forward input attributes and expose floating positioning options.
+- `b46a8b30` Expose focus controls for Dialog, Combobox and CommandPalette and forward open completion.

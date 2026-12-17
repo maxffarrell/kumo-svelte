@@ -73,3 +73,9 @@ npx kumo-svelte ai
 Type commands in the interactive terminal below to explore the CLI.
 
 <CLITerminal />
+
+## Migration and AI reference
+
+Run `npx kumo-svelte migrate` to print the token rename map. Pass `--classes` to see the corresponding utility classes.
+
+Run `npx kumo-svelte ai` to print the component API guide for an assistant.

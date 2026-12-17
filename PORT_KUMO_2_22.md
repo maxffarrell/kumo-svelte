@@ -14,3 +14,4 @@
 - `4d0dbb24` Prerender the full reference and publish a Svelte skill with discovery links and digest.
 - `769ebc4f` Document the DeleteResource block export and group Field in the component index.
 - `326f95a2` Use shared API tables for the logo and Field.
+- `046fab7f` Expose the guides and document migrate and ai.

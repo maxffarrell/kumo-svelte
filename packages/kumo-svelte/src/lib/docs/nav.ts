@@ -12,6 +12,8 @@ export const staticPages: NavItem[] = [
   { label: 'Colors', href: CANONICAL_DOCS.colors },
   { label: 'Accessibility', href: '/accessibility' },
   { label: 'Figma Resources', href: CANONICAL_DOCS.figma },
+  { label: 'Components vs Blocks', href: '/components-vs-blocks' },
+  { label: 'Streaming UI', href: '/streaming' },
   { label: 'CLI', href: '/cli' },
   { label: 'Design skill', href: CANONICAL_DOCS.skill },
   { label: 'Registry', href: '/registry' },

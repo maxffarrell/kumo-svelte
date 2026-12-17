@@ -59,6 +59,8 @@
   import { cn } from '#lib/utils/cn.js';
 
   interface Props {
+    'aria-label'?: string;
+    'aria-labelledby'?: string;
     tabs?: TabsItem[];
     items?: TabsItem[];
     value?: string;
@@ -79,6 +81,8 @@
   }
 
   let {
+    'aria-label': ariaLabel,
+    'aria-labelledby': labelledBy,
     tabs,
     items,
     value = $bindable(),
@@ -307,6 +311,8 @@
       <div class={cn('absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 rounded-lg bg-kumo-recessed', isSm ? 'h-6.5' : 'h-9')}></div>
     {/if}
     <TabsPrimitive.List
+      aria-label={ariaLabel}
+      aria-labelledby={labelledBy}
       bind:ref={listEl}
       data-overflowing={isOverflowing ? '' : undefined}
       data-overflow-start={canScrollStart ? '' : undefined}

@@ -2,3 +2,4 @@
 
 - `98d6f33d` Tint Toast actions and copy and allow action sizes.
 - `828ef2f1` LayerDialog.Content accepts initial and return focus targets.
+- `e4122bb8` Label the tab list. Disabled items already forward to Bits UI.

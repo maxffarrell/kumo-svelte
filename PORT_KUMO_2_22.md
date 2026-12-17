@@ -6,3 +6,4 @@
 - `ec005457` Forward input attributes and expose floating positioning options.
 - `b46a8b30` Expose focus controls for Dialog, Combobox and CommandPalette and forward open completion.
 - `5d6cedfb` Route checkbox, switch and radio group data and validation through native form controls.
+- `044f5e6f` Remove segmented list padding and trigger margins.

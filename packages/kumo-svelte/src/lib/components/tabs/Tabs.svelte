@@ -13,14 +13,14 @@
 
   export const KUMO_TABS_STYLING = {
     container: {
-      height: 34,
+      height: 32,
       borderRadius: 8,
       background: 'color-accent',
-      padding: 1
+      padding: 0
     },
     tab: {
       paddingX: 10,
-      verticalMargin: 1,
+      verticalMargin: 0,
       fontSize: 16,
       fontWeight: 500,
       borderRadius: 8,
@@ -308,7 +308,7 @@
     {...rest}
   >
     {#if isSegmented}
-      <div class={cn('absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 rounded-lg bg-kumo-recessed', isSm ? 'h-6.5' : 'h-9')}></div>
+      <div class={cn('absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 bg-kumo-recessed', isSm ? 'h-5.5 rounded' : 'h-8 rounded-md')}></div>
     {/if}
     <TabsPrimitive.List
       aria-label={ariaLabel}
@@ -326,8 +326,8 @@
       class={cn(
         'kumo-tabs-list relative flex min-w-0 shrink items-stretch overflow-x-auto overflow-y-hidden scroll-px-(--scroll-fade-width) [--scroll-fade-width:3rem]',
         isSegmented &&
-          'rounded-lg bg-kumo-recessed px-0.5',
-        isSegmented && (isSm ? 'h-6.5 rounded-md' : 'h-9'),
+          'bg-kumo-recessed',
+        isSegmented && (isSm ? 'h-5.5 rounded' : 'h-8 rounded-md'),
         isOverflowing && 'cursor-grab active:cursor-grabbing',
         isUnderline && 'gap-4 border-b border-kumo-hairline pb-2',
         isUnderline && (isSm ? 'h-6.5' : 'h-7.5'),
@@ -347,7 +347,7 @@
             isOverflowing ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
             isSm ? 'text-xs' : 'text-base',
             isSegmented &&
-              'my-0.5 text-kumo-subtle hover:text-kumo-default data-[state=active]:text-kumo-default focus-visible:ring-inset',
+              'text-kumo-subtle hover:text-kumo-default data-[state=active]:text-kumo-default focus-visible:ring-inset',
             isSegmented && (isSm ? 'px-2 rounded-sm' : 'px-2.5 rounded-md'),
             isUnderline &&
               'text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default data-[state=active]:hover:bg-kumo-tint data-[state=active]:font-medium data-[state=active]:text-kumo-default',

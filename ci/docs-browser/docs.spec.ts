@@ -164,8 +164,13 @@ test.describe("dropdown motion", () => {
   test.use({ reducedMotion: "no-preference" });
 
   test("the homepage dropdown animates open and closed", async ({ page }) => {
+    const documents: string[] = [];
+    page.on("request", (request) => {
+      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents.push(request.url());
+    });
     await page.goto("/");
     await page.locator("#svelte-announcer").waitFor({ state: "attached" });
+    expect(documents).toHaveLength(1);
     const trigger = page
       .locator("li")
       .filter({ has: page.locator("#dropdown") })
@@ -260,8 +265,13 @@ test("Breadcrumbs localizes built-in labels and mirrors its separators", async (
 test("Slider fill reaches the outer edges of both thumbs and updates with keyboard input", async ({
   page,
 }) => {
+  const documents: string[] = [];
+  page.on("request", (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents.push(request.url());
+  });
   await page.goto("/components/slider");
   await page.locator("#svelte-announcer").waitFor({ state: "attached" });
+  expect(documents).toHaveLength(1);
   const range = page
     .locator('[data-kumo-component="Slider"]')
     .filter({ has: page.getByRole("slider", { name: "Minimum price" }) })

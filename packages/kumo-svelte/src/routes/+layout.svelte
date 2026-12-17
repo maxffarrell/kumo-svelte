@@ -4,9 +4,12 @@
   import SidebarNav from '#lib/docs/SidebarNav.svelte';
   import { TooltipProvider } from '#lib/components/tooltip/index.js';
   import { provideKumoRandom } from '#lib/utils/random.js';
-  import type { Snippet } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
 
   provideKumoRandom();
+  onMount(() => {
+    document.documentElement.setAttribute('data-hydrated', '');
+  });
 
   let { children }: { children: Snippet } = $props();
   const isVisualRegressionRoute = $derived(page.url.pathname.startsWith('/vrt'));

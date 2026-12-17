@@ -9,7 +9,7 @@
   type Offset = number | string;
 
   import { applyFocus } from '#lib/utils/focus.js';
-  interface Props {
+  export interface Props {
     initialFocus?: import('#lib/utils/focus.js').FocusTarget;
     finalFocus?: import('#lib/utils/focus.js').FocusTarget;
 

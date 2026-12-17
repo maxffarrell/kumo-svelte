@@ -5,3 +5,4 @@
 - `e4122bb8` Label the tab list. Disabled items already forward to Bits UI.
 - `ec005457` Forward input attributes and expose floating positioning options.
 - `b46a8b30` Expose focus controls for Dialog, Combobox and CommandPalette and forward open completion.
+- `5d6cedfb` Route checkbox, switch and radio group data and validation through native form controls.

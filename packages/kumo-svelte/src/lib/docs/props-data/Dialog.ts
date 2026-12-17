@@ -1,6 +1,8 @@
 import type { PropRow } from '../prop-types';
 
 const rows: PropRow[] = [
+  { prop: 'finalFocus', type: 'FocusTarget', description: 'Element or callback to focus when closing.' },
+  { prop: 'initialFocus', type: 'FocusTarget', description: 'Element or callback to focus when opening.' },
   {
     "prop": "class",
     "type": "string",

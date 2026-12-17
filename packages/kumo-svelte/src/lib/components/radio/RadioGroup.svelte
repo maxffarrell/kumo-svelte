@@ -121,11 +121,9 @@
       )}
       {disabled}
     >
-      {#if name || required}
         <input bind:this={inputRef} type="radio" class="sr-only" aria-hidden="true" tabindex="-1"
           {name} {required} {disabled} {form} value={primitiveValue} checked={primitiveValue !== undefined}
           onclick={(event) => event.preventDefault()} />
-      {/if}
       {#if legend}
         <legend id={legendId} class="text-base font-medium text-kumo-default">
           {legend}

@@ -6,12 +6,16 @@
   export interface Props {
     class?: string;
     autoFocus?: boolean;
+    onbeforeinput?: (event: InputEvent) => void;
+    oninput?: (event: Event) => void;
+    onfocus?: (event: FocusEvent) => void;
+    onkeydown?: (event: KeyboardEvent) => void;
     placeholder?: string;
     size?: AutocompleteSize;
     [key: string]: unknown;
   }
 
-  let { class: className, placeholder, size, autoFocus, ...rest }: Props = $props();
+  let { class: className, placeholder, size, autoFocus, onbeforeinput, oninput, onfocus, onkeydown, ...rest }: Props = $props();
   const context = getAutocompleteContext('Autocomplete.InputGroup');
 
   const sizes: Record<AutocompleteSize, string> = {
@@ -45,6 +49,8 @@
   {placeholder}
   aria-invalid={context.invalid || undefined}
   onbeforeinput={(event) => {
+    onbeforeinput?.(event);
+    if (event.defaultPrevented) return;
     if (isUserTextEdit(event)) {
       context.markInputTyped();
     }
@@ -56,9 +62,12 @@
     }
     context.query = (event.currentTarget as HTMLInputElement).value;
     if (context.hasTypedSinceFocus) context.open = true;
+    oninput?.(event);
   }}
-  onfocus={() => context.resetInputInteraction()}
+  onfocus={(event) => { context.resetInputInteraction(); onfocus?.(event); }}
   onkeydown={(event) => {
+    onkeydown?.(event);
+    if (event.defaultPrevented) return;
     if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
       context.markInputTyped();
     }

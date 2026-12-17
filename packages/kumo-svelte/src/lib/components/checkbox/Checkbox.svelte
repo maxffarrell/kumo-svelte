@@ -111,14 +111,12 @@
       <Check class="h-3 w-3 text-kumo-inverse" weight="bold" aria-hidden="true" />
     {/if}
   </CheckboxPrimitive.Root>
-  {#if name || required || inputRef !== null}
     <input type="checkbox" class="sr-only" tabindex="-1" aria-hidden="true"
       bind:this={inputRef} {checked} {disabled} {form} {name} {required} value={value ?? 'on'}
       onclick={(event) => event.preventDefault()} />
     {#if name && !checked && uncheckedValue !== undefined}
       <input type="hidden" {form} {name} {disabled} value={uncheckedValue} />
     {/if}
-  {/if}
 {/snippet}
 
 {#if label || children}

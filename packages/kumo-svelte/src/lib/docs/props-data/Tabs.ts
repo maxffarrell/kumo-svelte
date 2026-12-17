@@ -1,6 +1,8 @@
 import type { PropRow } from '../prop-types';
 
 const rows: PropRow[] = [
+  { prop: 'aria-labelledby', type: 'string', description: 'ID of the tab list label.' },
+  { prop: 'aria-label', type: 'string', description: 'Accessible name of the tab list.' },
   {
     "prop": "tabs",
     "type": "TabsItem[]",

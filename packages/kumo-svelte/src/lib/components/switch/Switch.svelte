@@ -162,14 +162,12 @@
       )}
     />
   </SwitchPrimitive.Root>
-  {#if name || required || inputRef !== null}
     <input type="checkbox" class="sr-only" tabindex="-1" aria-hidden="true"
       bind:this={inputRef} {checked} {disabled} {form} {name} {required} value={value ?? 'on'}
       onclick={(event) => event.preventDefault()} />
     {#if name && !checked && uncheckedValue !== undefined}
       <input type="hidden" {form} {name} {disabled} value={uncheckedValue} />
     {/if}
-  {/if}
 {/snippet}
 
 {#if label || children}

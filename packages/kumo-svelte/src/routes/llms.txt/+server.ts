@@ -254,6 +254,7 @@ const content = [
   "",
   formatSection("Core Docs", coreDocs),
   "",
+  "Use CodeHighlighted for code samples. Code and CodeBlock are deprecated.",
   formatSection("Components", components),
   "",
   formatSection("Charts", charts),

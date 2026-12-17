@@ -1,4 +1,6 @@
+/** @deprecated Use CodeHighlighted. */
 export { default as Code } from './Code.svelte';
+/** @deprecated Use CodeHighlighted. */
 export { default as CodeBlock } from './CodeBlock.svelte';
 export { default as CodeHighlighted } from './CodeHighlighted.svelte';
 export {
